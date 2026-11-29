@@ -32,13 +32,13 @@ export const PRICING_PLANS = [
     originalPrice: 49,
     duration: "1 Day Unlimited",
     badge: "Trial Pass",
-    description: "1 day Unlimited (Shorthand + Typing Skill Tests)",
+    description: "Full 24-hour unlimited pass for Shorthand & Typing Skill Tests.",
     features: [
-      "1 day Unlimited (Shorthand + Typing Skill Tests)",
-      "LIVE+ RECORDING",
-      "Live Algorithmic Evaluation",
-      "Instant Batch Rank & Scorecard",
-      "24-Hour Pass Access"
+      "24-Hour Complete Access",
+      "Live & Archived Audio Dictations",
+      "Algorithmic Keystroke & Transcription Evaluation",
+      "Instant Batch Rank & Official Scorecard",
+      "English & Hindi (Kruti Dev / Mangal) Engines"
     ],
     popular: false
   },
@@ -50,11 +50,10 @@ export const PRICING_PLANS = [
     originalPrice: 499,
     duration: "1 Month",
     badge: "Most Popular",
-    description: "1 Month (Shorthand+Typing Skill Tests)",
+    description: "Complete 1-Month access for Shorthand & Typing Skill Tests.",
     features: [
-      "1 Month (Shorthand+Typing Skill Tests)",
-      "LIVE+ RECORDING",
-      "Daily Live Dictations + Recordings",
+      "30 Days Full Access to Shorthand & Typing Tests",
+      "Daily Live Dictations + Recordings Archive",
       "English + Hindi Kruti Dev / Mangal Support",
       "Detailed Word-by-Word Error Breakdown",
       "Priority WhatsApp & Faculty Mentorship"
@@ -67,15 +66,14 @@ export const PRICING_PLANS = [
     name: "6-Month Pro Scholar",
     price: 1100,
     originalPrice: 1499,
-    duration: "6 Month",
+    duration: "6 Months",
     badge: "Best Value",
-    description: "6 Month (Shorthand+Typing Skill Tests)",
+    description: "Comprehensive 6-Month preparation for High Court & SSC aspirants.",
     features: [
-      "6 Month (Shorthand+Typing Skill Tests)",
-      "LIVE+ RECORDING",
-      "Unlimited High Court & SSC Mock Tests",
-      "6-Month Full Archive Access to Audio Vault",
-      "Full Backspace Lock Exam Simulations",
+      "180 Days Unlimited High Court & SSC Mock Tests",
+      "Full Archive Access to Live Dictation Audio Vault",
+      "Strict Backspace Lock Exam Simulations",
+      "Detailed Speed & Accuracy Trajectory Analytics",
       "Verified Certificate of Completion"
     ],
     popular: false
@@ -86,12 +84,10 @@ export const PRICING_PLANS = [
     name: "12-Month Annual Master",
     price: 2000,
     originalPrice: 2999,
-    duration: "12 Month",
+    duration: "12 Months",
     badge: "Ultimate Value",
-    description: "12 Month (Shorthand+Typing Skill Tests)",
+    description: "Complete 1-Year Master Pass with unlimited tests & course archives.",
     features: [
-      "12 Month (Shorthand+Typing Skill Tests)",
-      "LIVE+ RECORDING",
       "365 Days Complete Unlimited Access",
       "Patna & Jharkhand High Court Dictations",
       "Basic & Advanced Pitman Course Material",
@@ -108,10 +104,10 @@ export const PRICING_PLANS = [
     originalPrice: 999,
     duration: "1 Month",
     badge: "High Court",
-    description: "PATNA HIGH COURT LIVE DICTATION",
+    description: "Patna High Court specialized live dictation & legal transcription.",
     features: [
-      "1 Month Access",
-      "PATNA HIGH COURT LIVE DICTATION",
+      "1-Month Complete Judicial Pass",
+      "Patna High Court Live Dictation Sessions",
       "Authentic Criminal & Civil Judgment Audio",
       "Strict High Court Exam Simulation HUD",
       "80 & 100 WPM Judicial Passages",
@@ -127,10 +123,10 @@ export const PRICING_PLANS = [
     originalPrice: 999,
     duration: "1 Month",
     badge: "High Court",
-    description: "JHARKHAND HIGH COURT LIVE DICTATION",
+    description: "Jharkhand High Court specialized live dictation & legal transcription.",
     features: [
-      "1 Month Access",
-      "JHARKHAND HIGH COURT LIVE DICTATION",
+      "1-Month Complete Judicial Pass",
+      "Jharkhand High Court Live Dictation Sessions",
       "Civil & District Court Legal Passages",
       "Dual Hindi Engine: Kruti Dev 010 & Mangal",
       "Strict Backspace Lock & Mechanical Scoring",
@@ -141,20 +137,19 @@ export const PRICING_PLANS = [
   {
     id: "plan-pitman",
     seriesTitle: "Basic Pitman Course",
-    name: "BASIC PITMAN COURSE",
+    name: "Basic Pitman Course",
     price: 4500,
     originalPrice: 6000,
-    duration: "3 to 4 Month Only",
+    duration: "3 to 4 Months",
     badge: "Complete Course",
-    description: "BASIC PITMAN COURSE — Complete Pitman Book with Live + Recording and Daily Homework Correction.",
+    description: "Complete Pitman shorthand textbook with live classes, recordings, and daily homework corrections.",
     features: [
-      "3 TO 4 MONTH ONLY",
-      "COMPLETE BOOK",
-      "LIVE+ RECORDING",
-      "HOMEWORK DAILY CORRECTION",
+      "3 to 4 Months Guided Curriculum",
+      "Complete Pitman Shorthand Textbook",
+      "Daily Live Classes with Archived Recordings",
+      "Daily Homework & Outline Correction",
       "Stroke Outlines, Grammalogues & Phraseography",
-      "Speed Development: 50, 60, 80 & 100 WPM",
-      "Government Exam-Oriented Job Readiness"
+      "Speed Development: 50, 60, 80 & 100 WPM"
     ],
     popular: false
   }
@@ -361,7 +356,7 @@ export const OFFICIAL_FAQS = [
   {
     id: 10,
     q: "Where is Gaya Shorthand Classes located?",
-    a: "Gaya Shorthand Classes is conveniently located at:\n\nGaya College More, Opposite Cyber Thana, Gayaji, Bihar.\n\nYou are welcome to visit our institute for course details, counselling, and demo classes."
+    a: "Gaya Shorthand Classes is conveniently located at:\n\nGaya College More, Opposite Cyber Thana, Gaya, Bihar – 823001.\n\nYou are welcome to visit our institute for course details, counselling, and demo classes."
   }
 ];
 

@@ -604,8 +604,8 @@
 
 .sp-engine-section {
   padding: 5rem 0;
-  background-color: #ECE8E0 !important;
-  border-top: 1px solid #D6D0C4 !important;
+  background-color: #FBF8F3 !important;
+  border-top: none !important;
   border-bottom: none !important;
 }
 
@@ -1155,8 +1155,8 @@
 
 .sp-timeline-section {
   padding: 3rem 0;
-  background-color: #EFE7DC !important;
-  border-top: 1px solid #E3D9CC !important;
+  background-color: #FBF8F3 !important;
+  border-top: none !important;
   border-bottom: none !important;
 }
 
@@ -1255,11 +1255,11 @@
 .sp-dark-story-section {
   position: relative;
   overflow: hidden;
-  background-color: #231418 !important;
-  color: #FAF6F0 !important;
-  padding: 4rem 1.5rem;
-  border-top: 1px solid #3A2329;
-  border-bottom: 1px solid #3A2329;
+  background-color: #FBF8F3 !important;
+  color: #231418 !important;
+  padding: 4.5rem 1.5rem;
+  border-top: 1px solid #E5DBD0;
+  border-bottom: 1px solid #E5DBD0;
   width: 100%;
 }
 
@@ -1316,8 +1316,8 @@
 
 .sp-live-studio-strip {
   width: 100%;
-  background-color: #EFE7DC !important;
-  border-bottom: 1px solid #E0D5C7;
+  background-color: #FBF8F3 !important;
+  border-bottom: none !important;
   padding: 2.5rem 1.5rem;
 }
 
@@ -1674,8 +1674,8 @@
 
 .sp-center-faq-section {
   padding: 4rem 0 !important;
-  background-color: #EFE7DC !important;
-  border-top: 1px solid #E3D9CC !important;
+  background-color: #FBF8F3 !important;
+  border-top: none !important;
 }
 
 @media (min-width: 1024px) {
@@ -4220,6 +4220,13 @@
   }
 }
 
+@media (max-width: 639px) {
+  .sp-nav-desktop-role-btn,
+  .sp-nav-guest-actions {
+    display: none !important;
+  }
+}
+
 .sp-nav-brand-meta {
   display: flex !important;
   align-items: center;
@@ -4359,7 +4366,7 @@
    ========================================================================== */
 .sp-classes-root,
 .classes-page-root {
-  background-color: #ECE8E0 !important;
+  background-color: #FBF8F3 !important;
   min-height: 100vh !important;
   color: #16161A !important;
   font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif !important;
@@ -5090,4 +5097,184 @@
 .admin-notice-item-card:hover {
   border-color: #D4C6B6 !important;
   box-shadow: 0 8px 26px rgba(35, 20, 24, 0.06) !important;
+}
+
+
+/* ==========================================================================
+   CANDIDATE PORTAL & ADMIN CONSOLE — WARM EDITORIAL UNIFICATION
+   Replaces legacy theme-tryhackme.css dark/slate styles
+   ========================================================================== */
+
+.portal-shell,
+.saas-layout,
+.admin-portal-container {
+  background-color: var(--bg-cream, #FBF8F3) !important;
+  color: var(--text-primary, #231418) !important;
+  font-family: var(--sp-font-sans, 'Plus Jakarta Sans', sans-serif);
+}
+
+.saas-sidebar {
+  background: var(--surface-white, #FFFFFF) !important;
+  border-right: 1px solid var(--border-cream, #E5DBD0) !important;
+  color: var(--text-primary, #231418) !important;
+}
+
+.saas-sidebar .sidebar-nav-item {
+  color: var(--text-body, #594A4D) !important;
+  border-radius: 10px !important;
+  transition: background-color 0.15s ease, color 0.15s ease !important;
+}
+
+.saas-sidebar .sidebar-nav-item:hover {
+  background: var(--bg-sand, #EFE7DC) !important;
+  color: var(--text-primary, #231418) !important;
+}
+
+.saas-sidebar .sidebar-nav-item.active {
+  background: #FEF2F2 !important;
+  color: var(--accent-crimson, #991B1B) !important;
+  font-weight: 700 !important;
+}
+
+.saas-topbar {
+  background: rgba(251, 248, 243, 0.92) !important;
+  backdrop-filter: blur(10px) !important;
+  border-bottom: 1px solid var(--border-cream, #E5DBD0) !important;
+  color: var(--text-primary, #231418) !important;
+}
+
+.saas-card,
+.corporate-card {
+  background: var(--surface-white, #FFFFFF) !important;
+  border: 1px solid var(--border-white, #E8DFD3) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 4px 18px rgba(35, 20, 24, 0.03) !important;
+  color: var(--text-primary, #231418) !important;
+}
+
+.corporate-table th {
+  background: var(--bg-sand, #EFE7DC) !important;
+  color: var(--text-primary, #231418) !important;
+  border-bottom: 1px solid var(--border-sand, #DFD4C6) !important;
+}
+
+.corporate-table td {
+  border-bottom: 1px solid var(--border-cream, #E5DBD0) !important;
+  color: var(--text-body, #594A4D) !important;
+}
+
+
+/* ==========================================================================
+   DARK BURGUNDY-ESPRESSO FOOTER OVERRIDE (#231418)
+   ========================================================================== */
+.sp-footer.clean-footer-wrapper {
+  background-color: #231418 !important;
+  color: #FAF6F0 !important;
+  border-top: 1px solid #3A2329 !important;
+}
+
+.sp-footer.clean-footer-wrapper h3,
+.sp-footer.clean-footer-wrapper h4,
+.sp-footer.clean-footer-wrapper .sp-footer-brand-title,
+.sp-footer.clean-footer-wrapper .sp-footer-brand-title span,
+.sp-footer.clean-footer-wrapper .sp-footer-heading {
+  color: #FAF6F0 !important;
+}
+
+.sp-footer.clean-footer-wrapper a:not([href^="tel:"]),
+.sp-footer.clean-footer-wrapper button,
+.sp-footer.clean-footer-wrapper .sp-footer-text,
+.sp-footer.clean-footer-wrapper p,
+.sp-footer.clean-footer-wrapper li,
+.sp-footer.clean-footer-wrapper span {
+  color: #C9BCBF !important;
+}
+
+.sp-footer.clean-footer-wrapper a[href^="tel:"],
+.sp-footer.clean-footer-wrapper a[href^="tel:"] span,
+.sp-footer.clean-footer-wrapper a[href^="tel:"] svg {
+  background-color: #991B1B !important;
+  color: #FFFFFF !important;
+  border-radius: 9999px !important;
+  border: none !important;
+}
+
+.sp-footer.clean-footer-wrapper a:not([href^="tel:"]):hover,
+.sp-footer.clean-footer-wrapper button:hover {
+  color: #FAF6F0 !important;
+}
+
+.sp-footer.clean-footer-wrapper .sp-footer-bottom,
+.sp-footer.clean-footer-wrapper .border-t {
+  border-color: #3A2329 !important;
+  color: #9E8E92 !important;
+}
+
+
+/* ==========================================================================
+   CANDIDATE PORTAL — UNIFIED WARM EDITORIAL OVERRIDES (ALL 6 VIEWS)
+   ========================================================================== */
+.saas-content-area,
+.saas-main-wrapper,
+.saas-main-viewport,
+.saas-app-shell {
+  background-color: #FBF8F3 !important;
+}
+
+.saas-sidebar {
+  background-color: #F3ECE1 !important;
+  border-right: 1px solid #E5DBD0 !important;
+  min-height: 100vh !important;
+  align-self: stretch !important;
+}
+
+.saas-sidebar .plan-badge,
+.saas-sidebar .days-left-badge {
+  background-color: #EFE7DC !important;
+  color: #594A4D !important;
+  border-radius: 9999px !important;
+  border: none !important;
+}
+
+.saas-sidebar .sidebar-footer-btn {
+  background-color: #FFFFFF !important;
+  border: 1px solid #E5DBD0 !important;
+  color: #594A4D !important;
+  border-radius: 9999px !important;
+}
+
+.saas-topbar {
+  background-color: #FBF8F3 !important;
+  border-bottom: 1px solid #E8DFD3 !important;
+}
+
+.saas-topbar .topbar-admin-btn,
+.saas-topbar .topbar-avatar-btn {
+  background-color: #FFFFFF !important;
+  border: 1px solid #DFD4C6 !important;
+  color: #231418 !important;
+  border-radius: 9999px !important;
+}
+
+/* Remove legacy mint-green, yellow/amber, and cold slate/navy badges inside portal */
+.saas-content-area .chip-emerald,
+.saas-content-area .chip-amber,
+.saas-content-area .badge-emerald {
+  background-color: #EFE7DC !important;
+  color: #594A4D !important;
+  border: none !important;
+  border-radius: 9999px !important;
+}
+
+.saas-content-area .results-empty-state,
+.saas-content-area .typing-empty-results-box {
+  background-color: #FAF7F2 !important;
+  border: 1px dashed #DFD4C6 !important;
+  border-radius: 14px !important;
+}
+
+.saas-content-area .search-kbd-badge {
+  background-color: #EFE7DC !important;
+  color: #594A4D !important;
+  border: none !important;
 }

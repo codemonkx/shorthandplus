@@ -261,3 +261,31 @@ CREATE TABLE IF NOT EXISTS password_resets (
   created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 CREATE INDEX IF NOT EXISTS idx_password_resets_email ON password_resets(email);
+
+-- 12. ADMISSIONS TABLE (Online Admission Applications)
+CREATE TABLE IF NOT EXISTS admissions (
+  id SERIAL PRIMARY KEY,
+  ref_number VARCHAR(50) UNIQUE NOT NULL,
+  user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  full_name VARCHAR(255) NOT NULL,
+  phone VARCHAR(50) NOT NULL,
+  email VARCHAR(255),
+  course_id VARCHAR(100) NOT NULL,
+  course_name VARCHAR(255) NOT NULL,
+  batch_timing VARCHAR(100),
+  medium VARCHAR(50),
+  address TEXT,
+  status VARCHAR(50) DEFAULT 'Pending',
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 13. CLASS ATTENDANCE TABLE (Daily Live Class Check-ins)
+CREATE TABLE IF NOT EXISTS class_attendance (
+  id SERIAL PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  class_id INTEGER,
+  attendance_date DATE DEFAULT CURRENT_DATE,
+  status VARCHAR(50) DEFAULT 'Present',
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE(user_id, attendance_date)
+);

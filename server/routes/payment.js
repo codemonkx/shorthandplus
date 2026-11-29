@@ -203,7 +203,10 @@ router.post('/verify', optionalToken, async (req, res) => {
       user = await db.get('SELECT * FROM users WHERE id = ?', order.user_id);
     }
     if (!user) {
-      user = await db.get("SELECT * FROM users WHERE role = 'student' LIMIT 1");
+      return res.status(401).json({
+        success: false,
+        message: 'Authenticated candidate account is required to activate this subscription.'
+      });
     }
 
     const plan = planId ? await db.get('SELECT * FROM courses WHERE id = ?', planId) : null;

@@ -163,7 +163,7 @@ export default function LegalPolicyModal({ isOpen, onClose, initialTab = 'terms'
                   <p className="text-stone-600">
                     SHORTHAND PLUS (Gaya Shorthand Classes)<br />
                     Gaya College More, Opposite Cyber Thana<br />
-                    Gayaji, Bihar, India<br />
+                    Gaya, Bihar – 823001, India<br />
                     Portal: <a href="https://stenoplus.in" target="_blank" rel="noopener noreferrer" className="text-amber-700 underline font-semibold">https://stenoplus.in</a>
                   </p>
                 </div>

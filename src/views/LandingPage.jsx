@@ -1,24 +1,24 @@
 import React, { useState } from 'react';
 import confetti from 'canvas-confetti';
 import { motion, AnimatePresence } from 'framer-motion';
-import { 
-  Play, 
+import {
+  Play,
   Pause,
-  Award, 
-  ShieldCheck, 
-  CheckCircle2, 
-  ArrowRight, 
-  Star, 
-  Clock, 
-  Users, 
-  ChevronDown, 
-  ChevronUp, 
-  Phone, 
-  MapPin, 
-  Headphones, 
-  Keyboard, 
-  FileText, 
-  Zap, 
+  Award,
+  ShieldCheck,
+  CheckCircle2,
+  ArrowRight,
+  Star,
+  Clock,
+  Users,
+  ChevronDown,
+  ChevronUp,
+  Phone,
+  MapPin,
+  Headphones,
+  Keyboard,
+  FileText,
+  Zap,
   Check,
   CheckCircle
 } from 'lucide-react';
@@ -65,14 +65,14 @@ const TOP_FAQS = [
   }
 ];
 
-export default function LandingPage({ 
-  onStartFullTest, 
-  onOpenAuth, 
-  onLoginSuccess, 
-  onOpenCheckout, 
-  onSelectPlan, 
-  onOpenAdmission, 
-  setCurrentTab 
+export default function LandingPage({
+  onStartFullTest,
+  onOpenAuth,
+  onLoginSuccess,
+  onOpenCheckout,
+  onSelectPlan,
+  onOpenAdmission,
+  setCurrentTab
 }) {
   const [activeEngineTab, setActiveEngineTab] = useState(0);
   const [activeFaq, setActiveFaq] = useState(1);
@@ -86,7 +86,7 @@ export default function LandingPage({
         spread: 60,
         origin: { y: 0.6 }
       });
-    } catch {}
+    } catch { }
   };
 
   const handleOpenDemo = () => {
@@ -112,11 +112,11 @@ export default function LandingPage({
 
   return (
     <div className="sp-landing-root">
-      
+
       {/* =========================================================================
           SECTION 1: BESPOKE EDITORIAL HERO WITH ANIMATED PITMAN SHORTHAND
           ========================================================================= */}
-      <section 
+      <section
         className="sp-bespoke-hero-section"
         style={{
           backgroundColor: '#FBF8F3',
@@ -127,7 +127,7 @@ export default function LandingPage({
         }}
       >
         {/* Subtle warm stone dot/grid pattern */}
-        <div 
+        <div
           style={{
             position: 'absolute',
             inset: 0,
@@ -135,11 +135,11 @@ export default function LandingPage({
             backgroundSize: '24px 24px',
             opacity: 0.25,
             pointerEvents: 'none'
-          }} 
+          }}
         />
 
         {/* Signature Background Detail: Animated Pitman Shorthand Line-Art */}
-        <div 
+        <div
           style={{
             position: 'absolute',
             inset: 0,
@@ -149,7 +149,7 @@ export default function LandingPage({
             userSelect: 'none'
           }}
         >
-          <svg 
+          <svg
             style={{
               position: 'absolute',
               inset: 0,
@@ -158,9 +158,9 @@ export default function LandingPage({
               opacity: 0.05,
               pointerEvents: 'none'
             }}
-            viewBox="0 0 1440 800" 
-            fill="none" 
-            preserveAspectRatio="xMidYMid slice" 
+            viewBox="0 0 1440 800"
+            fill="none"
+            preserveAspectRatio="xMidYMid slice"
             xmlns="http://www.w3.org/2000/svg"
           >
             {/* Fine ruled notebook hairlines (Top Right) */}
@@ -171,48 +171,48 @@ export default function LandingPage({
 
             {/* Authentic Pitman Shorthand Stroke Arcs & Outlines (Top Right Cluster) */}
             {/* Downward straight stroke (T/D) & Grammalogue tick */}
-            <motion.path 
-              d="M1020 110 L1020 160 M1020 160 L1040 175" 
+            <motion.path
+              d="M1020 110 L1020 160 M1020 160 L1040 175"
               stroke="#231418" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"
               initial={{ pathLength: 0, opacity: 0 }}
               animate={{ pathLength: 1, opacity: 1 }}
               transition={{ duration: 1.4, ease: TRANSITION_EASE }}
             />
             {/* Light curve F/V arc */}
-            <motion.path 
-              d="M1080 115 C1105 130 1115 150 1095 160" 
+            <motion.path
+              d="M1080 115 C1105 130 1115 150 1095 160"
               stroke="#231418" strokeWidth="2" strokeLinecap="round"
               initial={{ pathLength: 0, opacity: 0 }}
               animate={{ pathLength: 1, opacity: 1 }}
               transition={{ duration: 1.4, delay: 0.1, ease: TRANSITION_EASE }}
             />
             {/* Slanted stroke with initial R-hook (P-R) */}
-            <motion.path 
-              d="M1150 120 C1140 125 1145 135 1155 132 L1185 160" 
+            <motion.path
+              d="M1150 120 C1140 125 1145 135 1155 132 L1185 160"
               stroke="#231418" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"
               initial={{ pathLength: 0, opacity: 0 }}
               animate={{ pathLength: 1, opacity: 1 }}
               transition={{ duration: 1.4, delay: 0.15, ease: TRANSITION_EASE }}
             />
             {/* Phraseography Circle & Stroke (as-is / is-as) */}
-            <motion.path 
-              d="M1230 148 A 12 12 0 1 1 1218 136 L1248 160" 
+            <motion.path
+              d="M1230 148 A 12 12 0 1 1 1218 136 L1248 160"
               stroke="#231418" strokeWidth="2.2" strokeLinecap="round"
               initial={{ pathLength: 0, opacity: 0 }}
               animate={{ pathLength: 1, opacity: 1 }}
               transition={{ duration: 1.4, delay: 0.2, ease: TRANSITION_EASE }}
             />
             {/* Compound outline: Ray + Ish + T (Shorthand outline) */}
-            <motion.path 
-              d="M1100 210 L1130 180 C1145 195 1165 195 1175 210 L1175 240" 
+            <motion.path
+              d="M1100 210 L1130 180 C1145 195 1165 195 1175 210 L1175 240"
               stroke="#231418" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"
               initial={{ pathLength: 0, opacity: 0 }}
               animate={{ pathLength: 1, opacity: 1 }}
               transition={{ duration: 1.4, delay: 0.25, ease: TRANSITION_EASE }}
             />
             {/* Halving principle stroke (Court / Legal) */}
-            <motion.path 
-              d="M1230 210 C1250 195 1270 205 1285 210 M1285 210 L1295 198" 
+            <motion.path
+              d="M1230 210 C1250 195 1270 205 1285 210 M1285 210 L1295 198"
               stroke="#231418" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"
               initial={{ pathLength: 0, opacity: 0 }}
               animate={{ pathLength: 1, opacity: 1 }}
@@ -230,40 +230,40 @@ export default function LandingPage({
 
             {/* Authentic Pitman Shorthand Stroke Arcs (Bottom Left Cluster - Lowered away from metrics) */}
             {/* Long curve stroke (Ith / The) */}
-            <motion.path 
-              d="M40 680 C65 700 75 715 60 720" 
+            <motion.path
+              d="M40 680 C65 700 75 715 60 720"
               stroke="#231418" strokeWidth="2.4" strokeLinecap="round"
               initial={{ pathLength: 0.3, opacity: 0.85 }}
               animate={{ pathLength: 1, opacity: 1 }}
               transition={{ duration: 1.4, delay: 0.15, ease: TRANSITION_EASE }}
             />
             {/* Upward ray + small circle */}
-            <motion.path 
-              d="M100 720 L135 675 A 9 9 0 1 1 125 665" 
+            <motion.path
+              d="M100 720 L135 675 A 9 9 0 1 1 125 665"
               stroke="#231418" strokeWidth="2.2" strokeLinecap="round"
               initial={{ pathLength: 0.3, opacity: 0.85 }}
               animate={{ pathLength: 1, opacity: 1 }}
               transition={{ duration: 1.4, delay: 0.2, ease: TRANSITION_EASE }}
             />
             {/* Horizontal stroke K/G with final N-hook */}
-            <motion.path 
-              d="M180 720 L230 720 C240 715 242 710 235 708" 
+            <motion.path
+              d="M180 720 L230 720 C240 715 242 710 235 708"
               stroke="#231418" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"
               initial={{ pathLength: 0.3, opacity: 0.85 }}
               animate={{ pathLength: 1, opacity: 1 }}
               transition={{ duration: 1.4, delay: 0.25, ease: TRANSITION_EASE }}
             />
             {/* Double curve grammalogue (Special / Speed) */}
-            <motion.path 
-              d="M70 760 C100 735 130 780 170 760" 
+            <motion.path
+              d="M70 760 C100 735 130 780 170 760"
               stroke="#231418" strokeWidth="2.4" strokeLinecap="round"
               initial={{ pathLength: 0.3, opacity: 0.85 }}
               animate={{ pathLength: 1, opacity: 1 }}
               transition={{ duration: 1.4, delay: 0.3, ease: TRANSITION_EASE }}
             />
             {/* Intersected stroke (Government / High Court abbreviation) */}
-            <motion.path 
-              d="M200 745 L235 780 M195 765 L245 755" 
+            <motion.path
+              d="M200 745 L235 780 M195 765 L245 755"
               stroke="#231418" strokeWidth="2.5" strokeLinecap="round"
               initial={{ pathLength: 0.3, opacity: 0.85 }}
               animate={{ pathLength: 1, opacity: 1 }}
@@ -277,12 +277,12 @@ export default function LandingPage({
 
         {/* Inner container: desktop strict 2-column side-by-side */}
         <div className="sp-bespoke-hero-grid">
-          
+
           {/* Left Column (Desktop 1st Column) */}
           <div className="sp-bespoke-hero-left">
-            
+
             {/* Eyebrow */}
-            <div 
+            <div
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
@@ -305,19 +305,19 @@ export default function LandingPage({
             </div>
 
             {/* Commanding Display H1 (Masked Line-by-Line Reveal) */}
-            <h1 
+            <h1
               style={{
                 fontFamily: "'Instrument Serif', Georgia, serif",
                 fontSize: 'clamp(2.75rem, 4.5vw, 4.25rem)',
-                lineHeight: 1.08,
+                lineHeight: 1.14,
                 fontWeight: 400,
                 color: '#231418',
                 letterSpacing: '-0.02em',
                 margin: '1rem 0 0 0'
               }}
             >
-              <span style={{ display: 'block', overflow: 'hidden', paddingBottom: '3px' }}>
-                <motion.span 
+              <span style={{ display: 'block', overflow: 'hidden', paddingBottom: '0.16em' }}>
+                <motion.span
                   style={{ display: 'block' }}
                   initial={{ opacity: 0.85, y: 14 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -326,8 +326,8 @@ export default function LandingPage({
                   The Gold Standard in
                 </motion.span>
               </span>
-              <span style={{ display: 'block', overflow: 'hidden', paddingBottom: '3px' }}>
-                <motion.span 
+              <span style={{ display: 'block', overflow: 'hidden', paddingBottom: '0.16em', marginTop: '-0.08em' }}>
+                <motion.span
                   style={{ display: 'block' }}
                   initial={{ opacity: 0.85, y: 14 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -335,7 +335,7 @@ export default function LandingPage({
                 >
                   <span style={{ fontStyle: 'italic', color: '#991B1B', position: 'relative', display: 'inline-block' }}>
                     Shorthand
-                    <svg 
+                    <svg
                       style={{
                         position: 'absolute',
                         bottom: '-4px',
@@ -345,24 +345,24 @@ export default function LandingPage({
                         overflow: 'visible',
                         pointerEvents: 'none'
                       }}
-                      viewBox="0 0 120 8" 
+                      viewBox="0 0 120 8"
                       fill="none"
                     >
-                      <motion.path 
-                        d="M2 6C35 2 85 2 118 5" 
-                        stroke="#991B1B" 
-                        strokeWidth="2.5" 
-                        strokeLinecap="round" 
-                        initial={{ pathLength: 0.3, opacity: 0.85 }} 
-                        animate={{ pathLength: 1, opacity: 0.95 }} 
-                        transition={{ duration: 0.8, delay: 0.3, ease: TRANSITION_EASE }} 
+                      <motion.path
+                        d="M2 6C35 2 85 2 118 5"
+                        stroke="#991B1B"
+                        strokeWidth="2.5"
+                        strokeLinecap="round"
+                        initial={{ pathLength: 0.3, opacity: 0.85 }}
+                        animate={{ pathLength: 1, opacity: 0.95 }}
+                        transition={{ duration: 0.8, delay: 0.3, ease: TRANSITION_EASE }}
                       />
                     </svg>
                   </span>{' '}&amp; Typing
                 </motion.span>
               </span>
-              <span style={{ display: 'block', overflow: 'hidden', paddingBottom: '3px' }}>
-                <motion.span 
+              <span style={{ display: 'block', overflow: 'hidden', paddingBottom: '0.16em', marginTop: '-0.08em' }}>
+                <motion.span
                   style={{ display: 'block' }}
                   initial={{ opacity: 0.85, y: 14 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -374,7 +374,7 @@ export default function LandingPage({
             </h1>
 
             {/* Subheadline */}
-            <p 
+            <p
               style={{
                 marginTop: '1.25rem',
                 fontSize: '15.5px',
@@ -388,7 +388,7 @@ export default function LandingPage({
             </p>
 
             {/* Refined Pill CTA Row */}
-            <div 
+            <div
               style={{
                 marginTop: '1.75rem',
                 display: 'flex',
@@ -469,7 +469,7 @@ export default function LandingPage({
             </div>
 
             {/* Clean 3-Metric Proof Bar */}
-            <div 
+            <div
               style={{
                 marginTop: '2rem',
                 paddingTop: '1.5rem',
@@ -482,7 +482,7 @@ export default function LandingPage({
               }}
             >
               <div>
-                <div 
+                <div
                   style={{
                     fontFamily: "'Instrument Serif', Georgia, serif",
                     fontSize: '1.85rem',
@@ -497,7 +497,7 @@ export default function LandingPage({
                 </div>
               </div>
               <div>
-                <div 
+                <div
                   style={{
                     fontFamily: "'Instrument Serif', Georgia, serif",
                     fontSize: '1.85rem',
@@ -513,7 +513,7 @@ export default function LandingPage({
                 </div>
               </div>
               <div>
-                <div 
+                <div
                   style={{
                     fontFamily: "'Instrument Serif', Georgia, serif",
                     fontSize: '1.85rem',
@@ -536,7 +536,7 @@ export default function LandingPage({
           <div className="sp-bespoke-hero-right">
             <div style={{ position: 'relative', width: '100%', maxWidth: '540px', margin: '0 auto' }}>
               {/* Architectural Warm-Sand Mat */}
-              <motion.div 
+              <motion.div
                 initial={{ opacity: 0, scale: 0.97, y: 16 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 transition={{ duration: 0.65, ease: TRANSITION_EASE }}
@@ -550,9 +550,9 @@ export default function LandingPage({
               >
                 {/* Classroom Photo inside overflow-hidden frame */}
                 <div style={{ overflow: 'hidden', borderRadius: '18px' }}>
-                  <img 
-                    src="/assets/institution-hero.jpg" 
-                    alt="Shorthand Plus Stenography Classroom &amp; Typing Lab" 
+                  <img
+                    src="/assets/institution-hero.jpg"
+                    alt="Shorthand Plus Stenography Classroom &amp; Typing Lab"
                     style={{
                       width: '100%',
                       aspectRatio: '4/3',
@@ -567,7 +567,7 @@ export default function LandingPage({
                 </div>
 
                 {/* Clean Right-Aligned Caption Inside Mat */}
-                <div 
+                <div
                   style={{
                     paddingTop: '10px',
                     paddingLeft: '8px',
@@ -579,7 +579,7 @@ export default function LandingPage({
                     fontSize: '11px'
                   }}
                 >
-                  <span 
+                  <span
                     style={{
                       fontFamily: "var(--font-mono, monospace)",
                       fontWeight: 600,
@@ -594,7 +594,7 @@ export default function LandingPage({
               </motion.div>
 
               {/* Floating Live Telemetry Pill (Bottom-Left Overlap) */}
-              <motion.div 
+              <motion.div
                 initial={{ opacity: 0.85, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, delay: 0.25, ease: TRANSITION_EASE }}
@@ -617,7 +617,7 @@ export default function LandingPage({
                 }}
               >
                 <span className="sp-live-pulse-dot" style={{ width: '8px', height: '8px', borderRadius: '9999px', backgroundColor: '#991B1B', display: 'inline-block', flexShrink: 0 }} />
-                <span 
+                <span
                   style={{
                     fontSize: '12px',
                     fontWeight: 600,
@@ -636,18 +636,18 @@ export default function LandingPage({
       </section>
 
       {/* Step 3: Exam Authority Strip (Continuous Seamless Marquee) */}
-      <div 
+      <div
         style={{
-          background: '#EFE7DC',
-          borderTop: '1px solid #E3D9CC',
-          borderBottom: '1px solid #E3D9CC',
+          background: '#FBF8F3',
+          borderTop: '1px solid #EAE1D5',
+          borderBottom: '1px solid #EAE1D5',
           padding: '12px 0',
           width: '100%',
           margin: 0,
           overflow: 'hidden'
         }}
       >
-        <div 
+        <div
           style={{
             maxWidth: '1280px',
             margin: '0 auto',
@@ -658,7 +658,7 @@ export default function LandingPage({
             gap: '24px'
           }}
         >
-          <span 
+          <span
             style={{
               fontSize: '11px',
               textTransform: 'uppercase',
@@ -707,16 +707,15 @@ export default function LandingPage({
       {/* =========================================================================
           SECTION 2: INTERACTIVE EXAM ENGINE SHOWCASE (THE CENTERPIECE)
           ========================================================================= */}
-      <section 
+      <section
         className="sp-engine-section"
         style={{
-          background: '#FBF8F3',
+          backgroundColor: '#FBF8F3',
           padding: '56px 0',
-          width: '100%',
-          borderTop: '1px solid #E8DFD3'
+          width: '100%'
         }}
       >
-        <div 
+        <div
           style={{
             maxWidth: '1280px',
             margin: '0 auto',
@@ -727,7 +726,7 @@ export default function LandingPage({
           {/* Header (Left-aligned, max-w-2xl) */}
           <FadeUp>
             <div style={{ maxWidth: '680px', marginBottom: '32px', textAlign: 'left' }}>
-              <span 
+              <span
                 style={{
                   fontSize: '11px',
                   fontWeight: 600,
@@ -740,7 +739,7 @@ export default function LandingPage({
               >
                 THE SHORTHAND PLUS PLATFORM
               </span>
-              <h2 
+              <h2
                 className="font-serif font-normal text-3xl sm:text-4xl lg:text-[2.65rem] leading-[1.08] tracking-[-0.015em] text-[#231418]"
                 style={{
                   fontFamily: "'Instrument Serif', Georgia, serif",
@@ -754,7 +753,7 @@ export default function LandingPage({
               >
                 Built like the exam hall, <span className="italic text-[#991B1B]" style={{ fontStyle: 'italic', color: '#991B1B' }}>down to every keystroke.</span>
               </h2>
-              <p 
+              <p
                 style={{
                   fontSize: '15px',
                   color: '#8A7B7E',
@@ -768,7 +767,7 @@ export default function LandingPage({
           </FadeUp>
 
           {/* 2-Column Interactive Split (lg:grid-cols-12 gap-10 items-start) */}
-          <div 
+          <div
             className="sp-engine-grid-2col"
             style={{
               display: 'grid',
@@ -778,7 +777,7 @@ export default function LandingPage({
             }}
           >
             {/* Left Column (lg:col-span-5 — 3 Clickable Tabs) */}
-            <div 
+            <div
               className="sp-engine-col-tabs"
               style={{
                 gridColumn: 'span 5 / span 5',
@@ -789,7 +788,7 @@ export default function LandingPage({
               }}
             >
               {/* Tab 0 */}
-              <div 
+              <div
                 onClick={() => setActiveEngineTab(0)}
                 role="button"
                 tabIndex={0}
@@ -815,7 +814,7 @@ export default function LandingPage({
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'flex-start', gap: '16px' }}>
-                  <span 
+                  <span
                     style={{
                       fontFamily: "'JetBrains Mono', monospace",
                       fontSize: '18px',
@@ -829,7 +828,7 @@ export default function LandingPage({
                   </span>
                   <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '4px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
-                      <h3 
+                      <h3
                         style={{
                           fontSize: '16px',
                           fontWeight: activeEngineTab === 0 ? 700 : 600,
@@ -847,7 +846,7 @@ export default function LandingPage({
                       )}
                     </div>
                     {activeEngineTab === 0 && (
-                      <span 
+                      <span
                         style={{
                           fontSize: '11px',
                           fontWeight: 600,
@@ -862,7 +861,7 @@ export default function LandingPage({
                   </div>
                 </div>
                 {activeEngineTab === 0 && (
-                  <p 
+                  <p
                     style={{
                       marginTop: '12px',
                       fontSize: '14px',
@@ -878,7 +877,7 @@ export default function LandingPage({
               </div>
 
               {/* Tab 1 */}
-              <div 
+              <div
                 onClick={() => setActiveEngineTab(1)}
                 role="button"
                 tabIndex={0}
@@ -904,7 +903,7 @@ export default function LandingPage({
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'flex-start', gap: '16px' }}>
-                  <span 
+                  <span
                     style={{
                       fontFamily: "'JetBrains Mono', monospace",
                       fontSize: '18px',
@@ -918,7 +917,7 @@ export default function LandingPage({
                   </span>
                   <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '4px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
-                      <h3 
+                      <h3
                         style={{
                           fontSize: '16px',
                           fontWeight: activeEngineTab === 1 ? 700 : 600,
@@ -936,7 +935,7 @@ export default function LandingPage({
                       )}
                     </div>
                     {activeEngineTab === 1 && (
-                      <span 
+                      <span
                         style={{
                           fontSize: '11px',
                           fontWeight: 600,
@@ -951,7 +950,7 @@ export default function LandingPage({
                   </div>
                 </div>
                 {activeEngineTab === 1 && (
-                  <p 
+                  <p
                     style={{
                       marginTop: '12px',
                       fontSize: '14px',
@@ -967,7 +966,7 @@ export default function LandingPage({
               </div>
 
               {/* Tab 2 */}
-              <div 
+              <div
                 onClick={() => setActiveEngineTab(2)}
                 role="button"
                 tabIndex={0}
@@ -993,7 +992,7 @@ export default function LandingPage({
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'flex-start', gap: '16px' }}>
-                  <span 
+                  <span
                     style={{
                       fontFamily: "'JetBrains Mono', monospace",
                       fontSize: '18px',
@@ -1007,7 +1006,7 @@ export default function LandingPage({
                   </span>
                   <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '4px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
-                      <h3 
+                      <h3
                         style={{
                           fontSize: '16px',
                           fontWeight: activeEngineTab === 2 ? 700 : 600,
@@ -1025,7 +1024,7 @@ export default function LandingPage({
                       )}
                     </div>
                     {activeEngineTab === 2 && (
-                      <span 
+                      <span
                         style={{
                           fontSize: '11px',
                           fontWeight: 600,
@@ -1040,7 +1039,7 @@ export default function LandingPage({
                   </div>
                 </div>
                 {activeEngineTab === 2 && (
-                  <p 
+                  <p
                     style={{
                       marginTop: '12px',
                       fontSize: '14px',
@@ -1057,7 +1056,7 @@ export default function LandingPage({
             </div>
 
             {/* Right Column (lg:col-span-7 — Restored Software Mockup Window) */}
-            <div 
+            <div
               className="sp-engine-col-preview"
               style={{
                 gridColumn: 'span 7 / span 7',
@@ -1065,69 +1064,63 @@ export default function LandingPage({
                 width: '100%'
               }}
             >
-              <motion.div 
+              <motion.div
                 initial={{ opacity: 0, y: 16 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.2 }}
                 transition={{ duration: 0.5, ease: TRANSITION_EASE }}
                 style={{
-                  background: '#FFFFFF',
-                  border: '1px solid #E8DFD3',
-                  borderRadius: '16px',
+                  backgroundColor: '#FFFFFF',
+                  border: '1px solid #E5DBD0',
+                  borderRadius: '20px',
                   overflow: 'hidden',
-                  boxShadow: '0 4px 20px rgba(35, 20, 24, 0.04)',
+                  boxShadow: '0 12px 32px rgba(35, 20, 24, 0.05)',
                   width: '100%'
                 }}
               >
-                {/* Subtle Top Toolbar */}
-                <div 
+                {/* Quiet Studio Strip */}
+                <div
                   style={{
-                    background: '#F4EFE7',
-                    borderBottom: '1px solid #E8DFD3',
-                    padding: '12px 20px',
+                    backgroundColor: '#FAF7F2',
+                    borderBottom: '1px solid #EDE5DA',
+                    padding: '12px 24px',
                     display: 'flex',
                     alignItems: 'center',
-                    justifyContent: 'space-between'
+                    justifyContent: 'space-between',
+                    gap: '12px'
                   }}
                 >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                      <span style={{ width: '9px', height: '9px', borderRadius: '50%', background: '#C4BEB2', display: 'inline-block' }} />
-                      <span style={{ width: '9px', height: '9px', borderRadius: '50%', background: '#C4BEB2', display: 'inline-block' }} />
-                      <span style={{ width: '9px', height: '9px', borderRadius: '50%', background: '#C4BEB2', display: 'inline-block' }} />
-                    </div>
-                    <span 
-                      style={{
-                        fontFamily: "'JetBrains Mono', monospace",
-                        fontSize: '11px',
-                        fontWeight: 600,
-                        letterSpacing: '0.08em',
-                        textTransform: 'uppercase',
-                        color: '#8A7B7E',
-                        marginLeft: '8px'
-                      }}
-                    >
-                      SHORTHAND PLUS &middot; EXAM ENGINE
-                    </span>
-                  </div>
-                  
-                  <div 
+                  <span
+                    style={{
+                      fontFamily: "'JetBrains Mono', monospace",
+                      fontSize: '11px',
+                      fontWeight: 600,
+                      letterSpacing: '0.08em',
+                      textTransform: 'uppercase',
+                      color: '#8A7B7E'
+                    }}
+                  >
+                    DICTATION STUDIO &middot; PHC-LEGAL-104
+                  </span>
+
+                  <div
                     style={{
                       display: 'inline-flex',
                       alignItems: 'center',
                       gap: '6px',
-                      color: '#047857',
-                      fontSize: '11px',
-                      fontFamily: "'JetBrains Mono', monospace",
+                      backgroundColor: '#FCEEEE',
+                      color: '#991B1B',
+                      border: '1px solid #EED2D2',
+                      borderRadius: '9999px',
+                      padding: '3px 11px',
+                      fontSize: '10.5px',
                       fontWeight: 700,
-                      background: 'rgba(5, 150, 105, 0.1)',
-                      border: '1px solid rgba(5, 150, 105, 0.2)',
-                      borderRadius: '6px',
-                      padding: '3px 8px'
+                      letterSpacing: '0.08em',
+                      textTransform: 'uppercase'
                     }}
                   >
-                    <span className="sp-live-pulse-dot" style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#059669', display: 'inline-block' }} />
-                    <span>EXAM ACTIVE</span>
+                    <span className="sp-live-pulse-dot" style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#991B1B', display: 'inline-block' }} />
+                    <span>LIVE AUDIO</span>
                   </div>
                 </div>
 
@@ -1143,25 +1136,39 @@ export default function LandingPage({
                         exit={{ opacity: 0, y: -6 }}
                         transition={{ duration: 0.2, ease: TRANSITION_EASE }}
                       >
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
-                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.1em', color: '#991B1B' }}>
-                            <span className="sp-live-pulse-dot" style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#991B1B', display: 'inline-block' }} />
-                            LIVE DICTATION
-                          </span>
-                          <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: '12px', color: '#8A7B7E' }}>Track ID: PHC-LEGAL-104</span>
-                        </div>
+                        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', justifyContent: 'space-between', gap: '16px' }}>
+                          <div>
+                            <h4
+                              className="font-serif font-normal"
+                              style={{
+                                fontFamily: "'Instrument Serif', Georgia, serif",
+                                fontSize: '28px',
+                                lineHeight: 1.12,
+                                letterSpacing: '-0.015em',
+                                color: '#231418',
+                                margin: 0
+                              }}
+                            >
+                              Patna High Court Legal Dictation
+                            </h4>
+                            <p style={{ fontSize: '13px', color: '#594A4D', margin: '5px 0 0 0' }}>
+                              Case Law: Cr. Misc. Petitions &middot; Kailash Chandra Vol. 14 Calibration
+                            </p>
+                          </div>
 
-                        <h4 style={{ fontSize: '18px', fontWeight: 700, color: '#231418', margin: '14px 0 4px 0' }}>
-                          Patna High Court Legal Dictation &middot; {previewSpeed} WPM
-                        </h4>
-                        <p style={{ fontSize: '13px', color: '#8A7B7E', margin: '0 0 16px 0' }}>
-                          Case Law: Cr. Misc. Petitions &middot; Kailash Chandra Vol. 14 Calibration
-                        </p>
-
-                        {/* Speed Selector */}
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', margin: '12px 0' }}>
-                          <span style={{ fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#8A7B7E' }}>CALIBRATED SPEED:</span>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                          {/* Recessed Segmented Speed Selector */}
+                          <div
+                            style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '4px',
+                              backgroundColor: '#EFE7DC',
+                              padding: '4px',
+                              borderRadius: '9999px',
+                              border: '1px solid #E5DBD0',
+                              flexShrink: 0
+                            }}
+                          >
                             {['80', '100', '120'].map((speed) => {
                               const isActive = previewSpeed === speed;
                               return (
@@ -1170,15 +1177,16 @@ export default function LandingPage({
                                   type="button"
                                   onClick={() => setPreviewSpeed(speed)}
                                   style={{
-                                    padding: '4px 12px',
-                                    borderRadius: '9999px',
-                                    fontSize: '12px',
-                                    fontFamily: "'JetBrains Mono', monospace",
-                                    fontWeight: isActive ? 600 : 500,
-                                    backgroundColor: isActive ? '#231418' : '#EFE7DC',
+                                    backgroundColor: isActive ? '#231418' : 'transparent',
                                     color: isActive ? '#FAF6F0' : '#594A4D',
                                     border: 'none',
+                                    borderRadius: '9999px',
+                                    padding: isActive ? '5px 13px' : '5px 12px',
+                                    fontFamily: "'JetBrains Mono', monospace",
+                                    fontSize: '11.5px',
+                                    fontWeight: isActive ? 600 : 500,
                                     cursor: 'pointer',
+                                    whiteSpace: 'nowrap',
                                     transition: 'all 0.15s ease'
                                   }}
                                 >
@@ -1189,14 +1197,14 @@ export default function LandingPage({
                           </div>
                         </div>
 
-                        {/* Waveform Player inside bordered panel */}
-                        <div 
+                        {/* Precision Studio Waveform Player */}
+                        <div
                           style={{
-                            background: '#FBF8F3',
+                            marginTop: '22px',
+                            backgroundColor: '#FBF8F3',
                             border: '1px solid #E8DFD3',
-                            borderRadius: '12px',
-                            padding: '16px',
-                            margin: '16px 0',
+                            borderRadius: '16px',
+                            padding: '14px 18px',
                             display: 'flex',
                             alignItems: 'center',
                             gap: '16px'
@@ -1211,70 +1219,97 @@ export default function LandingPage({
                             style={{
                               width: '44px',
                               height: '44px',
-                              borderRadius: '50%',
-                              background: '#231418',
+                              borderRadius: '9999px',
+                              backgroundColor: '#991B1B',
                               border: 'none',
                               color: '#FFFFFF',
                               cursor: 'pointer',
-                              display: 'flex',
+                              display: 'inline-flex',
                               alignItems: 'center',
                               justifyContent: 'center',
                               flexShrink: 0,
-                              boxShadow: '0 2px 8px rgba(35, 20, 24, 0.15)'
+                              boxShadow: '0 6px 16px rgba(153, 27, 27, 0.24)'
                             }}
                           >
                             {isPlayingAudioPreview ? <Pause size={18} fill="#FFFFFF" /> : <Play size={18} fill="#FFFFFF" />}
                           </motion.button>
 
-                          <div style={{ flex: 1, height: '36px', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                            {[40, 65, 30, 85, 95, 60, 45, 90, 100, 75, 40, 80, 60, 95, 50, 85, 30, 70, 90, 45].map((height, i) => (
-                              <span 
-                                key={i} 
-                                style={{
-                                  flex: 1,
-                                  height: isPlayingAudioPreview ? `${Math.min(100, Math.max(25, (height + ((i % 4) * 12) * (i % 2 === 0 ? 1 : -0.5))))}%` : `${height}%`,
-                                  borderRadius: '2px',
-                                  background: isPlayingAudioPreview && i < 14 ? '#991B1B' : '#DED8CC',
-                                  transition: `height ${previewSpeed === '120' ? '0.12s' : previewSpeed === '80' ? '0.45s' : '0.25s'} ease, background-color 0.2s ease`
-                                }}
-                              />
-                            ))}
+                          <div style={{ flex: 1, height: '38px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '3px', minWidth: 0 }}>
+                            {[
+                              28, 46, 65, 38, 82, 95, 58, 42, 88, 100, 72, 36, 78, 56, 92, 48,
+                              84, 30, 68, 90, 44, 76, 62, 96, 52, 34, 80, 64, 94, 40, 70, 86,
+                              50, 32, 74, 88, 46, 60, 92, 54, 38, 82, 66, 48, 72, 36
+                            ].map((height, i) => {
+                              const activeCutoff = isPlayingAudioPreview ? 26 : 10;
+                              const isPlayed = i < activeCutoff;
+                              return (
+                                <span
+                                  key={i}
+                                  style={{
+                                    width: '3px',
+                                    height: isPlayingAudioPreview
+                                      ? `${Math.min(100, Math.max(20, height + ((i % 4) * 10) * (i % 2 === 0 ? 1 : -0.5)))}%`
+                                      : `${height}%`,
+                                    borderRadius: '9999px',
+                                    backgroundColor: isPlayed ? '#991B1B' : '#D8CEC0',
+                                    transition: 'background-color 150ms ease, height 180ms ease'
+                                  }}
+                                />
+                              );
+                            })}
                           </div>
 
-                          <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: '13px', fontWeight: 600, color: '#231418', flexShrink: 0 }}>
-                            {isPlayingAudioPreview ? "02:14 / 05:00" : "00:00 / 05:00"}
+                          <span
+                            style={{
+                              fontFamily: "'JetBrains Mono', monospace",
+                              fontSize: '12px',
+                              fontWeight: 600,
+                              fontVariantNumeric: 'tabular-nums',
+                              whiteSpace: 'nowrap',
+                              flexShrink: 0
+                            }}
+                          >
+                            <span style={{ color: '#231418' }}>{isPlayingAudioPreview ? '02:14' : '00:00'}</span>
+                            <span style={{ color: '#8A7B7E' }}> / 05:00</span>
                           </span>
                         </div>
 
-                        {/* Bottom Footer Row */}
-                        <div 
+                        {/* Quiet Protocol Footer */}
+                        <div
                           style={{
                             marginTop: '20px',
-                            paddingTop: '16px',
-                            borderTop: '1px solid #E8DFD3',
+                            paddingTop: '14px',
+                            borderTop: '1px solid #EDE5DA',
                             display: 'flex',
+                            flexWrap: 'wrap',
                             alignItems: 'center',
                             justifyContent: 'space-between',
-                            gap: '16px',
-                            flexWrap: 'wrap'
+                            gap: '12px'
                           }}
                         >
-                          <span style={{ fontSize: '12px', color: '#8A7B7E' }}>Strict Single-Play Protocol: Audio plays once without rewind or pause.</span>
+                          <p style={{ fontSize: '12px', color: '#8A7B7E', margin: 0 }}>
+                            Strict Single-Play Protocol &middot; Audio plays once without rewind or pause.
+                          </p>
                           <button
                             type="button"
                             onClick={handleStartTests}
                             style={{
-                              whiteSpace: 'nowrap',
-                              flexShrink: 0,
-                              background: 'none',
-                              border: 'none',
-                              color: '#231418',
-                              fontWeight: 600,
-                              fontSize: '13px',
-                              cursor: 'pointer',
                               display: 'inline-flex',
                               alignItems: 'center',
-                              gap: '6px'
+                              gap: '6px',
+                              fontSize: '12.5px',
+                              fontWeight: 600,
+                              color: '#231418',
+                              backgroundColor: 'transparent',
+                              border: 'none',
+                              cursor: 'pointer',
+                              whiteSpace: 'nowrap'
+                            }}
+                            onMouseOver={(e) => {
+                              e.currentTarget.style.color = '#991B1B';
+                            }}
+                            onMouseOut={(e) => {
+                              e.currentTarget.style.color = '#231418';
                             }}
                           >
                             <span>Open Full Dictation Lab &rarr;</span>
@@ -1305,7 +1340,7 @@ export default function LandingPage({
                         </div>
 
                         {/* 4 Metrics in clean 4-column HUD grid */}
-                        <div 
+                        <div
                           className="sp-telemetry-4col"
                           style={{
                             display: 'grid',
@@ -1344,7 +1379,7 @@ export default function LandingPage({
                         </div>
 
                         {/* Bottom Footer Row */}
-                        <div 
+                        <div
                           style={{
                             marginTop: '20px',
                             paddingTop: '16px',
@@ -1425,7 +1460,7 @@ export default function LandingPage({
                         </div>
 
                         {/* Score Summary Metrics: 4-Column Grid inside bordered panels */}
-                        <div 
+                        <div
                           className="sp-telemetry-4col"
                           style={{
                             display: 'grid',
@@ -1453,7 +1488,7 @@ export default function LandingPage({
                         </div>
 
                         {/* Bottom Footer Row */}
-                        <div 
+                        <div
                           style={{
                             marginTop: '20px',
                             paddingTop: '16px',
@@ -1466,8 +1501,8 @@ export default function LandingPage({
                           }}
                         >
                           <span style={{ fontSize: '12px', color: '#8A7B7E' }}>Full SSC Standard: Certified evaluation matching official Staff Selection Commission rules.</span>
-                          <button 
-                            type="button" 
+                          <button
+                            type="button"
                             onClick={handleStartTests}
                             style={{
                               whiteSpace: 'nowrap',
@@ -1501,26 +1536,26 @@ export default function LandingPage({
       {/* =========================================================================
           SECTION 3: HOW PREPARATION WORKS (MINIMAL HORIZONTAL TIMELINE)
           ========================================================================= */}
-      <section className="sp-timeline-section bg-[#EFE7DC] border-t border-[#E3D9CC]">
+      <section className="sp-timeline-section bg-[#FBF8F3]" style={{ backgroundColor: '#FBF8F3' }}>
         <div className="sp-container">
-          
+
           <FadeUp>
             <div className="sp-timeline-head-row">
               <div>
                 <span className="sp-section-eyebrow text-[11px] font-semibold uppercase tracking-[0.16em] text-[#594A4D]">
                   PEDAGOGICAL ROADMAP
                 </span>
-                <h2 
-                  className="sp-section-h2 font-serif font-normal text-3xl sm:text-4xl lg:text-[2.65rem] leading-[1.08] tracking-[-0.015em] text-[#231418]" 
-                  style={{ 
+                <h2
+                  className="sp-section-h2 font-serif font-normal text-3xl sm:text-4xl lg:text-[2.65rem] leading-[1.08] tracking-[-0.015em] text-[#231418]"
+                  style={{
                     fontFamily: "'Instrument Serif', Georgia, serif",
                     fontSize: 'clamp(1.875rem, 3.2vw, 2.65rem)',
                     fontWeight: 400,
                     lineHeight: 1.08,
                     letterSpacing: '-0.015em',
                     color: '#231418',
-                    textAlign: 'left', 
-                    margin: 0 
+                    textAlign: 'left',
+                    margin: 0
                   }}
                 >
                   From first outline <span className="italic text-[#991B1B]" style={{ fontStyle: 'italic', color: '#991B1B' }}>to final selection.</span>
@@ -1538,30 +1573,30 @@ export default function LandingPage({
           </FadeUp>
 
           {/* Animated Connecting Rule */}
-          <motion.div 
-            initial={{ scaleX: 0 }} 
-            whileInView={{ scaleX: 1 }} 
-            viewport={{ once: true, amount: 0.2 }} 
-            transition={{ duration: 0.8, ease: TRANSITION_EASE }} 
-            style={{ 
-              transformOrigin: '0% 50%', 
-              height: '2px', 
-              background: '#DFD4C6', 
-              width: '100%', 
-              marginBottom: '1.25rem' 
-            }} 
+          <motion.div
+            initial={{ scaleX: 0 }}
+            whileInView={{ scaleX: 1 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.8, ease: TRANSITION_EASE }}
+            style={{
+              transformOrigin: '0% 50%',
+              height: '2px',
+              background: '#DFD4C6',
+              width: '100%',
+              marginBottom: '1.25rem'
+            }}
           />
 
           <div className="sp-timeline-grid">
-            
+
             {/* Step 1 */}
             <FadeUp delay={0}>
-              <motion.div 
+              <motion.div
                 whileHover={{ y: -4 }}
                 transition={{ duration: 0.2 }}
                 className="sp-timeline-col border-t-2 border-[#E8DFD3]"
               >
-                <span 
+                <span
                   className="sp-timeline-num text-[#8A7B7E]"
                   style={{
                     fontFamily: "'Instrument Serif', Georgia, serif",
@@ -1582,12 +1617,12 @@ export default function LandingPage({
 
             {/* Step 2 */}
             <FadeUp delay={0.08}>
-              <motion.div 
+              <motion.div
                 whileHover={{ y: -4 }}
                 transition={{ duration: 0.2 }}
                 className="sp-timeline-col border-t-2 border-[#E8DFD3]"
               >
-                <span 
+                <span
                   className="sp-timeline-num text-[#8A7B7E]"
                   style={{
                     fontFamily: "'Instrument Serif', Georgia, serif",
@@ -1608,12 +1643,12 @@ export default function LandingPage({
 
             {/* Step 3 */}
             <FadeUp delay={0.16}>
-              <motion.div 
+              <motion.div
                 whileHover={{ y: -4 }}
                 transition={{ duration: 0.2 }}
                 className="sp-timeline-col border-t-2 border-[#E8DFD3]"
               >
-                <span 
+                <span
                   className="sp-timeline-num text-[#8A7B7E]"
                   style={{
                     fontFamily: "'Instrument Serif', Georgia, serif",
@@ -1640,83 +1675,87 @@ export default function LandingPage({
       {/* =========================================================================
           SECTION 4: DARK EDITORIAL STORY BAND (SHADAB SIR & GAYA LEGACY)
           ========================================================================= */}
-      <section 
+      <section
         className="sp-dark-story-section"
         style={{
           position: 'relative',
           overflow: 'hidden',
-          backgroundColor: '#231418',
-          color: '#FAF6F0',
-          borderTop: '1px solid #3A2329',
-          borderBottom: '1px solid #3A2329',
+          backgroundColor: '#FBF8F3',
+          color: '#231418',
+          borderTop: '1px solid #E5DBD0',
+          borderBottom: '1px solid #E5DBD0',
+          padding: '72px 0',
           width: '100%'
         }}
       >
         <div className="sp-dark-story-grid">
-          
+
           {/* Left Column (5 cols on desktop) */}
           <div className="sp-dark-story-col-left">
-            <span 
+            <span
               style={{
                 fontSize: '11px',
                 fontWeight: 600,
                 textTransform: 'uppercase',
                 letterSpacing: '0.18em',
-                color: '#C9A3A8',
+                color: '#991B1B',
                 display: 'block'
               }}
             >
               OUR LEGACY &middot; GUIDED BY SHADAB SIR
             </span>
 
-            <h2 
+            <h2
+              className="font-serif font-normal"
               style={{
+                display: 'block',
                 fontFamily: "'Instrument Serif', Georgia, serif",
-                fontSize: 'clamp(2rem, 3.5vw, 3.1rem)',
-                lineHeight: 1.06,
+                fontSize: 'clamp(2rem, 3.2vw, 2.75rem)',
+                lineHeight: 1.08,
                 fontWeight: 400,
                 letterSpacing: '-0.015em',
-                color: '#FAF6F0',
-                margin: '0.75rem 0 0 0',
+                color: '#231418',
+                margin: '12px 0 0 0',
                 textAlign: 'left'
               }}
             >
               Twelve years of discipline,{' '}
-              <span style={{ fontStyle: 'italic', color: '#E5B8BE' }}>
+              <span style={{ display: 'inline', fontStyle: 'italic', color: '#991B1B' }}>
                 built for govt. selections.
               </span>
             </h2>
 
             {/* Compact 4-item hairline mentorship list */}
-            <div 
+            <div
               style={{
                 marginTop: '1.5rem',
                 display: 'flex',
                 flexDirection: 'column',
                 gap: '0.625rem',
-                fontSize: '13.5px',
-                color: '#D6C7CA'
+                fontSize: '14px',
+                fontWeight: 500,
+                color: '#594A4D'
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <Check size={16} style={{ color: '#E5B8BE', flexShrink: 0 }} />
+                <Check size={16} style={{ color: '#991B1B', flexShrink: 0 }} />
                 <span>Personal Pitman Outline Checking</span>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <Check size={16} style={{ color: '#E5B8BE', flexShrink: 0 }} />
+                <Check size={16} style={{ color: '#991B1B', flexShrink: 0 }} />
                 <span>Hindi Kruti Dev 010 &amp; Mangal Inscript Mastery</span>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <Check size={16} style={{ color: '#E5B8BE', flexShrink: 0 }} />
+                <Check size={16} style={{ color: '#991B1B', flexShrink: 0 }} />
                 <span>Daily High Court &amp; Parliamentary Dictations</span>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <Check size={16} style={{ color: '#E5B8BE', flexShrink: 0 }} />
+                <Check size={16} style={{ color: '#991B1B', flexShrink: 0 }} />
                 <span>3 Free Demo Classes Before Enrollment</span>
               </div>
             </div>
 
-            {/* Crisp Pill Outline CTA */}
+            {/* Crisp Pill CTA */}
             <div style={{ marginTop: '1.75rem' }}>
               <button
                 type="button"
@@ -1728,126 +1767,125 @@ export default function LandingPage({
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '8px',
-                  border: '1px solid #5A3A42',
-                  backgroundColor: 'transparent',
+                  border: 'none',
+                  backgroundColor: '#231418',
                   color: '#FAF6F0',
-                  padding: '12px 24px',
+                  padding: '10px 24px',
                   borderRadius: '9999px',
-                  fontSize: '13px',
+                  fontSize: '12px',
                   fontWeight: 600,
                   cursor: 'pointer',
-                  transition: 'all 0.2s ease'
+                  transition: 'background-color 0.2s ease'
                 }}
                 onMouseOver={(e) => {
-                  e.currentTarget.style.borderColor = '#FAF6F0';
-                  e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.05)';
+                  e.currentTarget.style.backgroundColor = '#3A2228';
                 }}
                 onMouseOut={(e) => {
-                  e.currentTarget.style.borderColor = '#5A3A42';
-                  e.currentTarget.style.backgroundColor = 'transparent';
+                  e.currentTarget.style.backgroundColor = '#231418';
                 }}
               >
-                <span>Read Full Methodology</span>
-                <ArrowRight size={15} />
+                <span>Read Full Bio &amp; Legacy</span>
+                <ArrowRight size={14} />
               </button>
             </div>
           </div>
 
           {/* Right Column (7 cols on desktop) */}
           <div className="sp-dark-story-col-right">
-            <div 
+            <div
               style={{
-                fontSize: '14.5px',
+                fontSize: '15px',
                 lineHeight: 1.65,
-                color: '#D6C7CA',
+                color: '#594A4D',
                 display: 'flex',
                 flexDirection: 'column',
                 gap: '1rem'
               }}
             >
               <p style={{ margin: 0 }}>
-                Founded at Gaya College More in 2012, <strong style={{ color: '#FAF6F0', fontWeight: 500 }}>Gaya Shorthand Classes</strong> has established itself as Bihar's premier preparatory academy for government stenography aspirants. Over 1,200 candidates have qualified for Central &amp; State services under direct personal mentorship.
+                Founded at Gaya College More in 2012, <strong style={{ color: '#231418', fontWeight: 600 }}>Gaya Shorthand Classes</strong> has established itself as Bihar's premier preparatory academy for government stenography aspirants. Over 1,200 candidates have qualified for Central &amp; State services under direct personal mentorship.
               </p>
               <p style={{ margin: 0 }}>
-                We believe that while automated software is indispensable for measuring speed, true shorthand mastery demands <strong style={{ color: '#FAF6F0', fontWeight: 500 }}>traditional stroke discipline</strong>. Every single outline, curve angle, and grammalogue contraction is inspected daily so bad habits never carry into the examination hall.
+                We believe that while automated software is indispensable for measuring speed, true shorthand mastery demands <strong style={{ color: '#231418', fontWeight: 600 }}>traditional stroke discipline</strong>. Every single outline, curve angle, and grammalogue contraction is inspected daily so bad habits never carry into the examination hall.
               </p>
             </div>
 
             {/* 2x2 Hairline Milestone Grid Directly Underneath */}
-            <div 
+            <div
               className="sp-dark-milestone-grid"
               style={{
-                marginTop: '2.25rem',
-                paddingTop: '2rem',
-                borderTop: '1px solid #3D252B'
+                marginTop: '2rem',
+                paddingTop: '1.75rem',
+                borderTop: '1px solid #E5DBD0'
               }}
             >
               <div>
-                <div 
+                <div
                   style={{
                     fontFamily: "'Instrument Serif', Georgia, serif",
-                    fontSize: 'clamp(1.75rem, 2.5vw, 2.25rem)',
+                    fontSize: 'clamp(1.85rem, 2.5vw, 2.15rem)',
                     lineHeight: 1,
                     fontWeight: 400,
-                    color: '#FAF6F0'
+                    color: '#231418',
+                    fontVariantNumeric: 'tabular-nums'
                   }}
                 >
-                  <AnimatedCounter value="2012" duration={0.6} />
+                  2012
                 </div>
-                <div style={{ fontSize: '12px', color: '#A89397', marginTop: '8px' }}>
+                <div style={{ fontSize: '12px', color: '#8A7B7E', fontWeight: 500, marginTop: '6px' }}>
                   Founded at Gaya College More, Bihar
                 </div>
               </div>
 
               <div>
-                <div 
+                <div
                   style={{
                     fontFamily: "'Instrument Serif', Georgia, serif",
-                    fontSize: 'clamp(1.75rem, 2.5vw, 2.25rem)',
+                    fontSize: 'clamp(1.85rem, 2.5vw, 2.15rem)',
                     lineHeight: 1,
                     fontWeight: 400,
-                    color: '#FAF6F0',
+                    color: '#231418',
                     fontVariantNumeric: 'tabular-nums'
                   }}
                 >
-                  <AnimatedCounter value="50–140" duration={0.6} />
+                  50&ndash;140
                 </div>
-                <div style={{ fontSize: '12px', color: '#A89397', marginTop: '8px' }}>
+                <div style={{ fontSize: '12px', color: '#8A7B7E', fontWeight: 500, marginTop: '6px' }}>
                   WPM Pitman &amp; Hindi Shorthand Range
                 </div>
               </div>
 
               <div>
-                <div 
+                <div
                   style={{
                     fontFamily: "'Instrument Serif', Georgia, serif",
-                    fontSize: 'clamp(1.75rem, 2.5vw, 2.25rem)',
+                    fontSize: 'clamp(1.85rem, 2.5vw, 2.15rem)',
                     lineHeight: 1,
                     fontWeight: 400,
-                    color: '#FAF6F0',
+                    color: '#231418',
                     fontVariantNumeric: 'tabular-nums'
                   }}
                 >
                   <AnimatedCounter value="2,700+" duration={0.6} />
                 </div>
-                <div style={{ fontSize: '12px', color: '#A89397', marginTop: '8px' }}>
+                <div style={{ fontSize: '12px', color: '#8A7B7E', fontWeight: 500, marginTop: '6px' }}>
                   Aspirants Trained Across SSC &amp; Courts
                 </div>
               </div>
 
               <div>
-                <div 
+                <div
                   style={{
                     fontFamily: "'Instrument Serif', Georgia, serif",
-                    fontSize: 'clamp(1.75rem, 2.5vw, 2.25rem)',
+                    fontSize: 'clamp(1.85rem, 2.5vw, 2.15rem)',
                     lineHeight: 1,
                     fontWeight: 400,
-                    color: '#FAF6F0'
+                    color: '#231418'
                   }}
                 >
                   Offline + Live
                 </div>
-                <div style={{ fontSize: '12px', color: '#A89397', marginTop: '8px' }}>
+                <div style={{ fontSize: '12px', color: '#8A7B7E', fontWeight: 500, marginTop: '6px' }}>
                   Gaya Typing Lab &amp; Daily Google Meet
                 </div>
               </div>
@@ -1861,22 +1899,21 @@ export default function LandingPage({
       {/* =========================================================================
           SECTION 5: WARM SAND LIVE BATCH STUDIO STRIP
           ========================================================================= */}
-      <section 
+      <section
         className="sp-live-studio-strip"
         style={{
           width: '100%',
-          backgroundColor: '#EFE7DC',
-          borderBottom: '1px solid #E0D5C7'
+          backgroundColor: '#FBF8F3'
         }}
       >
         <div className="sp-live-studio-row">
-          
+
           {/* Left Column */}
           <div style={{ minWidth: 0, textAlign: 'left' }}>
             {/* Eyebrow with pulsing 6px #991B1B live dot */}
             <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
               <span className="sp-live-pulse-dot" style={{ width: '6px', height: '6px', borderRadius: '9999px', backgroundColor: '#991B1B', display: 'inline-block', flexShrink: 0 }} />
-              <span 
+              <span
                 style={{
                   fontSize: '11px',
                   fontWeight: 600,
@@ -1890,7 +1927,7 @@ export default function LandingPage({
             </div>
 
             {/* Editorial Serif H3 */}
-            <h3 
+            <h3
               style={{
                 marginTop: '6px',
                 marginBottom: 0,
@@ -1908,7 +1945,7 @@ export default function LandingPage({
             </h3>
 
             {/* 3 Crisp Daily Batch Timing Pills */}
-            <div 
+            <div
               style={{
                 marginTop: '1rem',
                 display: 'flex',
@@ -1917,7 +1954,7 @@ export default function LandingPage({
                 gap: '8px'
               }}
             >
-              <span 
+              <span
                 style={{
                   backgroundColor: '#FFFFFF',
                   border: '1px solid #DFD4C6',
@@ -1932,7 +1969,7 @@ export default function LandingPage({
               >
                 6:00 AM &middot; Pitman Theory
               </span>
-              <span 
+              <span
                 style={{
                   backgroundColor: '#FFFFFF',
                   border: '1px solid #DFD4C6',
@@ -1947,7 +1984,7 @@ export default function LandingPage({
               >
                 8:30 AM &middot; SSC 80 WPM Live
               </span>
-              <span 
+              <span
                 style={{
                   backgroundColor: '#FFFFFF',
                   border: '1px solid #DFD4C6',
@@ -1966,7 +2003,7 @@ export default function LandingPage({
           </div>
 
           {/* Right Column: CTA & Caption */}
-          <div 
+          <div
             style={{
               flexShrink: 0,
               display: 'flex',
@@ -2016,7 +2053,7 @@ export default function LandingPage({
       {/* =========================================================================
           SECTION 6: ASPIRANT VOICES (EDITORIAL TESTIMONIALS)
           ========================================================================= */}
-      <section 
+      <section
         className="sp-voices-section bg-[#FBF8F3] py-14 lg:py-16 border-b border-[#E5DBD0]"
         style={{
           backgroundColor: '#FBF8F3',
@@ -2025,13 +2062,13 @@ export default function LandingPage({
         }}
       >
         <div className="sp-container">
-          
+
           <FadeUp>
             <div className="sp-voices-header">
               <span className="sp-section-eyebrow text-[11px] font-semibold uppercase tracking-[0.16em] text-[#594A4D]">
                 STUDENT OUTCOMES
               </span>
-              <h2 
+              <h2
                 className="sp-section-h2 font-serif font-normal text-3xl sm:text-4xl lg:text-[2.65rem] leading-[1.08] tracking-[-0.015em] text-[#231418]"
                 style={{
                   fontFamily: "'Instrument Serif', Georgia, serif",
@@ -2051,17 +2088,17 @@ export default function LandingPage({
           </FadeUp>
 
           <div className="sp-voices-grid">
-            
+
             {/* Review 1 */}
             <FadeUp delay={0}>
-              <motion.div 
+              <motion.div
                 whileHover={{ y: -5, boxShadow: '0 12px 30px rgba(35, 20, 24, 0.08)' }}
                 transition={{ duration: 0.2 }}
                 className="sp-voice-card bg-[#FFFFFF] border border-[#E8DFD3] rounded-xl p-6 shadow-[0_4px_20px_rgba(35,20,24,0.04)] flex flex-col justify-between h-full"
               >
                 <div>
                   {/* Top Scorecard Badge */}
-                  <div 
+                  <div
                     className="flex items-center justify-between pb-4 mb-4 border-b border-[#EFE7DC] text-[11px] font-mono"
                     style={{
                       display: 'flex',
@@ -2101,14 +2138,14 @@ export default function LandingPage({
 
             {/* Review 2 */}
             <FadeUp delay={0.08}>
-              <motion.div 
+              <motion.div
                 whileHover={{ y: -5, boxShadow: '0 12px 30px rgba(35, 20, 24, 0.08)' }}
                 transition={{ duration: 0.2 }}
                 className="sp-voice-card bg-[#FFFFFF] border border-[#E8DFD3] rounded-xl p-6 shadow-[0_4px_20px_rgba(35,20,24,0.04)] flex flex-col justify-between h-full"
               >
                 <div>
                   {/* Top Scorecard Badge */}
-                  <div 
+                  <div
                     className="flex items-center justify-between pb-4 mb-4 border-b border-[#EFE7DC] text-[11px] font-mono"
                     style={{
                       display: 'flex',
@@ -2148,14 +2185,14 @@ export default function LandingPage({
 
             {/* Review 3 */}
             <FadeUp delay={0.16}>
-              <motion.div 
+              <motion.div
                 whileHover={{ y: -5, boxShadow: '0 12px 30px rgba(35, 20, 24, 0.08)' }}
                 transition={{ duration: 0.2 }}
                 className="sp-voice-card bg-[#FFFFFF] border border-[#E8DFD3] rounded-xl p-6 shadow-[0_4px_20px_rgba(35,20,24,0.04)] flex flex-col justify-between h-full"
               >
                 <div>
                   {/* Top Scorecard Badge */}
-                  <div 
+                  <div
                     className="flex items-center justify-between pb-4 mb-4 border-b border-[#EFE7DC] text-[11px] font-mono"
                     style={{
                       display: 'flex',
@@ -2201,35 +2238,35 @@ export default function LandingPage({
       {/* =========================================================================
           SECTION 7: COMPACT CENTER DETAILS + FAQ SPLIT
           ========================================================================= */}
-      <section className="sp-center-faq-section bg-[#EFE7DC] border-t border-[#E3D9CC] py-16 lg:py-20">
+      <section className="sp-center-faq-section bg-[#FBF8F3] py-16 lg:py-20" style={{ backgroundColor: '#FBF8F3' }}>
         <div className="sp-container">
-          
+
           <div className="sp-center-faq-grid lg:items-center">
-            
+
             {/* Left Column: Center Location & Helplines (Soft Ivory #F7F5F0) */}
             <FadeUp className="lg:self-center w-full">
               <div className="sp-center-card bg-[#FFFFFF] border border-[#E8DFD3] rounded-2xl p-7 shadow-[0_4px_20px_rgba(35,20,24,0.04)]">
                 <span className="sp-section-eyebrow text-[11px] font-semibold uppercase tracking-[0.16em] text-[#594A4D]">
                   VISIT OUR CENTER
                 </span>
-                <h2 
-                  className="sp-section-h2 font-serif font-normal text-3xl lg:text-[2.2rem] leading-[1.1] tracking-[-0.015em] text-[#231418]" 
-                  style={{ 
+                <h2
+                  className="sp-section-h2 font-serif font-normal text-3xl lg:text-[2.2rem] leading-[1.1] tracking-[-0.015em] text-[#231418]"
+                  style={{
                     fontFamily: "'Instrument Serif', Georgia, serif",
                     fontSize: 'clamp(1.75rem, 2.5vw, 2.2rem)',
                     fontWeight: 400,
                     lineHeight: 1.1,
                     letterSpacing: '-0.015em',
                     color: '#231418',
-                    textAlign: 'left', 
-                    marginBottom: '1.25rem' 
+                    textAlign: 'left',
+                    marginBottom: '1.25rem'
                   }}
                 >
                   Gaya Coaching Center &amp; Helplines
                 </h2>
 
                 <div className="sp-center-info-list space-y-4">
-                  
+
                   <div className="sp-center-info-row">
                     <MapPin size={20} className="sp-center-info-icon" />
                     <div>
@@ -2271,11 +2308,11 @@ export default function LandingPage({
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.98 }}
                     className="sp-btn-white-secondary bg-[#FFFFFF] border border-[#E8DFD3] text-[#231418] hover:bg-[#FAF8F5] rounded-full"
-                    style={{ 
-                      width: '100%', 
-                      justifyContent: 'center', 
-                      padding: '12px 24px', 
-                      fontSize: '13.5px', 
+                    style={{
+                      width: '100%',
+                      justifyContent: 'center',
+                      padding: '12px 24px',
+                      fontSize: '13.5px',
                       fontWeight: 600,
                       borderRadius: '9999px',
                       cursor: 'pointer'
@@ -2294,17 +2331,17 @@ export default function LandingPage({
                 <span className="sp-section-eyebrow text-[11px] font-semibold uppercase tracking-[0.16em] text-[#594A4D]">
                   ADMISSIONS FAQ
                 </span>
-                <h2 
-                  className="sp-section-h2 font-serif font-normal text-3xl sm:text-4xl lg:text-[2.65rem] leading-[1.08] tracking-[-0.015em] text-[#231418]" 
-                  style={{ 
+                <h2
+                  className="sp-section-h2 font-serif font-normal text-3xl sm:text-4xl lg:text-[2.65rem] leading-[1.08] tracking-[-0.015em] text-[#231418]"
+                  style={{
                     fontFamily: "'Instrument Serif', Georgia, serif",
                     fontSize: 'clamp(1.875rem, 3.2vw, 2.65rem)',
                     fontWeight: 400,
                     lineHeight: 1.08,
                     letterSpacing: '-0.015em',
                     color: '#231418',
-                    textAlign: 'left', 
-                    marginBottom: '1.25rem' 
+                    textAlign: 'left',
+                    marginBottom: '1.25rem'
                   }}
                 >
                   Frequently <span className="italic text-[#991B1B]" style={{ fontStyle: 'italic', color: '#991B1B' }}>asked questions.</span>
@@ -2360,7 +2397,7 @@ export default function LandingPage({
       {/* =========================================================================
           SECTION 8: OPEN WARM-GLOW PRE-FOOTER CTA (WARM CREAM #FBF8F3 CANVAS)
           ========================================================================= */}
-      <section 
+      <section
         className="sp-closing-cta-section relative overflow-hidden bg-[#FBF8F3] border-t border-[#E5DBD0] py-16 lg:py-20 text-center px-6"
         style={{
           position: 'relative',
@@ -2372,61 +2409,61 @@ export default function LandingPage({
         }}
       >
         {/* Radial warm glow */}
-        <div 
-          style={{ 
-            pointerEvents: 'none', 
-            position: 'absolute', 
-            inset: 0, 
-            background: 'radial-gradient(ellipse 65% 65% at 50% 50%, rgba(196, 132, 120, 0.16) 0%, rgba(251, 248, 243, 0) 75%)' 
-          }} 
+        <div
+          style={{
+            pointerEvents: 'none',
+            position: 'absolute',
+            inset: 0,
+            background: 'radial-gradient(ellipse 65% 65% at 50% 50%, rgba(196, 132, 120, 0.16) 0%, rgba(251, 248, 243, 0) 75%)'
+          }}
         />
         <div style={{ maxWidth: '42rem', margin: '0 auto', position: 'relative', zIndex: 10 }}>
           <FadeUp>
-            <span 
-              style={{ 
-                fontSize: '11px', 
-                fontWeight: 600, 
-                textTransform: 'uppercase', 
-                letterSpacing: '0.18em', 
-                color: '#991B1B', 
-                display: 'block', 
-                marginBottom: '12px' 
+            <span
+              style={{
+                fontSize: '11px',
+                fontWeight: 600,
+                textTransform: 'uppercase',
+                letterSpacing: '0.18em',
+                color: '#991B1B',
+                display: 'block',
+                marginBottom: '12px'
               }}
             >
               GET STARTED TODAY &middot; 3 FREE DEMO CLASSES
             </span>
-            <h2 
+            <h2
               className="font-serif font-normal text-3xl sm:text-4xl lg:text-5xl text-[#231418] leading-tight"
-              style={{ 
-                fontFamily: "'Instrument Serif', Georgia, serif", 
-                fontSize: 'clamp(2.25rem, 4.2vw, 3.25rem)', 
-                fontWeight: 400, 
-                color: '#231418', 
-                lineHeight: 1.12, 
-                letterSpacing: '-0.02em', 
-                margin: '0 0 14px 0' 
+              style={{
+                fontFamily: "'Instrument Serif', Georgia, serif",
+                fontSize: 'clamp(2.25rem, 4.2vw, 3.25rem)',
+                fontWeight: 400,
+                color: '#231418',
+                lineHeight: 1.12,
+                letterSpacing: '-0.02em',
+                margin: '0 0 14px 0'
               }}
             >
               Ready to build <span className="italic text-[#991B1B]" style={{ fontStyle: 'italic', color: '#991B1B' }}>exam-hall speed?</span>
             </h2>
-            <p 
-              style={{ 
-                fontSize: '15px', 
-                color: '#594A4D', 
-                lineHeight: 1.6, 
-                maxWidth: '36rem', 
-                margin: '0 auto 28px auto' 
+            <p
+              style={{
+                fontSize: '15px',
+                color: '#594A4D',
+                lineHeight: 1.6,
+                maxWidth: '36rem',
+                margin: '0 auto 28px auto'
               }}
             >
               Take a free calibrated audio dictation test online or visit our Gaya center for 3 free demo classes.
             </p>
-            <div 
-              style={{ 
-                display: 'flex', 
-                flexWrap: 'wrap', 
-                alignItems: 'center', 
-                justifyContent: 'center', 
-                gap: '14px' 
+            <div
+              style={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '14px'
               }}
             >
               <motion.button

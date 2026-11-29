@@ -1,5 +1,6 @@
 import bcrypt from 'bcryptjs';
 import db from './database.js';
+import { ADMIN_PIN } from '../config.js';
 
 export async function seedDatabase() {
   try {
@@ -7,82 +8,23 @@ export async function seedDatabase() {
     const userCount = Number(userCountRow?.count || 0);
 
     if (userCount === 0) {
-      console.log('🌱 Seeding initial platform data (Users, Courses, Tests, Classes)...');
+      console.log('🌱 Seeding clean production platform catalog (Director Admin, Courses, Tests, Classes)...');
 
-      // 1. Seed Users
+      // 1. Seed ONLY the Faculty Director Admin Account (Zero fake students or fake transactions)
       const salt = bcrypt.genSaltSync(10);
-      const adminPassHash = bcrypt.hashSync('admin', salt);
-      const studentPassHash = bcrypt.hashSync('shadab12345', salt);
-      const demoPassHash = bcrypt.hashSync('student123', salt);
-
-      const insertUserSql = `
-        INSERT INTO users (name, email, password_hash, role, roll_no, mobile, state, language, status)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-      `;
-
-      // Admin Director (stenoplus.in@gmail.com)
-      await db.run(
-        insertUserSql,
-        'Shadab Sir (Director)',
-        'stenoplus.in@gmail.com',
-        adminPassHash,
-        'admin',
-        'FACULTY-01',
-        '919204123453',
-        'Bihar',
-        'English',
-        'Active'
-      );
-
-      // Primary Student Shadab Khan
-      const shadabResult = await db.run(
-        insertUserSql,
-        'Shadab Khan',
-        'shadabca@gmail.com',
-        studentPassHash,
-        'student',
-        'SP-2026-084',
-        '9876543210',
-        'Bihar',
-        'English',
-        'Active'
-      );
-      const shadabId = shadabResult.lastInsertRowid || shadabResult.id || 2;
-
-      // Additional Roster Students
-      const roster = [
-        { name: "Vishnupriya S.", email: "vishnupriya@gmail.com", rollNo: "SP-2026-005", state: "Tamil Nadu", status: "Active" },
-        { name: "Sagar Kumar Singh", email: "sagar.steno@gmail.com", rollNo: "SP-2026-009", state: "Jharkhand", status: "Active" },
-        { name: "Ananya Rathore", email: "ananya.r@yahoo.com", rollNo: "SP-2026-018", state: "Rajasthan", status: "Active" },
-        { name: "Amit Sharma", email: "amit.steno99@gmail.com", rollNo: "SP-2026-024", state: "Delhi", status: "Active" },
-        { name: "Pooja Verma", email: "pooja.v@gmail.com", rollNo: "SP-2026-033", state: "Uttar Pradesh", status: "Active" },
-        { name: "Vikramaditya Roy", email: "vikram.roy@outlook.com", rollNo: "SP-2026-041", state: "West Bengal", status: "Expired" },
-        { name: "Neha Kumari", email: "neha.steno@gmail.com", rollNo: "SP-2026-052", state: "Bihar", status: "Active" }
-      ];
-
-      for (const r of roster) {
-        await db.run(insertUserSql, r.name, r.email, demoPassHash, 'student', r.rollNo, '9876500000', r.state, 'English', r.status);
-      }
-
-      // 2. Seed Active Enrollment for Shadab
-      const nowIso = new Date().toISOString();
-      const expiresAtIso = new Date(Date.now() + 248 * 24 * 60 * 60 * 1000).toISOString();
+      const adminSecret = process.env.ADMIN_PASSWORD || ADMIN_PIN || '8080';
+      const adminPassHash = bcrypt.hashSync(adminSecret, salt);
 
       await db.run(`
-        INSERT INTO enrollments (user_id, plan_id, plan_name, amount, status, starts_at, expires_at, payment_id)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        INSERT INTO users (name, email, password_hash, role, roll_no, mobile, state, language, status)
+        VALUES (?, ?, ?, 'admin', 'FACULTY-01', '919204123453', 'Bihar', 'English', 'Active')
       `,
-        shadabId,
-        'plan-12mo',
-        '12 Month Unlimited (Shorthand + Typing)',
-        1200,
-        'Active',
-        nowIso,
-        expiresAtIso,
-        'pay_mock_initial_enrollment'
+        'Shadab Sir (Director)',
+        'stenoplus.in@gmail.com',
+        adminPassHash
       );
 
-      // 3. Seed Courses
+      // 2. Seed Courses
       const insertCourseSql = `
         INSERT INTO courses (id, title, category, badge, tag_color, speed_target, duration, fee, price, description, syllabus, mode, popular)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -586,19 +528,7 @@ export async function seedDatabase() {
         'Live Google Meet Video Call + Audio Vault'
       );
 
-      // 7. Seed Transactions
-      const insertTxnSql = `
-        INSERT INTO transactions (id, user_id, student_name, roll_no, plan_name, amount, mode, status, billing_cycle, date_str)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-      `;
-
-      await db.run(insertTxnSql, 'TXN-98421', shadabId, 'Shadab Khan', 'SP-2026-084', '12-Month Annual Career Master', 1200, 'UPI (Paytm)', 'Auto-Verified', 'Annual', 'Today, 14:20');
-      await db.run(insertTxnSql, 'TXN-98420', null, 'Vishnupriya S.', 'SP-2026-005', '12-Month Annual Career Master', 1200, 'UPI (GPay)', 'Auto-Verified', 'Annual', 'Today, 11:05');
-      await db.run(insertTxnSql, 'TXN-98419', null, 'Rakesh Ranjan', 'SP-2026-092', 'Monthly Test Series', 249, 'Debit Card', 'Auto-Verified', 'Monthly Subscription', 'Yesterday, 19:40');
-      await db.run(insertTxnSql, 'TXN-98418', null, 'Pooja Verma', 'SP-2026-033', 'High Court Judicial Speed Series', 700, 'UPI (PhonePe)', 'Auto-Verified', 'Monthly Course', 'Yesterday, 16:15');
-      await db.run(insertTxnSql, 'TXN-98417', null, 'Sagar Kumar Singh', 'SP-2026-009', '6-Month Pro Scholar', 899, 'Net Banking', 'Auto-Verified', '6-Month', '09 Oct 2026');
-
-      // 8. Seed Announcements
+      // 7. Seed Official Recruitment Announcements (No fake student transactions or fake live banners)
       const insertAnnSql = `
         INSERT INTO announcements (title, tag, date_str, description, is_live_banner)
         VALUES (?, ?, ?, ?, ?)
@@ -620,16 +550,8 @@ export async function seedDatabase() {
         'New full-length dictation series with strictly enforced backspace lock mode and automated SSC error calculation now available every morning at 8:00 AM.',
         0
       );
-      await db.run(
-        insertAnnSql,
-        '🔴 SSC Stenographer Grade C & D 80 WPM live dictation is broadcasting now on Google Meet Room #01. Students may join.',
-        'Live Notice',
-        'Live Now',
-        'Broadcast banner for all online students.',
-        1
-      );
 
-      console.log('✅ Initial database seed completed successfully!');
+      console.log('✅ Clean production database seed completed successfully!');
     }
 
     // Ensure Faculty Director stenoplus.in@gmail.com is always registered and has admin role
@@ -641,7 +563,7 @@ export async function seedDatabase() {
         console.log('👑 Existing Faculty-01 updated to stenoplus.in@gmail.com.');
       } else {
         const salt = bcrypt.genSaltSync(10);
-        const hash = bcrypt.hashSync('admin', salt);
+        const hash = bcrypt.hashSync(process.env.ADMIN_PASSWORD || ADMIN_PIN || '8080', salt);
         await db.run(`
           INSERT INTO users (name, email, password_hash, role, roll_no, mobile, state, language, status)
           VALUES (?, ?, ?, 'admin', 'FACULTY-01', '919204123453', 'Bihar', 'English', 'Active')
@@ -650,6 +572,36 @@ export async function seedDatabase() {
       }
     } else if (existingDirector.role !== 'admin') {
       await db.run("UPDATE users SET role = 'admin' WHERE email = 'stenoplus.in@gmail.com'");
+    }
+
+    // Idempotently ensure the 2 student accounts exist if not already present
+    const defaultStudents = [
+      {
+        name: 'Nithin',
+        email: 'nithinx002@gmail.com',
+        password: process.env.STUDENT1_PASSWORD || 'nithinx02',
+        rollNo: 'STU-2026-01'
+      },
+      {
+        name: 'Coder Nithin',
+        email: 'codernithin@gmail.com',
+        password: process.env.STUDENT2_PASSWORD || 'codernithin',
+        rollNo: 'STU-2026-02'
+      }
+    ];
+    for (const stu of defaultStudents) {
+      const existingStu = await db.get('SELECT id FROM users WHERE LOWER(email) = ?', stu.email.toLowerCase());
+      if (!existingStu) {
+        const salt = bcrypt.genSaltSync(10);
+        const stuHash = bcrypt.hashSync(stu.password, salt);
+        await db.run(
+          `INSERT INTO users (name, email, password_hash, role, roll_no, state, language, status) VALUES (?, ?, ?, 'student', ?, 'Bihar', 'English', 'Active')`,
+          stu.name,
+          stu.email,
+          stuHash,
+          stu.rollNo
+        );
+      }
     }
 
     // Ensure initial live classes exist in the database

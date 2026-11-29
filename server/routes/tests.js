@@ -147,13 +147,6 @@ router.get('/leaderboard', async (req, res) => {
 
     const dbRows = await db.all(query, params);
 
-    const defaultRankings = [
-      { id: 101, candidateName: 'Rahul Verma', rollNo: 'SP-2026-042', state: 'Bihar', testTitle: 'SSC Steno Grade D - Parliament Debate 80 WPM', testType: 'steno', speedNum: 104, accuracyNum: 99.2, fullMistakes: 3, halfMistakes: 2, qualificationStatus: 'Qualified (Merit Rank #1)', date: '08-11-2026' },
-      { id: 102, candidateName: 'Priya Kumari', rollNo: 'SP-2026-019', state: 'Jharkhand', testTitle: 'Patna High Court Criminal Appeal Bench 80 WPM', testType: 'steno', speedNum: 98, accuracyNum: 98.7, fullMistakes: 5, halfMistakes: 4, qualificationStatus: 'Qualified (Merit Rank #2)', date: '08-11-2026' },
-      { id: 103, candidateName: 'Amit Ranjan', rollNo: 'SP-2026-088', state: 'Uttar Pradesh', testTitle: 'Delhi High Court Commercial Division', testType: 'steno', speedNum: 94, accuracyNum: 98.1, fullMistakes: 7, halfMistakes: 4, qualificationStatus: 'Qualified (Merit Rank #3)', date: '07-11-2026' },
-      { id: 104, candidateName: 'Ananya Sharma', rollNo: 'SP-2026-105', state: 'Delhi', testTitle: 'English QWERTY Typing Speed Benchmark', testType: 'typing', speedNum: 91, accuracyNum: 97.8, fullMistakes: 8, halfMistakes: 6, qualificationStatus: 'Qualified (Merit Rank #4)', date: '07-11-2026' }
-    ];
-
     const dbMapped = (dbRows || []).map(r => ({
       id: r.id,
       candidateName: r.candidateName || r.candidatename,
@@ -169,12 +162,10 @@ router.get('/leaderboard', async (req, res) => {
       date: new Date(r.createdAt || r.createdat || Date.now()).toLocaleDateString('en-GB')
     }));
 
-    const combined = [...dbMapped, ...defaultRankings];
-
     return res.json({
       success: true,
-      totalAspirants: 2840,
-      leaderboard: combined.slice(0, 50)
+      totalAspirants: dbMapped.length,
+      leaderboard: dbMapped.slice(0, 50)
     });
   } catch (error) {
     console.error('Error fetching leaderboard:', error);

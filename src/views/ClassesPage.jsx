@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { 
   Clock, 
+  Lock,
   GraduationCap, 
   Phone, 
   Award, 
@@ -217,7 +218,7 @@ const SHORTHAND_OUTLINES_DATA = [
   }
 ];
 
-export default function ClassesPage({ onOpenCheckout, setCurrentTab, onlineClasses = [], onSelectClass }) {
+export default function ClassesPage({ onOpenCheckout, setCurrentTab, onlineClasses = [], onSelectClass, user }) {
   const [activeTab, setActiveTab] = useState('online-live'); // 'online-live' | 'batches' | 'timetable' | 'diplomas' | 'notices' | 'outlines'
   const [copiedId, setCopiedId] = useState(false);
   const [outlineSearch, setOutlineSearch] = useState('');
@@ -256,7 +257,7 @@ export default function ClassesPage({ onOpenCheckout, setCurrentTab, onlineClass
         style={{
           position: 'relative',
           overflow: 'hidden',
-          backgroundColor: '#FBF8F3',
+          backgroundColor: 'transparent',
           borderBottom: '1px solid #E5DBD0',
           paddingTop: '128px',
           paddingBottom: '48px',
@@ -296,7 +297,7 @@ export default function ClassesPage({ onOpenCheckout, setCurrentTab, onlineClass
             <path d="M1150 120 C1140 125 1145 135 1155 132 L1185 160" stroke="#231418" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
             <circle cx="1240" cy="135" r="7" stroke="#231418" strokeWidth="2" />
             <path d="M1247 135 L1285 158" stroke="#231418" strokeWidth="2.2" strokeLinecap="round" />
-            <line x1="40" y1="680" x2="520" y2="680" stroke="#231418" strokeWidth="3 6" />
+            <line x1="40" y1="680" x2="520" y2="680" stroke="#231418" strokeWidth="1" strokeDasharray="3 6" />
             <path d="M40 680 C65 700 75 715 60 720" stroke="#231418" strokeWidth="2.4" strokeLinecap="round" />
             <path d="M105 680 L135 725 L160 725" stroke="#231418" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
             <circle cx="215" cy="695" r="7" stroke="#231418" strokeWidth="2" />
@@ -373,13 +374,12 @@ export default function ClassesPage({ onOpenCheckout, setCurrentTab, onlineClass
       <div 
         style={{
           width: '100%',
-          backgroundColor: 'rgba(239, 231, 220, 0.95)',
-          backdropFilter: 'blur(16px)',
-          WebkitBackdropFilter: 'blur(16px)',
-          borderBottom: '1px solid #E0D5C7',
+          backgroundColor: 'transparent',
+          borderTop: '1px solid #E8DFD3',
+          borderBottom: '1px solid #E8DFD3',
           padding: '12px 0',
           position: 'sticky',
-          top: '76px',
+          top: '88px',
           zIndex: 30,
           boxSizing: 'border-box'
         }}
@@ -614,12 +614,13 @@ export default function ClassesPage({ onOpenCheckout, setCurrentTab, onlineClass
                         padding: '14px 0',
                         borderTop: '1px solid #EDE5DA',
                         borderBottom: '1px solid #EDE5DA',
-                        display: 'grid',
-                        gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
-                        gap: '16px'
+                        display: 'flex',
+                        flexWrap: 'wrap',
+                        alignItems: 'center',
+                        gap: '16px 24px'
                       }}
                     >
-                      <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontSize: '13px' }}>
+                      <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '13px', whiteSpace: 'nowrap' }}>
                         <span style={{ color: '#8A7B7E', fontWeight: 500 }}>Meet Code:</span>
                         <strong style={{ fontFamily: "'JetBrains Mono', monospace", color: '#231418', fontWeight: 700 }}>
                           {activeClass?.meetCode || activeClass?.zoomMeetingId || 'stenoplus-live'}
@@ -630,7 +631,7 @@ export default function ClassesPage({ onOpenCheckout, setCurrentTab, onlineClass
                           title="Copy Meeting Code"
                           style={{ 
                             border: '1px solid #E0D5C7', 
-                            backgroundColor: '#FBF8F3', 
+                            backgroundColor: 'transparent', 
                             color: '#231418',
                             padding: '3px 8px', 
                             borderRadius: '9999px', 
@@ -692,31 +693,61 @@ export default function ClassesPage({ onOpenCheckout, setCurrentTab, onlineClass
                         <span>Enter Live Meet Studio (In-Browser) &rarr;</span>
                       </button>
 
-                      <a 
-                        href={activeClass?.meetUrl || activeClass?.googleMeetUrl || (activeClass?.zoomDirectUrl?.includes('meet.google') ? activeClass.zoomDirectUrl : 'https://meet.google.com/gsc-steno-live')}
-                        target="_blank"
-                        rel="noreferrer"
-                        style={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: '8px',
-                          backgroundColor: '#FBF8F3',
-                          color: '#231418',
-                          border: '1px solid #D8CCBE',
-                          borderRadius: '9999px',
-                          padding: '12px 20px',
-                          fontSize: '13px',
-                          fontWeight: 600,
-                          textDecoration: 'none',
-                          whiteSpace: 'nowrap',
-                          transition: 'background-color 0.15s ease'
-                        }}
-                        onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#EFE7DC'}
-                        onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#FBF8F3'}
-                      >
-                        <ExternalLink size={14} />
-                        <span>Launch in Google Meet</span>
-                      </a>
+                      {user ? (
+                        <a 
+                          href={activeClass?.meetUrl || activeClass?.googleMeetUrl || (activeClass?.meetCode ? `https://meet.google.com/${activeClass.meetCode}` : 'https://meet.google.com/gsc-steno-live')}
+                          target="_blank"
+                          rel="noreferrer"
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '8px',
+                            backgroundColor: 'transparent',
+                            color: '#231418',
+                            border: '1px solid #D8CCBE',
+                            borderRadius: '9999px',
+                            padding: '12px 20px',
+                            fontSize: '13px',
+                            fontWeight: 600,
+                            textDecoration: 'none',
+                            whiteSpace: 'nowrap',
+                            transition: 'background-color 0.15s ease'
+                          }}
+                          onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#EFE7DC'}
+                          onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#FBF8F3'}
+                        >
+                          <ExternalLink size={14} />
+                          <span>Launch in Google Meet</span>
+                        </a>
+                      ) : (
+                        <button 
+                          type="button"
+                          onClick={() => {
+                            if (onOpenCheckout) onOpenCheckout();
+                            else if (setCurrentTab) setCurrentTab('pricing');
+                          }}
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '8px',
+                            backgroundColor: 'transparent',
+                            color: '#231418',
+                            border: '1px solid #D8CCBE',
+                            borderRadius: '9999px',
+                            padding: '12px 20px',
+                            fontSize: '13px',
+                            fontWeight: 600,
+                            cursor: 'pointer',
+                            whiteSpace: 'nowrap',
+                            transition: 'background-color 0.15s ease'
+                          }}
+                          onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#EFE7DC'}
+                          onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#FBF8F3'}
+                        >
+                          <Lock size={14} />
+                          <span>Enroll to Access Meet</span>
+                        </button>
+                      )}
                     </div>
                   </div>
 
@@ -724,7 +755,7 @@ export default function ClassesPage({ onOpenCheckout, setCurrentTab, onlineClass
                   <div 
                     className="sp-courses-hero-col-right"
                     style={{
-                      backgroundColor: '#FBF8F3',
+                      backgroundColor: 'transparent',
                       border: '1px solid #E8DFD3',
                       borderRadius: '16px',
                       padding: '24px',
@@ -738,20 +769,22 @@ export default function ClassesPage({ onOpenCheckout, setCurrentTab, onlineClass
                     <div>
                       <div 
                         style={{
-                          backgroundColor: '#EFE7DC',
-                          border: '1px solid #E0D5C7',
+                          backgroundColor: '#FAF7F2',
+                          border: '1px solid #E8DFD3',
+                          borderBottom: '1px solid #EDE5DA',
                           borderRadius: '10px 10px 0 0',
                           padding: '10px 14px',
                           display: 'flex',
                           alignItems: 'center',
                           gap: '8px',
-                          fontSize: '11px',
+                          fontSize: '10.5px',
                           fontWeight: 700,
+                          letterSpacing: '0.08em',
                           fontFamily: "'JetBrains Mono', monospace",
                           color: '#594A4D'
                         }}
                       >
-                        <span style={{ width: '7px', height: '7px', borderRadius: '50%', backgroundColor: '#059669' }} />
+                        <span style={{ width: '7px', height: '7px', borderRadius: '50%', backgroundColor: '#991B1B' }} />
                         <span>STUDIO WHITEBOARD FEED &middot; 1080P HD</span>
                       </div>
 
@@ -903,7 +936,7 @@ export default function ClassesPage({ onOpenCheckout, setCurrentTab, onlineClass
                             width: '42px',
                             height: '42px',
                             borderRadius: '10px',
-                            backgroundColor: '#FBF8F3',
+                            backgroundColor: 'transparent',
                             border: '1px solid #E8DFD3',
                             color: '#231418',
                             display: 'flex',
@@ -936,13 +969,11 @@ export default function ClassesPage({ onOpenCheckout, setCurrentTab, onlineClass
               </div>
             </div>
 
-            {/* All 4 Daily Google Meet Batches Schedule (Alternating Warm Sand Band) */}
+            {/* All 4 Daily Google Meet Batches Schedule (Warm Cream) */}
             <section 
               style={{
                 width: '100%',
-                backgroundColor: '#EFE7DC',
-                borderTop: '1px solid #E0D5C7',
-                borderBottom: '1px solid #E0D5C7',
+                backgroundColor: 'transparent',
                 padding: '64px 0',
                 marginTop: '48px',
                 boxSizing: 'border-box'
@@ -955,6 +986,8 @@ export default function ClassesPage({ onOpenCheckout, setCurrentTab, onlineClass
                   margin: '0 auto',
                   paddingLeft: '24px',
                   paddingRight: '24px',
+                  paddingTop: '48px',
+                  borderTop: '1px solid #E8DFD3',
                   boxSizing: 'border-box'
                 }}
               >
@@ -1073,7 +1106,8 @@ export default function ClassesPage({ onOpenCheckout, setCurrentTab, onlineClass
                               color: '#594A4D'
                             }}
                           >
-                            <span style={{ color: '#991B1B', fontWeight: 600 }}>{b.speed}</span> &middot; Meet: {b.meetCode || b.zoomMeetingId}
+                            <span style={{ display: 'block', color: '#991B1B', fontWeight: 600, whiteSpace: 'nowrap' }}>{b.speed}</span>
+                            <span style={{ display: 'block', color: '#594A4D', whiteSpace: 'nowrap', marginTop: '2px' }}>Meet: {b.meetCode || b.zoomMeetingId}</span>
                           </div>
                         </div>
 
@@ -1114,7 +1148,7 @@ export default function ClassesPage({ onOpenCheckout, setCurrentTab, onlineClass
                             justifyContent: 'center',
                             gap: '6px',
                             border: '1px solid #DCD0C2',
-                            backgroundColor: '#FBF8F3',
+                            backgroundColor: 'transparent',
                             color: '#231418',
                             transition: 'all 0.15s ease'
                           }}
@@ -2223,7 +2257,7 @@ export default function ClassesPage({ onOpenCheckout, setCurrentTab, onlineClass
         style={{
           position: 'relative',
           overflow: 'hidden',
-          backgroundColor: '#FBF8F3',
+          backgroundColor: 'transparent',
           borderTop: '1px solid #E5DBD0',
           padding: '4.5rem 1.5rem',
           textAlign: 'center',
@@ -2231,15 +2265,7 @@ export default function ClassesPage({ onOpenCheckout, setCurrentTab, onlineClass
           boxSizing: 'border-box'
         }}
       >
-        {/* Subtle warm radial glow behind content */}
-        <div 
-          style={{ 
-            pointerEvents: 'none', 
-            position: 'absolute', 
-            inset: 0, 
-            background: 'radial-gradient(ellipse 65% 65% at 50% 50%, rgba(196, 132, 120, 0.16) 0%, rgba(251, 248, 243, 0) 75%)' 
-          }} 
-        />
+        {/* Pure Warm Cream #FBF8F3 canvas */}
         <div 
           className="sp-courses-container"
           style={{

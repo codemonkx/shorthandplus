@@ -294,59 +294,81 @@ router.post('/verify-admin-pin', authRateLimiter, async (req, res) => {
 // Google OAuth / Google One-Tap Login (Admin Clearance & Student Access)
 router.post('/google-login', authRateLimiter, async (req, res) => {
   try {
-    const { credential, email, name, role, mode } = req.body;
+    const { credential, email, name, mode } = req.body;
 
-    let userEmail = (email || '').trim().toLowerCase();
+    let userEmail = '';
     let userName = (name || '').trim();
     let userAvatar = '';
+    let isGoogleVerified = false;
 
-    // If Google ID token credential was sent from Google Identity Services
+    // 1. Cryptographically / remotely verify Google ID token credential when supplied
     if (credential && typeof credential === 'string') {
       try {
-        const parts = credential.split('.');
-        if (parts.length === 3) {
-          const payloadJson = Buffer.from(parts[1], 'base64').toString('utf8');
-          const payload = JSON.parse(payloadJson);
-          if (payload.email) {
-            userEmail = payload.email.trim().toLowerCase();
-          }
-          if (payload.name) {
-            userName = payload.name.trim();
-          }
-          if (payload.picture) {
-            userAvatar = payload.picture;
-          }
+        const verifyRes = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`);
+        if (!verifyRes.ok) {
+          return res.status(401).json({ success: false, message: 'Invalid or expired Google credential token.' });
+        }
+        const payload = await verifyRes.json();
+        const expectedAud = process.env.GOOGLE_CLIENT_ID || process.env.VITE_GOOGLE_CLIENT_ID;
+        if (expectedAud && payload.aud && payload.aud !== expectedAud) {
+          return res.status(401).json({ success: false, message: 'Google token audience mismatch.' });
+        }
+        if (payload.email && (payload.email_verified === true || payload.email_verified === 'true')) {
+          userEmail = payload.email.trim().toLowerCase();
+          userName = (payload.name || userName).trim();
+          userAvatar = payload.picture || '';
+          isGoogleVerified = true;
         }
       } catch (e) {
-        console.warn('Could not decode Google ID token payload:', e.message);
+        console.warn('Google token verification failed:', e.message);
+        return res.status(401).json({ success: false, message: 'Could not verify Google sign-in token.' });
       }
+    } else if (process.env.NODE_ENV !== 'production' && email) {
+      // Unverified email-only shortcut is strictly restricted to non-production local dev
+      userEmail = String(email).trim().toLowerCase();
+    } else {
+      return res.status(403).json({
+        success: false,
+        message: 'Verified Google ID credential is required in production.'
+      });
     }
 
     if (!userEmail) {
       return res.status(400).json({ 
         success: false, 
-        message: 'Google authentication did not provide a valid email address.' 
+        message: 'Google authentication did not provide a valid verified email address.' 
       });
     }
 
-    const isAdminRequested = mode === 'admin' || role === 'admin' || userEmail === 'stenoplus.in@gmail.com' || userEmail === 'admin@gaya.com';
+    const designatedAdminEmails = [
+      'stenoplus.in@gmail.com',
+      (process.env.ADMIN_EMAIL || '').trim().toLowerCase()
+    ].filter(Boolean);
 
     let user = await db.get('SELECT * FROM users WHERE email = ?', userEmail);
 
+    const isAllowedAdminEmail = designatedAdminEmails.includes(userEmail) || user?.role === 'admin';
+    if (mode === 'admin' && !isAllowedAdminEmail) {
+      return res.status(403).json({
+        success: false,
+        message: 'This Google account is not authorized for Faculty Director access.'
+      });
+    }
+
     if (user) {
-      // If user exists, but logging in through admin portal clearance gate:
-      if (isAdminRequested && user.role !== 'admin') {
-        await db.run("UPDATE users SET role = 'admin' WHERE id = ?", user.id);
-        user = await db.get('SELECT * FROM users WHERE id = ?', user.id);
-      }
       if (userAvatar && !user.avatar) {
         await db.run("UPDATE users SET avatar = ? WHERE id = ?", userAvatar, user.id);
       }
+      if (designatedAdminEmails.includes(userEmail) && user.role !== 'admin' && (isGoogleVerified || process.env.NODE_ENV !== 'production')) {
+        await db.run("UPDATE users SET role = 'admin' WHERE id = ?", user.id);
+        user = await db.get('SELECT * FROM users WHERE id = ?', user.id);
+      }
     } else {
       // Create new user record
+      const isDesignatedAdmin = designatedAdminEmails.includes(userEmail);
       const countRow = await db.get("SELECT COUNT(*) as count FROM users WHERE role = 'student'");
       const userCount = Number(countRow?.count || 0);
-      const rollNo = isAdminRequested 
+      const rollNo = isDesignatedAdmin
         ? `FACULTY-${String(userCount + 1).padStart(2, '0')}` 
         : `SP-2026-${String(userCount + 101).padStart(3, '0')}`;
 
@@ -357,10 +379,10 @@ router.post('/google-login', authRateLimiter, async (req, res) => {
         INSERT INTO users (name, email, password_hash, role, roll_no, mobile, state, language, status, avatar)
         VALUES (?, ?, ?, ?, ?, '', 'Bihar', 'English', 'Active', ?)
       `,
-        userName || (isAdminRequested ? 'Faculty Director' : 'Candidate Aspirant'),
+        userName || (isDesignatedAdmin ? 'Faculty Director' : 'Candidate Aspirant'),
         userEmail,
         dummyHash,
-        isAdminRequested ? 'admin' : 'student',
+        isDesignatedAdmin ? 'admin' : 'student',
         rollNo,
         userAvatar || ''
       );

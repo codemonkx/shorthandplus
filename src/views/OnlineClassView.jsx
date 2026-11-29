@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { api } from '../services/api';
 import { 
   Video, 
   Clock, 
@@ -40,7 +41,7 @@ const ONLINE_CLASSES_DATA = [
     speed: '80 WPM Standard',
     attendees: 142,
     isLive: true,
-    tag: '🔴 GOOGLE MEET LIVE CALL ACTIVE',
+    tag: 'GOOGLE MEET LIVE CALL ACTIVE',
     badgeClass: 'badge-live',
     googleMeetUrl: 'https://meet.google.com/new',
     meetUrl: 'https://meet.google.com/new',
@@ -160,9 +161,12 @@ export default function OnlineClassView({
   onOpenCheckout,
   setCurrentTab,
   onlineClasses = [],
+  stenoTests = STENO_TESTS,
+  typingTests = TYPING_TESTS,
   selectedClassId = null
 }) {
-  const recommendedTest = STENO_TESTS[0];
+  const recommendedTest = (Array.isArray(stenoTests) && stenoTests.length > 0 ? stenoTests[0] : STENO_TESTS[0]);
+  const primaryTypingTest = (Array.isArray(typingTests) && typingTests.length > 0 ? typingTests[0] : TYPING_TESTS[0]);
 
   // Deduplicate instant sprint batches if multiple exist
   const allBatches = React.useMemo(() => {
@@ -234,16 +238,34 @@ export default function OnlineClassView({
   const [copiedType, setCopiedType] = useState(null); // 'id' | 'pwd' | 'invite'
   const [showHandoverModal, setShowHandoverModal] = useState(false);
 
-  // Daily Attendance Streak State
-  const [streakCount, setStreakCount] = useState(14);
+  // Daily Attendance Verification State
   const [attendanceMarked, setAttendanceMarked] = useState(false);
   const [showStreakToast, setShowStreakToast] = useState(false);
 
-  const handleMarkAttendance = () => {
+  useEffect(() => {
+    const todayKey = `sp_attendance_${new Date().toISOString().split('T')[0]}`;
+    if (localStorage.getItem(todayKey) === 'true') {
+      setAttendanceMarked(true);
+    }
+    api.classes.getAttendance()
+      .then((res) => {
+        if (res?.marked) {
+          setAttendanceMarked(true);
+          localStorage.setItem(todayKey, 'true');
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const handleMarkAttendance = async () => {
     setAttendanceMarked(true);
-    setStreakCount((prev) => prev + 1);
     setShowStreakToast(true);
     setTimeout(() => setShowStreakToast(false), 4500);
+    const todayKey = `sp_attendance_${new Date().toISOString().split('T')[0]}`;
+    try {
+      localStorage.setItem(todayKey, 'true');
+      await api.classes.markAttendance();
+    } catch {}
   };
 
   const handleCopy = (text, type) => {
@@ -252,17 +274,20 @@ export default function OnlineClassView({
     setTimeout(() => setCopiedType(null), 2500);
   };
 
+  const isCompletedOrReplay = (b) =>
+    b.status === 'completed' || b.badgeClass === 'badge-replay' || b.badgeClass === 'badge-completed';
+
   const filteredBatches = allBatches.filter((batch) => {
     if (activeFilter === 'live' && !batch.isLive) return false;
-    if (activeFilter === 'upcoming' && (batch.isLive || batch.badgeClass === 'badge-replay')) return false;
-    if (activeFilter === 'replays' && batch.badgeClass !== 'badge-replay') return false;
+    if (activeFilter === 'upcoming' && (batch.isLive || isCompletedOrReplay(batch) || batch.status === 'cancelled')) return false;
+    if (activeFilter === 'replays' && !isCompletedOrReplay(batch)) return false;
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase();
       return (
-        batch.title.toLowerCase().includes(q) ||
-        batch.shift.toLowerCase().includes(q) ||
-        batch.todayTopic.toLowerCase().includes(q) ||
-        batch.speed.toLowerCase().includes(q) ||
+        (batch.title || '').toLowerCase().includes(q) ||
+        (batch.shift || '').toLowerCase().includes(q) ||
+        (batch.todayTopic || '').toLowerCase().includes(q) ||
+        (batch.speed || '').toLowerCase().includes(q) ||
         (batch.meetCode && batch.meetCode.toLowerCase().includes(q)) ||
         (batch.zoomMeetingId && batch.zoomMeetingId.toLowerCase().includes(q))
       );
@@ -271,19 +296,23 @@ export default function OnlineClassView({
   });
 
   const meetCode = selectedBatch.meetCode || selectedBatch.zoomMeetingId || 'gsc-steno-live';
-  const directMeetJoinLink = selectedBatch.meetUrl || selectedBatch.googleMeetUrl || (selectedBatch.zoomDirectUrl?.includes('meet.google') ? selectedBatch.zoomDirectUrl : `https://meet.google.com/${meetCode}`);
+  const directMeetJoinLink = (selectedBatch.meetUrl && !selectedBatch.meetUrl.endsWith('/new'))
+    ? selectedBatch.meetUrl
+    : (selectedBatch.googleMeetUrl && !selectedBatch.googleMeetUrl.endsWith('/new'))
+      ? selectedBatch.googleMeetUrl
+      : `https://meet.google.com/${meetCode}`;
   const directZoomJoinLink = directMeetJoinLink;
 
   return (
     <div className="online-class-page-root">
       
-      {/* Streak Success Toast */}
+      {/* Attendance Confirmation Toast */}
       {showStreakToast && (
         <div className="streak-toast-banner animate-bounce-in">
-          <div className="streak-toast-icon">🔥</div>
+          <div className="streak-toast-icon">✓</div>
           <div className="streak-toast-text">
-            <strong>Attendance Locked! Day {streakCount} Streak Active</strong>
-            <span>+50 Practice Points added to your Steno Leaderboard scorecard!</span>
+            <strong>Attendance Marked for Today's Session</strong>
+            <span>Recorded for {selectedBatch.title || 'Live Google Meet Class'}.</span>
           </div>
         </div>
       )}
@@ -309,19 +338,35 @@ export default function OnlineClassView({
       {/* 1. TOP HERO HEADER */}
       <div className="online-class-hero-header">
         <div className="zoom-official-status-strip">
-          <div className="zoom-badge-pill" style={{ background: '#0f766e', color: '#fff' }}>
+          <div className="zoom-badge-pill" style={{ background: '#991B1B', color: '#FFFFFF', borderRadius: '9999px' }}>
             <Video size={13} />
             <span>OFFICIAL GOOGLE MEET LIVE CLASSROOM</span>
           </div>
-          <div className="zoom-encryption-badge">
-            <ShieldCheck size={13} className="text-emerald-600" />
+          <div
+            className="zoom-encryption-badge"
+            style={{
+              backgroundColor: '#FAF7F2',
+              border: '1px solid #E5DBD0',
+              color: '#594A4D',
+              borderRadius: '9999px'
+            }}
+          >
+            <ShieldCheck size={13} style={{ color: '#991B1B' }} />
             <span>Google Workspace HD Audio & Video • 256-Bit Encrypted</span>
           </div>
           
-          {/* Daily Attendance Streak Button */}
-          <div className="attendance-streak-pill">
-            <Flame size={14} className="text-amber-500 fill-amber-500" />
-            <span className="streak-count-txt">Day {streakCount} Streak</span>
+          {/* Daily Attendance Check-in */}
+          <div
+            className="attendance-streak-pill"
+            style={{
+              backgroundColor: '#FAF7F2',
+              border: '1px solid #E5DBD0',
+              color: '#231418',
+              borderRadius: '9999px'
+            }}
+          >
+            <Flame size={14} style={{ color: '#991B1B' }} />
+            <span className="streak-count-txt">Daily Check-In</span>
             {attendanceMarked ? (
               <span className="attended-check-tag">
                 <Check size={12} />
@@ -334,7 +379,7 @@ export default function OnlineClassView({
                 onClick={handleMarkAttendance}
                 title="Mark your attendance for today's live Google Meet class"
               >
-                Mark Present (+50 XP)
+                Mark Present
               </button>
             )}
           </div>
@@ -350,15 +395,17 @@ export default function OnlineClassView({
 
           <div className="online-stats-capsules">
             <div className="stat-capsule">
-              <span className="capsule-num">{allBatches.length}</span>
-              <span className="capsule-lbl">Live Batches</span>
+              <span className="capsule-num">{filteredBatches.length}</span>
+              <span className="capsule-lbl">
+                {activeFilter === 'replays' ? 'Completed Batches' : activeFilter === 'live' ? 'Live Batches' : activeFilter === 'upcoming' ? 'Upcoming Batches' : 'Total Batches'}
+              </span>
             </div>
             <div className="stat-capsule highlight">
-              <span className="capsule-num">{allBatches.reduce((acc, c) => acc + (c.attendees || 1), 0)}</span>
-              <span className="capsule-lbl">Active Learners</span>
+              <span className="capsule-num">{filteredBatches.reduce((acc, c) => acc + (c.attendees || 1), 0)}</span>
+              <span className="capsule-lbl">Cohort Capacity</span>
             </div>
             <div className="stat-capsule">
-              <span className="capsule-num">{allBatches.some(b => b.isLive) ? '🔴 LIVE' : '80-140'}</span>
+              <span className="capsule-num">{allBatches.some(b => b.isLive) ? 'LIVE' : '80-140'}</span>
               <span className="capsule-lbl">{allBatches.some(b => b.isLive) ? 'On Air Now' : 'WPM Speed Tiers'}</span>
             </div>
           </div>
@@ -387,14 +434,14 @@ export default function OnlineClassView({
               className={`online-nav-pill ${activeFilter === 'upcoming' ? 'active' : ''}`}
               onClick={() => setActiveFilter('upcoming')}
             >
-              Upcoming Today ({allBatches.filter(b => !b.isLive && b.badgeClass !== 'badge-replay').length})
+              Upcoming Today ({allBatches.filter(b => !b.isLive && !isCompletedOrReplay(b) && b.status !== 'cancelled').length})
             </button>
             <button 
               type="button"
               className={`online-nav-pill ${activeFilter === 'replays' ? 'active' : ''}`}
               onClick={() => setActiveFilter('replays')}
             >
-              Recordings & Replays ({allBatches.filter(b => b.badgeClass === 'badge-replay').length})
+              Completed & Replays ({allBatches.filter(isCompletedOrReplay).length})
             </button>
           </div>
 
@@ -428,7 +475,7 @@ export default function OnlineClassView({
               <div className="showcase-status-bar">
                 <span className={`card-status-pill ${selectedBatch.badgeClass}`}>
                   {selectedBatch.isLive && <span className="live-dot-mini" />}
-                  {selectedBatch.tag || (selectedBatch.isLive ? '🔴 GOOGLE MEET LIVE CALL ACTIVE' : 'SCHEDULED BATCH')}
+                  {(selectedBatch.tag || (selectedBatch.isLive ? 'GOOGLE MEET LIVE CALL ACTIVE' : 'SCHEDULED BATCH')).replace(/^🔴\s*/, '')}
                 </span>
                 <span className="showcase-shift-badge">{selectedBatch.shift}</span>
                 <span className="showcase-speed-badge font-mono">{selectedBatch.speed}</span>
@@ -459,20 +506,36 @@ export default function OnlineClassView({
 
               {/* High-Impact Main Join CTA */}
               <div className="showcase-main-cta mt-2">
-                <a 
-                  href={directMeetJoinLink}
-                  target="_blank" 
-                  rel="noreferrer"
-                  className="btn-join-zoom-hero"
-                  style={{ background: 'linear-gradient(135deg, #0d9488 0%, #0f766e 100%)' }}
-                >
-                  <Video size={22} className="flex-shrink-0" />
-                  <div className="btn-hero-text">
-                    <strong>{selectedBatch.isLive ? 'Join Live Google Meet Call Now (1-Click)' : 'Open Google Meet Room'}</strong>
-                    <span>Direct In-Browser & Mobile Launch • Zero Downloads Required</span>
-                  </div>
-                  <ExternalLink size={16} className="btn-hero-ext flex-shrink-0" />
-                </a>
+                {isCompletedOrReplay(selectedBatch) ? (
+                  <button 
+                    type="button"
+                    onClick={() => setShowHandoverModal(true)}
+                    className="btn-join-zoom-hero"
+                    style={{ background: '#231418', borderColor: '#231418' }}
+                  >
+                    <FileText size={20} className="flex-shrink-0" />
+                    <div className="btn-hero-text">
+                      <strong>Launch Dictation & Transcription Practice</strong>
+                      <span>Review Lecture Outlines • Evaluate Passage Transcription</span>
+                    </div>
+                    <ArrowRight size={16} className="btn-hero-ext flex-shrink-0" />
+                  </button>
+                ) : (
+                  <a 
+                    href={directMeetJoinLink}
+                    target="_blank" 
+                    rel="noreferrer"
+                    className="btn-join-zoom-hero"
+                    style={{ background: '#991B1B', borderColor: '#991B1B' }}
+                  >
+                    <Video size={22} className="flex-shrink-0" />
+                    <div className="btn-hero-text">
+                      <strong>{selectedBatch.isLive ? 'Join Live Google Meet Call Now (1-Click)' : 'Open Google Meet Room'}</strong>
+                      <span>Direct In-Browser & Mobile Launch • Zero Downloads Required</span>
+                    </div>
+                    <ExternalLink size={16} className="btn-hero-ext flex-shrink-0" />
+                  </a>
+                )}
               </div>
 
               {/* Quick Secondary Links */}
@@ -658,7 +721,31 @@ export default function OnlineClassView({
         </div>
 
         <div className="all-classes-cards-grid mt-3">
-          {filteredBatches.map((batch) => {
+          {filteredBatches.length === 0 ? (
+            <div style={{
+              gridColumn: '1 / -1',
+              background: '#FFFFFF',
+              border: '1px dashed #DFD4C6',
+              borderRadius: '16px',
+              padding: '2.5rem 1.5rem',
+              textAlign: 'center',
+              color: '#594A4D'
+            }}>
+              <p style={{ margin: '0 0 0.75rem', fontWeight: 600, color: '#231418' }}>
+                No classes match the current filter or search.
+              </p>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => {
+                  setActiveFilter('all');
+                  setSearchQuery('');
+                }}
+              >
+                Show All Batches
+              </button>
+            </div>
+          ) : filteredBatches.map((batch) => {
             const isCurrentlySelected = selectedBatch.id === batch.id;
             const batchMeetCode = batch.meetCode || (batch.zoomMeetingId || '').replace(/\s+/g, '-').toLowerCase() || 'gsc-steno-live';
             const batchDirectUrl = batch.meetUrl || batch.googleMeetUrl || (batch.zoomDirectUrl?.includes('meet.google') ? batch.zoomDirectUrl : `https://meet.google.com/${batchMeetCode}`);
@@ -768,7 +855,7 @@ export default function OnlineClassView({
                       target="_blank" 
                       rel="noreferrer"
                       className="btn-join-zoom-direct"
-                      style={{ background: '#0f766e', borderColor: '#0f766e' }}
+                      style={{ background: '#231418', borderColor: '#231418' }}
                       onClick={(e) => e.stopPropagation()}
                       title="Launch live Google Meet directly in browser or app"
                     >
@@ -812,6 +899,7 @@ export default function OnlineClassView({
                 type="button" 
                 className="btn-modal-close" 
                 onClick={() => setShowHandoverModal(false)}
+                aria-label="Close modal"
               >
                 <X size={18} />
               </button>
@@ -845,15 +933,15 @@ export default function OnlineClassView({
                 {/* Option 2: Direct Mechanical Typing Benchmark */}
                 <div 
                   className="handover-option-card"
-                  onClick={() => {
-                    setShowHandoverModal(false);
-                    const typingTestObj = TYPING_TESTS ? TYPING_TESTS[0] : recommendedTest;
-                    if (onStartTypingTest) {
-                      onStartTypingTest(typingTestObj);
-                    } else {
-                      onStartTest(recommendedTest);
-                    }
-                  }}
+                    onClick={() => {
+                      setShowHandoverModal(false);
+                      const typingTestObj = primaryTypingTest || recommendedTest;
+                      if (onStartTypingTest) {
+                        onStartTypingTest(typingTestObj);
+                      } else {
+                        onStartTest(recommendedTest);
+                      }
+                    }}
                 >
                   <div className="opt-icon-squircle bg-rose-50 text-rose-800">
                     <Keyboard size={24} />

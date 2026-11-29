@@ -171,35 +171,18 @@ export default function Navbar({
               onClick={() => handleNavClick(item.id)}
               style={{
                 position: 'relative',
-                background: 'transparent',
+                background: active ? '#FFFFFF' : 'transparent',
                 color: active ? '#231418' : '#594A4D',
                 fontWeight: active ? 600 : 500,
                 fontSize: '12px',
                 padding: '6px 16px',
                 borderRadius: '9999px',
                 border: 'none',
+                boxShadow: active ? '0 1px 4px rgba(35, 20, 24, 0.08)' : 'none',
                 cursor: 'pointer',
-                transition: 'color 0.15s ease'
+                transition: 'all 0.18s ease'
               }}
             >
-              {active && (
-                <motion.div
-                  layoutId="nav-active-pill"
-                  style={{
-                    position: 'absolute',
-                    inset: 0,
-                    background: '#FFFFFF',
-                    borderRadius: '9999px',
-                    boxShadow: '0 1px 4px rgba(35, 20, 24, 0.08)',
-                    zIndex: 1
-                  }}
-                  transition={{
-                    type: "spring",
-                    stiffness: 380,
-                    damping: 30
-                  }}
-                />
-              )}
               <span 
                 style={{ 
                   position: 'relative', 
@@ -238,7 +221,7 @@ export default function Navbar({
         }}
       >
         {!user ? (
-          <>
+          <div className="sp-nav-guest-actions" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <motion.button 
               whileHover={{ scale: 1.03 }}
               whileTap={{ scale: 0.97 }}
@@ -288,10 +271,11 @@ export default function Navbar({
               <LogIn size={13} />
               <span>Student Login</span>
             </motion.button>
-          </>
+          </div>
         ) : (
           <div style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: '8px' }} ref={userMenuRef}>
             <motion.button 
+              className="sp-nav-desktop-role-btn"
               whileHover={{ scale: 1.03 }}
               whileTap={{ scale: 0.97 }}
               style={{

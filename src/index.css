@@ -43,69 +43,69 @@
   --border-white: #E8DFD3;
   --border-dark: #3D252B;
 
-  /* Apple News+ 3-Color Palette */
-  --bg-app: #F5F5F7;
+  /* Warm Editorial Luxury Palette Tokens */
+  --bg-app: #FBF8F3;
   --bg-sidebar: #FFFFFF;
   --bg-surface: #FFFFFF;
-  --bg-subtle: #F5F5F7;
-  --bg-hover: rgba(0, 0, 0, 0.04);
+  --bg-subtle: #FAF7F2;
+  --bg-hover: rgba(35, 20, 24, 0.04);
 
-  --navy-950: #0F172A;
-  --navy-900: #0F172A;
-  --navy-800: #0F172A;
-  --navy-700: #2D2D30;
-  --navy-600: #424245;
-  --navy-500: #64748B;
-  --navy-400: #94A3B8;
-  --navy-300: rgba(0, 0, 0, 0.12);
-  --navy-200: rgba(0, 0, 0, 0.08);
-  --navy-100: #F5F5F7;
-  --navy-50:  #F5F5F7;
+  --navy-950: #231418;
+  --navy-900: #231418;
+  --navy-800: #3A2228;
+  --navy-700: #3A2228;
+  --navy-600: #594A4D;
+  --navy-500: #8A7B7E;
+  --navy-400: #A89397;
+  --navy-300: #DFD4C6;
+  --navy-200: #E8DFD3;
+  --navy-100: #FAF7F2;
+  --navy-50:  #FBF8F3;
 
-  --blue-700: #0F172A;
-  --blue-600: #0F172A;
-  --blue-500: #2D2D30;
-  --blue-400: #64748B;
-  --blue-100: #F5F5F7;
-  --blue-50: #F5F5F7;
+  --blue-700: #231418;
+  --blue-600: #991B1B;
+  --blue-500: #7F1D1D;
+  --blue-400: #B91C1C;
+  --blue-100: #FCEEEE;
+  --blue-50:  #FDF2F2;
 
-  --indigo-600: #0F172A;
-  --indigo-50:  #F5F5F7;
+  --indigo-600: #231418;
+  --indigo-50:  #FAF7F2;
 
-  --emerald-600: #059669;
-  --emerald-500: #10B981;
-  --emerald-100: rgba(5, 150, 105, 0.12);
-  --emerald-50:  rgba(5, 150, 105, 0.08);
+  --emerald-600: #1F6B48;
+  --emerald-500: #1F6B48;
+  --emerald-100: #EBF5EF;
+  --emerald-50:  #F2FAF5;
 
-  --rose-600: #E11D48;
-  --rose-500: #F43F5E;
-  --rose-100: rgba(225, 29, 72, 0.12);
-  --rose-50:  rgba(225, 29, 72, 0.08);
+  --rose-600: #991B1B;
+  --rose-500: #991B1B;
+  --rose-100: #FCEEEE;
+  --rose-50:  #FDF2F2;
 
-  --amber-600: #D97706;
-  --amber-500: #F59E0B;
-  --amber-100: rgba(217, 119, 6, 0.12);
-  --amber-50:  rgba(217, 119, 6, 0.08);
+  --amber-600: #9A5B13;
+  --amber-500: #B45309;
+  --amber-100: #FDF5E7;
+  --amber-50:  #FEF9EE;
 
-  --border-light: rgba(0, 0, 0, 0.08);
-  --border-medium: rgba(0, 0, 0, 0.14);
-  --border-focus: #0F172A;
+  --border-light: #E8DFD3;
+  --border-medium: #DFD4C6;
+  --border-focus: #231418;
 
-  --text-main: #0F172A;
-  --text-muted: #64748B;
-  --text-faint: #94A3B8;
+  --text-main: #231418;
+  --text-muted: #594A4D;
+  --text-faint: #8A7B7E;
 
-  /* Modern Apple Hairline Shadows */
-  --shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
-  --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.04), 0 1px 2px -1px rgba(0, 0, 0, 0.03);
-  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.03);
-  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.06), 0 4px 6px -4px rgba(0, 0, 0, 0.04);
-  --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
+  /* Warm Editorial Hairline Shadows */
+  --shadow-xs: 0 1px 2px 0 rgba(35, 20, 24, 0.03);
+  --shadow-sm: 0 2px 6px rgba(35, 20, 24, 0.04);
+  --shadow-md: 0 6px 18px rgba(35, 20, 24, 0.05);
+  --shadow-lg: 0 12px 32px rgba(35, 20, 24, 0.07);
+  --shadow-card: 0 4px 18px rgba(35, 20, 24, 0.04);
 
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --radius-xl: 20px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
   --radius-full: 9999px;
 
   --transition-fast: 0.15s ease;
@@ -114,23 +114,23 @@
 
 /* Global Text Selection */
 ::selection {
-  background-color: #0F172A !important;
-  color: #FFFFFF !important;
+  background-color: #231418 !important;
+  color: #FAF6F0 !important;
 }
 
 ::-moz-selection {
-  background-color: #0F172A !important;
-  color: #FFFFFF !important;
+  background-color: #231418 !important;
+  color: #FAF6F0 !important;
 }
 
 *::selection {
-  background-color: #0F172A !important;
-  color: #FFFFFF !important;
+  background-color: #231418 !important;
+  color: #FAF6F0 !important;
 }
 
 *::-moz-selection {
-  background-color: #0F172A !important;
-  color: #FFFFFF !important;
+  background-color: #231418 !important;
+  color: #FAF6F0 !important;
 }
 
 *, *::before, *::after {
@@ -151,8 +151,8 @@ body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background-color: var(--bg-app);
-  color: #0F172A;
+  background-color: var(--bg-cream);
+  color: #231418;
   min-height: 100vh;
   line-height: 1.5;
   overflow-x: hidden;

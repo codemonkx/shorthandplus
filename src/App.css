@@ -22407,11 +22407,11 @@ h1, h2, h3, h4, h5, h6 {
    ========================================================================== */
 .classes-page-root {
   min-height: calc(100vh - 72px) !important;
-  background: #FFFFFF !important;
+  background: #FBF8F3 !important;
 }
 
 .classes-hero-banner {
-  background: #FFFFFF !important;
+  background: transparent !important;
   padding: 4.5rem 1.25rem 3.5rem !important;
   border-bottom: 1px solid #e2e8f0 !important;
   text-align: center !important;

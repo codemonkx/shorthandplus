@@ -93,7 +93,7 @@ function formatClassRecord(c, hasAccess = true) {
   let badgeClass = c.badge_class || 'badge-upcoming';
 
   if (currentStatus === 'live') {
-    tag = '🔴 GOOGLE MEET LIVE CALL ACTIVE';
+    tag = 'GOOGLE MEET LIVE CALL ACTIVE';
     badgeClass = 'badge-live';
   } else if (currentStatus === 'completed') {
     tag = 'COMPLETED';
@@ -521,6 +521,53 @@ router.delete('/live/:id', verifyToken, requireAdmin, async (req, res) => {
     return res.json({ success: true, message: 'Live class session removed.' });
   } catch (error) {
     return res.status(500).json({ success: false, message: 'Failed to delete class.' });
+  }
+});
+
+// 9. Mark Daily Attendance
+router.post('/attendance', verifyToken, async (req, res) => {
+  try {
+    const userId = req.user.id;
+    const { classId } = req.body || {};
+    const today = new Date().toISOString().split('T')[0];
+
+    const existing = await db.get(
+      'SELECT * FROM class_attendance WHERE user_id = ? AND attendance_date = ?',
+      userId,
+      today
+    );
+
+    if (!existing) {
+      await db.run(
+        'INSERT INTO class_attendance (user_id, class_id, attendance_date, status) VALUES (?, ?, ?, ?)',
+        userId,
+        classId || null,
+        today,
+        'Present'
+      );
+    }
+
+    return res.json({ success: true, marked: true, date: today });
+  } catch (error) {
+    console.error('Attendance error:', error);
+    return res.status(500).json({ success: false, message: 'Failed to mark attendance.' });
+  }
+});
+
+// 10. Get My Attendance for Today
+router.get('/attendance/me', verifyToken, async (req, res) => {
+  try {
+    const userId = req.user.id;
+    const today = new Date().toISOString().split('T')[0];
+    const row = await db.get(
+      'SELECT * FROM class_attendance WHERE user_id = ? AND attendance_date = ?',
+      userId,
+      today
+    );
+    return res.json({ success: true, marked: Boolean(row), date: today });
+  } catch (error) {
+    console.error('Attendance fetch error:', error);
+    return res.status(500).json({ success: false, message: 'Failed to check attendance.' });
   }
 });
 

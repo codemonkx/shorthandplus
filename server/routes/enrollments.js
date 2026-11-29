@@ -104,4 +104,42 @@ router.get('/check-access/:target', optionalToken, async (req, res) => {
   }
 });
 
+// Submit Online Admission Application
+router.post('/admissions', optionalToken, async (req, res) => {
+  try {
+    const {
+      refNumber,
+      fullName,
+      phone,
+      email,
+      courseId,
+      courseName,
+      batchTiming,
+      medium,
+      address
+    } = req.body;
+
+    if (!fullName || !phone || !courseId || !courseName) {
+      return res.status(400).json({ success: false, message: 'Full name, phone, and course are required.' });
+    }
+
+    const finalRef = refNumber || `GSC-ADM-${Math.floor(1000 + Math.random() * 9000)}`;
+    const userId = req.user ? req.user.id : null;
+
+    await db.run(`
+      INSERT INTO admissions (ref_number, user_id, full_name, phone, email, course_id, course_name, batch_timing, medium, address, status)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Pending')
+    `, finalRef, userId, fullName.trim(), phone.trim(), email || '', courseId, courseName, batchTiming || '', medium || '', address || '');
+
+    return res.status(201).json({
+      success: true,
+      refNumber: finalRef,
+      message: 'Admission application submitted successfully.'
+    });
+  } catch (error) {
+    console.error('Admission submission error:', error);
+    return res.status(500).json({ success: false, message: 'Server error saving admission application.' });
+  }
+});
+
 export default router;

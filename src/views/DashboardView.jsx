@@ -26,7 +26,8 @@ import {
   AlertCircle,
   XCircle
 } from 'lucide-react';
-import { STENO_TESTS, TYPING_TESTS, INITIAL_TRANSACTIONS, ONLINE_CLASSES_DATA } from '../data/mockData';
+import { STENO_TESTS, TYPING_TESTS, ONLINE_CLASSES_DATA } from '../data/mockData';
+import api from '../services/api';
 
 export default function DashboardView({ 
   user, 
@@ -35,7 +36,7 @@ export default function DashboardView({
   onNavigate,
   stenoTests = STENO_TESTS,
   typingTests = TYPING_TESTS,
-  transactions = INITIAL_TRANSACTIONS,
+  transactions = [],
   onlineClasses = [],
   onOpenCheckout
 }) {
@@ -121,9 +122,8 @@ export default function DashboardView({
     }
   };
 
-  // Find priority class for the top alert banner (Live Now or starting within 30m)
-  const priorityLiveClass = enrolledClasses.find(c => c.status === 'live' || c.isLive);
-  const priorityUpcomingClass = !priorityLiveClass ? enrolledClasses.find(c => {
+  // Find upcoming class starting within 30m for subtle reminder banner
+  const priorityUpcomingClass = enrolledClasses.find(c => {
     if (c.status === 'completed' || c.status === 'cancelled') return false;
     try {
       const datePart = c.scheduledDate || new Date().toISOString().split('T')[0];
@@ -134,76 +134,153 @@ export default function DashboardView({
     } catch {
       return false;
     }
-  }) : null;
+  });
 
   // Split classes by tab
   const upcomingAndLiveClasses = enrolledClasses.filter(c => c.status !== 'completed');
   const completedClasses = enrolledClasses.filter(c => c.status === 'completed');
 
-  const recentPractices = [
-    {
-      id: 534,
-      title: 'OCT 6 BENCH - Election Expenditure & Reforms',
-      date: '09 Oct 2026',
-      speed: '78.0 WPM',
-      accuracy: '92.9%',
-      words: '422 / 437',
-      status: 'Qualified (Rank #6)'
-    },
-    {
-      id: 535,
-      title: 'Patna High Court Criminal Appeal 412',
-      date: '08 Oct 2026',
-      speed: '82.5 WPM',
-      accuracy: '94.2%',
-      words: '495 / 520',
-      status: 'Qualified (Rank #4)'
-    },
-    {
-      id: 101,
-      title: 'Exercise 75 - Business Letters & Office Memos',
-      date: '04 Oct 2026',
-      speed: '42.0 WPM',
-      accuracy: '98.0%',
-      words: '348 / 350',
-      status: 'Qualified (Rank #2)'
-    }
-  ];
+  const [recentHistory, setRecentHistory] = useState([]);
 
-  // Filter transactions for student view
-  const studentTransactions = transactions && transactions.length > 0 ? transactions.slice(0, 5) : INITIAL_TRANSACTIONS;
+  useEffect(() => {
+    if (!user?.id) {
+      setRecentHistory([]);
+      return;
+    }
+    let mounted = true;
+    api.tests.getMyHistory()
+      .then((res) => {
+        if (mounted && Array.isArray(res?.history)) {
+          setRecentHistory(res.history.slice(0, 5));
+        }
+      })
+      .catch(() => {});
+    return () => { mounted = false; };
+  }, [user?.id]);
+
+  // Real user metrics with graceful fallback for new accounts
+  const realAvgSpeed = user?.stats?.avgSpeed ?? 0;
+  const realAvgAccuracy = user?.stats?.avgAccuracy ?? 0;
+  const realTotalTests = user?.stats?.totalTestsTaken ?? 0;
+  const hasRealSubscription = Boolean(
+    user?.role !== 'admin' &&
+    user?.subscription?.status === 'Active' &&
+    user?.subscription?.isPaid
+  );
+
+  // Filter transactions for student view (no fake mock transactions when DB is clean)
+  const studentTransactions = Array.isArray(transactions) ? transactions.slice(0, 5) : [];
 
   return (
-    <div className="simple-dashboard-root">
+    <div
+      className="simple-dashboard-root"
+      style={{
+        maxWidth: '1280px',
+        margin: '0 auto',
+        padding: '24px 28px',
+        color: '#231418'
+      }}
+    >
       {/* =========================================================================
           EXECUTIVE GREETING HEADER
           ========================================================================= */}
-      <section className="dashboard-welcome-header">
+      <section
+        className="dashboard-welcome-header"
+        style={{
+          backgroundColor: '#FFFFFF',
+          border: '1px solid #E8DFD3',
+          borderRadius: '18px',
+          padding: '22px 26px',
+          display: 'flex',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: '16px',
+          boxShadow: '0 6px 22px rgba(35, 20, 24, 0.035)'
+        }}
+      >
         <div className="welcome-text-cluster">
-          <div className="welcome-badge-line">
-            <span className="welcome-status-pill">
-              <span className="status-live-dot" />
+          <div className="welcome-badge-line" style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+            <span
+              className="welcome-status-pill"
+              style={{
+                backgroundColor: '#FCEEEE',
+                color: '#991B1B',
+                borderRadius: '9999px',
+                padding: '3px 10px',
+                fontSize: '10.5px',
+                fontWeight: 700,
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px'
+              }}
+            >
+              <span className="status-live-dot" style={{ backgroundColor: '#991B1B' }} />
               <span>SSC & HIGH COURT 2026 BATCH</span>
             </span>
-            <span className="welcome-target-pill">
-              <ShieldCheck size={12} className="text-burgundy" />
-              <span>Roll: {user?.rollNo || 'SP-2026-BB4'}</span>
+            <span
+              className="welcome-target-pill"
+              style={{
+                backgroundColor: '#EFE7DC',
+                color: '#594A4D',
+                borderRadius: '9999px',
+                padding: '3px 10px',
+                fontSize: '10.5px',
+                fontWeight: 600,
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '5px'
+              }}
+            >
+              <ShieldCheck size={12} style={{ color: '#991B1B' }} />
+              <span>Roll: {user?.rollNo || 'Pending'}</span>
             </span>
           </div>
 
-          <h1 className="welcome-headline">
-            Welcome back, <span className="welcome-name">{user?.name || 'Shadab Khan'}</span>
+          <h1
+            className="welcome-headline font-sans"
+            style={{
+              fontFamily: 'inherit',
+              fontSize: '24px',
+              fontWeight: 700,
+              lineHeight: 1.2,
+              letterSpacing: '-0.02em',
+              color: '#231418',
+              marginTop: '8px',
+              marginBottom: '4px'
+            }}
+          >
+            Welcome back, <span className="welcome-name">{user?.name || 'Candidate'}</span>
           </h1>
 
-          <p className="welcome-subtext">
-            Your stenographic accuracy is currently <strong className="text-emerald-700">95.8% (above passing cutoff)</strong>. You have <strong>{allSteno.length} Audio Dictations</strong> and <strong>{allTyping.length} Typing Drills</strong> ready.
+          <p className="welcome-subtext" style={{ fontSize: '13px', color: '#594A4D', margin: 0 }}>
+            {realTotalTests > 0 ? (
+              <>Your stenographic accuracy is currently <strong style={{ color: '#991B1B' }}>{realAvgAccuracy}%</strong> across <strong>{realTotalTests}</strong> completed evaluations. </>
+            ) : (
+              <>Ready to begin your daily stenography &amp; typing training. </>
+            )}
+            You have <strong>{allSteno.length} Audio Dictations</strong> and <strong>{allTyping.length} Typing Drills</strong> ready.
           </p>
         </div>
 
-        <div className="welcome-actions-cluster">
+        <div className="welcome-actions-cluster" style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
           <button 
             className="btn-welcome-primary"
             onClick={() => onStartTest(recommended.id)}
+            style={{
+              backgroundColor: '#991B1B',
+              color: '#FFFFFF',
+              border: 'none',
+              borderRadius: '9999px',
+              padding: '10px 20px',
+              fontSize: '12.5px',
+              fontWeight: 600,
+              cursor: 'pointer',
+              whiteSpace: 'nowrap',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '8px'
+            }}
           >
             <Play size={15} fill="currentColor" />
             <span>Start Daily 80 WPM Test</span>
@@ -212,6 +289,20 @@ export default function DashboardView({
           <button 
             className="btn-welcome-secondary"
             onClick={() => onNavigate('typing-studio')}
+            style={{
+              backgroundColor: '#FFFFFF',
+              color: '#231418',
+              border: '1px solid #DFD4C6',
+              borderRadius: '9999px',
+              padding: '10px 18px',
+              fontSize: '12.5px',
+              fontWeight: 600,
+              cursor: 'pointer',
+              whiteSpace: 'nowrap',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '8px'
+            }}
           >
             <Keyboard size={15} />
             <span>Typing Studio ({allTyping.length})</span>
@@ -219,104 +310,13 @@ export default function DashboardView({
         </div>
       </section>
 
-      {/* =========================================================================
-          LIVE CLASS REMINDER BANNER (High Visibility Priority Callout)
-          ========================================================================= */}
-      {priorityLiveClass && (
-        <section className="priority-live-banner" style={{
-          background: 'linear-gradient(135deg, #0f172a 0%, #1e293b 100%)',
-          border: '1.5px solid #e11d48',
-          borderRadius: '16px',
-          padding: '1.25rem 1.75rem',
-          marginBottom: '1.75rem',
-          boxShadow: '0 8px 24px rgba(225, 29, 72, 0.16)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: '1.5rem',
-          flexWrap: 'wrap',
-          color: '#ffffff'
-        }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flex: 1, minWidth: '300px' }}>
-            <div style={{
-              width: '46px',
-              height: '46px',
-              borderRadius: '12px',
-              background: '#e11d48',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              flexShrink: 0,
-              boxShadow: '0 4px 12px rgba(225, 29, 72, 0.4)'
-            }}>
-              <Radio size={22} color="#ffffff" />
-            </div>
-            <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '3px', flexWrap: 'wrap' }}>
-                <span style={{
-                  background: 'rgba(225, 29, 72, 0.25)',
-                  border: '1px solid #e11d48',
-                  color: '#fecdd3',
-                  fontSize: '0.68rem',
-                  fontWeight: 800,
-                  textTransform: 'uppercase',
-                  padding: '2px 8px',
-                  borderRadius: '999px',
-                  letterSpacing: '0.04em',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '4px'
-                }}>
-                  <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#f43f5e', animation: 'beaconPulse 1.2s infinite' }} />
-                  GOOGLE MEET LIVE CLASS IN SESSION
-                </span>
-                <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>
-                  {priorityLiveClass.courseName}
-                </span>
-              </div>
-              <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 800, color: '#ffffff' }}>
-                {priorityLiveClass.title}
-              </h3>
-              <p style={{ margin: '3px 0 0', fontSize: '0.8rem', color: '#cbd5e1' }}>
-                Instructor: <strong>{priorityLiveClass.instructor}</strong> • Code: <code style={{ fontFamily: 'monospace', color: '#67e8f9' }}>{priorityLiveClass.meetCode}</code>
-              </p>
-            </div>
-          </div>
-
-          <a 
-            href={priorityLiveClass.meetUrl || priorityLiveClass.googleMeetUrl || (priorityLiveClass.meetCode ? `https://meet.google.com/${priorityLiveClass.meetCode}` : 'https://meet.google.com/new')}
-            target="_blank"
-            rel="noreferrer"
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '8px',
-              background: '#0f766e',
-              border: '1px solid #14b8a6',
-              color: '#ffffff',
-              padding: '0.8rem 1.6rem',
-              borderRadius: '10px',
-              fontWeight: 700,
-              fontSize: '0.92rem',
-              textDecoration: 'none',
-              boxShadow: '0 4px 14px rgba(15, 118, 110, 0.4)',
-              transition: 'all 0.15s ease'
-            }}
-          >
-            <Video size={17} />
-            <span>Join Google Meet Classroom</span>
-            <ExternalLink size={14} />
-          </a>
-        </section>
-      )}
-
       {priorityUpcomingClass && (
         <section style={{
-          background: '#fffbeb',
-          border: '1px solid #fde68a',
-          borderRadius: '14px',
+          background: '#FAF7F2',
+          border: '1px solid #E8DFD3',
+          borderRadius: '16px',
           padding: '1rem 1.5rem',
-          marginBottom: '1.75rem',
+          marginBottom: '1.5rem',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
@@ -324,17 +324,17 @@ export default function DashboardView({
           flexWrap: 'wrap'
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
-            <div style={{ width: '38px', height: '38px', borderRadius: '10px', background: '#fef3c7', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <Bell size={18} className="text-amber-600" />
+            <div style={{ width: '38px', height: '38px', borderRadius: '10px', background: '#FCEEEE', border: '1px solid #EED2D2', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <Bell size={18} color="#991B1B" />
             </div>
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <span style={{ fontSize: '0.72rem', fontWeight: 800, color: '#b45309', textTransform: 'uppercase' }}>
+                <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#991B1B', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
                   CLASS REMINDER • {getCountdownText(priorityUpcomingClass)}
                 </span>
-                <span style={{ fontSize: '0.75rem', color: '#78716c' }}>({priorityUpcomingClass.courseName})</span>
+                <span style={{ fontSize: '0.75rem', color: '#8A7B7E' }}>({priorityUpcomingClass.courseName})</span>
               </div>
-              <strong style={{ display: 'block', fontSize: '0.92rem', color: '#0f172a' }}>
+              <strong style={{ display: 'block', fontSize: '0.92rem', color: '#231418' }}>
                 {priorityUpcomingClass.title}
               </strong>
             </div>
@@ -348,10 +348,10 @@ export default function DashboardView({
               display: 'inline-flex',
               alignItems: 'center',
               gap: '6px',
-              background: '#0f172a',
-              color: '#ffffff',
-              padding: '0.55rem 1.1rem',
-              borderRadius: '8px',
+              background: '#231418',
+              color: '#FAF6F0',
+              padding: '0.55rem 1.15rem',
+              borderRadius: '9999px',
               fontWeight: 600,
               fontSize: '0.82rem',
               textDecoration: 'none'
@@ -366,69 +366,77 @@ export default function DashboardView({
       {/* =========================================================================
           EXECUTIVE 4-METRIC KPI GRID
           ========================================================================= */}
-      <section className="dashboard-kpi-grid">
-        <div className="clean-kpi-card">
-          <div className="kpi-card-top">
-            <span className="kpi-card-label">Shorthand Speed</span>
-            <div className="kpi-icon-wrap is-emerald">
+      <section
+        className="dashboard-kpi-grid"
+        style={{
+          marginTop: '20px',
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+          gap: '16px'
+        }}
+      >
+        <div className="clean-kpi-card" style={{ backgroundColor: '#FFFFFF', border: '1px solid #E8DFD3', borderRadius: '16px', padding: '18px 20px', boxShadow: '0 4px 16px rgba(35, 20, 24, 0.03)' }}>
+          <div className="kpi-card-top" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <span className="kpi-card-label" style={{ fontSize: '10.5px', fontWeight: 700, letterSpacing: '0.08em', color: '#8A7B7E', textTransform: 'uppercase' }}>Shorthand Speed</span>
+            <div style={{ width: '32px', height: '32px', borderRadius: '10px', backgroundColor: '#EFE7DC', color: '#991B1B', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <Zap size={16} />
             </div>
           </div>
-          <div className="kpi-metric-row">
-            <span className="kpi-number font-mono">82.5</span>
-            <span className="kpi-unit">WPM</span>
+          <div className="kpi-metric-row" style={{ display: 'flex', alignItems: 'baseline', gap: '6px', marginTop: '12px' }}>
+            <span className="kpi-number font-mono" style={{ fontSize: '26px', fontWeight: 700, color: '#231418', fontVariantNumeric: 'tabular-nums' }}>{realAvgSpeed}</span>
+            <span className="kpi-unit" style={{ fontSize: '12px', fontWeight: 500, color: '#8A7B7E' }}>WPM</span>
           </div>
-          <div className="kpi-trend-caption is-up">
-            <TrendingUp size={12} />
-            <span>Target: 80 WPM (Exceeded)</span>
+          <div className="kpi-trend-caption is-up" style={{ marginTop: '6px', fontSize: '12px', color: '#594A4D', display: 'flex', alignItems: 'center', gap: '5px' }}>
+            <TrendingUp size={12} style={{ color: '#991B1B' }} />
+            <span>{realAvgSpeed >= 80 ? 'Target: 80 WPM (Exceeded)' : 'Target: 80 WPM Benchmark'}</span>
           </div>
         </div>
 
-        <div className="clean-kpi-card">
-          <div className="kpi-card-top">
-            <span className="kpi-card-label">Transcription Accuracy</span>
-            <div className="kpi-icon-wrap is-blue">
+        <div className="clean-kpi-card" style={{ backgroundColor: '#FFFFFF', border: '1px solid #E8DFD3', borderRadius: '16px', padding: '18px 20px', boxShadow: '0 4px 16px rgba(35, 20, 24, 0.03)' }}>
+          <div className="kpi-card-top" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <span className="kpi-card-label" style={{ fontSize: '10.5px', fontWeight: 700, letterSpacing: '0.08em', color: '#8A7B7E', textTransform: 'uppercase' }}>Transcription Accuracy</span>
+            <div style={{ width: '32px', height: '32px', borderRadius: '10px', backgroundColor: '#EFE7DC', color: '#991B1B', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <Target size={16} />
             </div>
           </div>
-          <div className="kpi-metric-row">
-            <span className="kpi-number font-mono">95.8%</span>
-            <span className="kpi-unit">Ratio</span>
+          <div className="kpi-metric-row" style={{ display: 'flex', alignItems: 'baseline', gap: '6px', marginTop: '12px' }}>
+            <span className="kpi-number font-mono" style={{ fontSize: '26px', fontWeight: 700, color: '#231418', fontVariantNumeric: 'tabular-nums' }}>{realAvgAccuracy}%</span>
+            <span className="kpi-unit" style={{ fontSize: '12px', fontWeight: 500, color: '#8A7B7E' }}>Ratio</span>
           </div>
-          <div className="kpi-trend-caption is-up">
-            <CheckCircle2 size={12} />
-            <span>Cutoff: 93% (Passed)</span>
+          <div className="kpi-trend-caption is-up" style={{ marginTop: '6px', fontSize: '12px', color: '#594A4D', display: 'flex', alignItems: 'center', gap: '5px' }}>
+            <CheckCircle2 size={12} style={{ color: '#991B1B' }} />
+            <span>{realAvgAccuracy >= 93 ? 'Cutoff: 93% (Passed)' : 'Cutoff: 93% SSC Standard'}</span>
           </div>
         </div>
 
-        <div className="clean-kpi-card">
-          <div className="kpi-card-top">
-            <span className="kpi-card-label">Full Tests Completed</span>
-            <div className="kpi-icon-wrap is-indigo">
+        <div className="clean-kpi-card" style={{ backgroundColor: '#FFFFFF', border: '1px solid #E8DFD3', borderRadius: '16px', padding: '18px 20px', boxShadow: '0 4px 16px rgba(35, 20, 24, 0.03)' }}>
+          <div className="kpi-card-top" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <span className="kpi-card-label" style={{ fontSize: '10.5px', fontWeight: 700, letterSpacing: '0.08em', color: '#8A7B7E', textTransform: 'uppercase' }}>Full Tests Completed</span>
+            <div style={{ width: '32px', height: '32px', borderRadius: '10px', backgroundColor: '#EFE7DC', color: '#991B1B', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <FileCheck size={16} />
             </div>
           </div>
-          <div className="kpi-metric-row">
-            <span className="kpi-number font-mono">48</span>
-            <span className="kpi-unit">Sessions</span>
+          <div className="kpi-metric-row" style={{ display: 'flex', alignItems: 'baseline', gap: '6px', marginTop: '12px' }}>
+            <span className="kpi-number font-mono" style={{ fontSize: '26px', fontWeight: 700, color: '#231418', fontVariantNumeric: 'tabular-nums' }}>{realTotalTests}</span>
+            <span className="kpi-unit" style={{ fontSize: '12px', fontWeight: 500, color: '#8A7B7E' }}>Sessions</span>
           </div>
-          <div className="kpi-trend-caption is-neutral">
-            <span>+3 evaluations this week</span>
+          <div className="kpi-trend-caption is-neutral" style={{ marginTop: '6px', fontSize: '12px', color: '#594A4D' }}>
+            <span>{realTotalTests > 0 ? 'Synced with evaluation log' : 'Complete your first test'}</span>
           </div>
         </div>
 
-        <div className="clean-kpi-card">
-          <div className="kpi-card-top">
-            <span className="kpi-card-label">Speed Tier Benchmark</span>
-            <div className="kpi-icon-wrap is-amber">
+        <div className="clean-kpi-card" style={{ backgroundColor: '#FFFFFF', border: '1px solid #E8DFD3', borderRadius: '16px', padding: '18px 20px', boxShadow: '0 4px 16px rgba(35, 20, 24, 0.03)' }}>
+          <div className="kpi-card-top" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <span className="kpi-card-label" style={{ fontSize: '10.5px', fontWeight: 700, letterSpacing: '0.08em', color: '#8A7B7E', textTransform: 'uppercase' }}>Speed Tier Benchmark</span>
+            <div style={{ width: '32px', height: '32px', borderRadius: '10px', backgroundColor: '#EFE7DC', color: '#991B1B', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <Award size={16} />
             </div>
           </div>
-          <div className="kpi-metric-row">
-            <span className="kpi-number font-mono">{activeSpeed}</span>
-            <span className="kpi-unit">WPM</span>
+          <div className="kpi-metric-row" style={{ display: 'flex', alignItems: 'baseline', gap: '6px', marginTop: '12px' }}>
+            <span className="kpi-number font-mono" style={{ fontSize: '26px', fontWeight: 700, color: '#231418', fontVariantNumeric: 'tabular-nums' }}>{activeSpeed}</span>
+            <span className="kpi-unit" style={{ fontSize: '12px', fontWeight: 500, color: '#8A7B7E' }}>WPM</span>
           </div>
-          <div className="kpi-trend-caption is-up">
+          <div className="kpi-trend-caption is-up" style={{ marginTop: '6px', fontSize: '12px', color: '#594A4D' }}>
             <span>SSC Grade D & High Court</span>
           </div>
         </div>
@@ -437,45 +445,107 @@ export default function DashboardView({
       {/* =========================================================================
           WORKBENCH 2-COLUMN SECTION: Practice Hub + Speed Tiers
           ========================================================================= */}
-      <section className="dashboard-two-col-layout">
+      <section
+        className="dashboard-two-col-layout"
+        style={{
+          marginTop: '20px',
+          display: 'grid',
+          gridTemplateColumns: 'repeat(12, minmax(0, 1fr))',
+          gap: '20px',
+          alignItems: 'stretch'
+        }}
+      >
         {/* Left Column: Daily Steno Practice Hub */}
-        <div className="clean-workbench-card">
+        <div
+          className="clean-workbench-card"
+          style={{
+            gridColumn: 'span 7',
+            backgroundColor: '#FFFFFF',
+            border: '1px solid #E8DFD3',
+            borderRadius: '18px',
+            padding: '24px 26px',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'space-between',
+            boxShadow: '0 6px 22px rgba(35, 20, 24, 0.035)'
+          }}
+        >
           <div className="workbench-header">
             <div>
-              <div className="flex items-center gap-2 mb-1">
-                <span className="badge badge-emerald font-bold">TODAY'S BENCHMARK</span>
-                <span className="text-xs text-muted font-mono">{recommended.date}</span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
+                <span style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.12em', color: '#991B1B', textTransform: 'uppercase' }}>TODAY'S BENCHMARK</span>
+                <span className="font-mono" style={{ fontSize: '11.5px', color: '#8A7B7E' }}>{recommended.date}</span>
               </div>
-              <h2 className="workbench-title">{recommended.title}</h2>
-              <p className="workbench-description">
+              <h2
+                className="workbench-title font-sans"
+                style={{
+                  fontFamily: 'inherit',
+                  fontSize: '20px',
+                  fontWeight: 700,
+                  lineHeight: 1.3,
+                  letterSpacing: '-0.015em',
+                  color: '#231418',
+                  marginTop: '8px',
+                  marginBottom: '8px'
+                }}
+              >
+                {recommended.title}
+              </h2>
+              <p className="workbench-description" style={{ fontSize: '13.5px', lineHeight: 1.6, color: '#594A4D', margin: 0 }}>
                 Official audio dictation standard for SSC Grade D & State High Courts. Includes 5-minute audio with countdown and standard transcription editor.
               </p>
             </div>
           </div>
 
-          <div className="workbench-specs-strip">
-            <div className="spec-pill">
-              <span className="spec-key">Speed</span>
-              <strong className="spec-val font-mono">{recommended.speed}</strong>
+          <div
+            className="workbench-specs-strip"
+            style={{
+              marginTop: '18px',
+              padding: '14px 16px',
+              backgroundColor: '#FAF7F2',
+              border: '1px solid #EDE5DA',
+              borderRadius: '12px',
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))',
+              gap: '12px'
+            }}
+          >
+            <div>
+              <span style={{ display: 'block', fontSize: '10.5px', color: '#8A7B7E', textTransform: 'uppercase', fontWeight: 600 }}>Speed</span>
+              <strong className="font-mono" style={{ display: 'block', fontSize: '13px', color: '#231418', fontWeight: 600, marginTop: '2px' }}>{recommended.speed}</strong>
             </div>
-            <div className="spec-pill">
-              <span className="spec-key">Words</span>
-              <strong className="spec-val font-mono">{recommended.words}</strong>
+            <div>
+              <span style={{ display: 'block', fontSize: '10.5px', color: '#8A7B7E', textTransform: 'uppercase', fontWeight: 600 }}>Words</span>
+              <strong className="font-mono" style={{ display: 'block', fontSize: '13px', color: '#231418', fontWeight: 600, marginTop: '2px' }}>{recommended.words}</strong>
             </div>
-            <div className="spec-pill">
-              <span className="spec-key">Difficulty</span>
-              <strong className="spec-val text-amber-700">{recommended.difficulty}</strong>
+            <div>
+              <span style={{ display: 'block', fontSize: '10.5px', color: '#8A7B7E', textTransform: 'uppercase', fontWeight: 600 }}>Difficulty</span>
+              <strong style={{ display: 'block', fontSize: '13px', color: '#991B1B', fontWeight: 600, marginTop: '2px' }}>{recommended.difficulty}</strong>
             </div>
-            <div className="spec-pill">
-              <span className="spec-key">Authority</span>
-              <strong className="spec-val text-slate-700">{recommended.source}</strong>
+            <div>
+              <span style={{ display: 'block', fontSize: '10.5px', color: '#8A7B7E', textTransform: 'uppercase', fontWeight: 600 }}>Authority</span>
+              <strong style={{ display: 'block', fontSize: '13px', color: '#231418', fontWeight: 600, marginTop: '2px' }}>{recommended.authority || recommended.source || 'SSC & High Court Bench'}</strong>
             </div>
           </div>
 
-          <div className="workbench-cta-bar">
+          <div className="workbench-cta-bar" style={{ marginTop: '22px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px' }}>
             <button 
               className="btn-start-primary"
               onClick={() => onStartTest(recommended.id)}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '8px',
+                backgroundColor: '#231418',
+                color: '#FAF6F0',
+                border: 'none',
+                borderRadius: '9999px',
+                padding: '10px 20px',
+                fontSize: '12.5px',
+                fontWeight: 600,
+                cursor: 'pointer',
+                whiteSpace: 'nowrap'
+              }}
             >
               <Play size={16} fill="currentColor" />
               <span>Launch Audio Dictation</span>
@@ -484,6 +554,20 @@ export default function DashboardView({
             <button 
               className="btn-start-secondary"
               onClick={() => onNavigate('steno-vault')}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                backgroundColor: '#FFFFFF',
+                color: '#231418',
+                border: '1px solid #DFD4C6',
+                borderRadius: '9999px',
+                padding: '10px 18px',
+                fontSize: '12.5px',
+                fontWeight: 600,
+                cursor: 'pointer',
+                whiteSpace: 'nowrap'
+              }}
             >
               <Headphones size={15} />
               <span>Browse All Dictations ({allSteno.length})</span>
@@ -492,10 +576,20 @@ export default function DashboardView({
         </div>
 
         {/* Right Column: Speed Category Tiers */}
-        <div className="clean-speed-tiers-card">
-          <div className="tiers-header">
-            <h3 className="tiers-card-title">Practice by Speed Tier</h3>
-            <span className="tiers-sublabel">Select a target WPM velocity</span>
+        <div
+          className="clean-speed-tiers-card"
+          style={{
+            gridColumn: 'span 5',
+            backgroundColor: '#FFFFFF',
+            border: '1px solid #E8DFD3',
+            borderRadius: '18px',
+            padding: '24px',
+            boxShadow: '0 6px 22px rgba(35, 20, 24, 0.035)'
+          }}
+        >
+          <div className="tiers-header" style={{ marginBottom: '14px' }}>
+            <h3 className="tiers-card-title" style={{ fontSize: '16px', fontWeight: 700, color: '#231418', margin: 0 }}>Practice by Speed Tier</h3>
+            <span className="tiers-sublabel" style={{ fontSize: '12px', color: '#8A7B7E' }}>Select a target WPM velocity</span>
           </div>
 
           <div className="tiers-list-group">
@@ -507,18 +601,30 @@ export default function DashboardView({
                   setActiveSpeed(tier.wpm);
                   onNavigate('steno-vault');
                 }}
+                style={{
+                  padding: '12px 14px',
+                  borderRadius: '12px',
+                  border: '1px solid #EDE5DA',
+                  backgroundColor: '#FAF7F2',
+                  marginBottom: '10px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: '12px',
+                  cursor: 'pointer'
+                }}
               >
-                <div className="tier-wpm-box font-mono">
+                <div className="tier-wpm-box font-mono" style={{ fontFamily: "'JetBrains Mono', monospace", fontWeight: 700, color: '#231418', display: 'flex', alignItems: 'baseline', gap: '4px' }}>
                   <span className="tier-number">{tier.wpm}</span>
-                  <span className="tier-unit">WPM</span>
+                  <span className="tier-unit" style={{ fontSize: '11px', color: '#8A7B7E' }}>WPM</span>
                 </div>
 
-                <div className="tier-info-center">
-                  <span className="tier-title">{tier.label}</span>
-                  <span className="tier-sub-badge">{tier.level}</span>
+                <div className="tier-info-center" style={{ flex: 1 }}>
+                  <span className="tier-title" style={{ display: 'block', fontSize: '13px', fontWeight: 600, color: '#231418' }}>{tier.label}</span>
+                  <span className="tier-sub-badge" style={{ display: 'block', fontSize: '11.5px', color: '#8A7B7E' }}>{tier.level}</span>
                 </div>
 
-                <ChevronRight size={16} className="tier-arrow" />
+                <ChevronRight size={16} style={{ color: '#8A7B7E' }} />
               </div>
             ))}
           </div>
@@ -591,8 +697,9 @@ export default function DashboardView({
           {/* Tab Filter Switches: Upcoming & Live vs Completed */}
           <div style={{
             display: 'inline-flex',
-            background: '#F1F5F9',
-            borderRadius: '10px',
+            background: '#EFE7DC',
+            border: '1px solid #E0D5C7',
+            borderRadius: '9999px',
             padding: '4px',
             gap: '4px'
           }}>
@@ -604,19 +711,19 @@ export default function DashboardView({
                 alignItems: 'center',
                 gap: '6px',
                 padding: '6px 14px',
-                borderRadius: '8px',
+                borderRadius: '9999px',
                 fontSize: '0.8rem',
-                fontWeight: 700,
+                fontWeight: 600,
                 cursor: 'pointer',
                 border: 'none',
-                background: classFilterTab === 'upcoming' ? '#0F172A' : 'transparent',
-                color: classFilterTab === 'upcoming' ? '#FFFFFF' : '#475569',
+                background: classFilterTab === 'upcoming' ? '#231418' : 'transparent',
+                color: classFilterTab === 'upcoming' ? '#FAF6F0' : '#594A4D',
                 transition: 'all 0.15s ease'
               }}
             >
               <span>Upcoming & Live</span>
               <span style={{
-                background: classFilterTab === 'upcoming' ? 'rgba(255,255,255,0.2)' : 'rgba(0,0,0,0.06)',
+                background: classFilterTab === 'upcoming' ? 'rgba(250,246,240,0.2)' : 'rgba(35,20,24,0.08)',
                 padding: '1px 7px',
                 borderRadius: '999px',
                 fontSize: '0.72rem'
@@ -633,19 +740,19 @@ export default function DashboardView({
                 alignItems: 'center',
                 gap: '6px',
                 padding: '6px 14px',
-                borderRadius: '8px',
+                borderRadius: '9999px',
                 fontSize: '0.8rem',
-                fontWeight: 700,
+                fontWeight: 600,
                 cursor: 'pointer',
                 border: 'none',
-                background: classFilterTab === 'completed' ? '#0F172A' : 'transparent',
-                color: classFilterTab === 'completed' ? '#FFFFFF' : '#475569',
+                background: classFilterTab === 'completed' ? '#231418' : 'transparent',
+                color: classFilterTab === 'completed' ? '#FAF6F0' : '#594A4D',
                 transition: 'all 0.15s ease'
               }}
             >
               <span>Completed Sessions</span>
               <span style={{
-                background: classFilterTab === 'completed' ? 'rgba(255,255,255,0.2)' : 'rgba(0,0,0,0.06)',
+                background: classFilterTab === 'completed' ? 'rgba(250,246,240,0.2)' : 'rgba(35,20,24,0.08)',
                 padding: '1px 7px',
                 borderRadius: '999px',
                 fontSize: '0.72rem'
@@ -752,8 +859,8 @@ export default function DashboardView({
                               display: 'inline-flex',
                               alignItems: 'center',
                               gap: '4px',
-                              background: '#EFF6FF',
-                              color: '#1D4ED8',
+                              background: '#EFE7DC',
+                              color: '#231418',
                               fontSize: '0.72rem',
                               fontWeight: 700,
                               padding: '2px 8px',
@@ -811,7 +918,13 @@ export default function DashboardView({
                             <span style={{ display: 'block', fontSize: '0.68rem', textTransform: 'uppercase', color: '#94A3B8', fontWeight: 700 }}>
                               Time & Duration
                             </span>
-                            <span style={{ color: '#1E293B', fontWeight: 600 }}>{item.startTime || item.time || '8:30 AM'} ({item.durationMins || 60}m)</span>
+                            <span style={{ color: '#1E293B', fontWeight: 600 }}>
+                              {(() => {
+                                const rawTime = item.startTime || item.time || '8:30 AM';
+                                if (rawTime.includes('(') || rawTime.includes('m)')) return rawTime;
+                                return `${rawTime} (${item.durationMins || 60}m)`;
+                              })()}
+                            </span>
                           </div>
                         </div>
 
@@ -855,22 +968,22 @@ export default function DashboardView({
                           </div>
                         ) : (
                           <div style={{
-                            background: '#F0FDF4',
-                            border: '1px solid #DCFCE7',
-                            borderRadius: '8px',
-                            padding: '0.6rem 0.75rem',
+                            backgroundColor: '#FAF7F2',
+                            border: '1px solid #E8DFD3',
+                            borderRadius: '10px',
+                            padding: '10px 12px',
                             marginBottom: '0.85rem',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'space-between'
                           }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                              <Clock size={14} className="text-emerald-700" />
-                              <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#166534' }}>
+                              <Clock size={14} style={{ color: '#8A7B7E' }} />
+                              <span style={{ fontSize: '0.75rem', fontWeight: 600, color: '#8A7B7E' }}>
                                 Countdown:
                               </span>
                             </div>
-                            <span style={{ fontSize: '0.78rem', fontWeight: 800, color: '#15803D', fontFamily: 'monospace' }}>
+                            <span style={{ fontSize: '0.78rem', fontWeight: 600, color: '#594A4D', fontFamily: 'monospace' }}>
                               {getCountdownText(item)}
                             </span>
                           </div>
@@ -890,14 +1003,14 @@ export default function DashboardView({
                               alignItems: 'center',
                               justifyContent: 'center',
                               gap: '6px',
-                              background: '#0F766E',
+                              background: '#991B1B',
                               color: '#FFFFFF',
                               padding: '0.65rem 1rem',
-                              borderRadius: '8px',
+                              borderRadius: '9999px',
                               fontSize: '0.85rem',
-                              fontWeight: 700,
+                              fontWeight: 600,
                               textDecoration: 'none',
-                              boxShadow: '0 2px 8px rgba(15, 118, 110, 0.3)'
+                              boxShadow: '0 4px 12px rgba(153, 27, 27, 0.25)'
                             }}
                           >
                             <Video size={16} />
@@ -914,10 +1027,10 @@ export default function DashboardView({
                               alignItems: 'center',
                               justifyContent: 'center',
                               gap: '6px',
-                              background: '#F1F5F9',
-                              color: '#94A3B8',
+                              background: '#EFE7DC',
+                              color: '#8A7B7E',
                               padding: '0.65rem 1rem',
-                              borderRadius: '8px',
+                              borderRadius: '9999px',
                               fontSize: '0.82rem',
                               fontWeight: 600,
                               border: 'none',
@@ -928,29 +1041,28 @@ export default function DashboardView({
                             <span>Session Cancelled</span>
                           </button>
                         ) : (
-                          <a
-                            href={meetLink}
-                            target="_blank"
-                            rel="noreferrer"
+                          <button
+                            type="button"
+                            disabled
                             style={{
                               width: '100%',
                               display: 'inline-flex',
                               alignItems: 'center',
                               justifyContent: 'center',
                               gap: '6px',
-                              background: '#0F172A',
-                              color: '#FFFFFF',
+                              background: '#F5EFE6',
+                              color: '#8A7B7E',
+                              border: '1px solid #E8DFD3',
                               padding: '0.65rem 1rem',
-                              borderRadius: '8px',
+                              borderRadius: '9999px',
                               fontSize: '0.85rem',
-                              fontWeight: 700,
-                              textDecoration: 'none'
+                              fontWeight: 600,
+                              cursor: 'not-allowed'
                             }}
                           >
-                            <Video size={15} />
-                            <span>Join Class (Google Meet)</span>
-                            <ExternalLink size={13} />
-                          </a>
+                            <Clock size={15} />
+                            <span>Opens at Scheduled Time</span>
+                          </button>
                         )}
                       </div>
                     </div>
@@ -1111,34 +1223,42 @@ export default function DashboardView({
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.25rem', flexWrap: 'wrap', gap: '1rem' }}>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.25rem' }}>
-              <CreditCard size={18} className="text-emerald-600" />
-              <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 700, color: '#0F172A' }}>
-                My Monthly Subscription & Billing Ledger
+              <CreditCard size={18} color="#1F6B48" />
+              <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 700, color: '#231418' }}>
+                {user?.role === 'admin' ? 'Faculty Director Subscription & Billing Ledger' : 'My Subscription & Billing Ledger'}
               </h3>
-              <span className="badge badge-emerald" style={{ fontSize: '0.75rem', fontWeight: 700 }}>
-                Monthly Recurring
+              <span style={{ backgroundColor: '#EFE7DC', color: '#594A4D', borderRadius: '9999px', padding: '3px 10px', fontSize: '0.75rem', fontWeight: 600 }}>
+                {user?.role === 'admin' ? 'Faculty Access' : hasRealSubscription ? 'Active Pass' : 'Free Tier'}
               </span>
             </div>
-            <p style={{ margin: 0, fontSize: '0.85rem', color: '#78716c' }}>
-              Active Pass: <strong>{user?.subscription?.plan || 'Monthly Test Series (Auto-Renews)'}</strong> • Renews automatically every month
+            <p style={{ margin: 0, fontSize: '0.85rem', color: '#594A4D' }}>
+              {user?.role === 'admin' ? (
+                <>Account: <strong>Director Admin Clearance</strong> • Full Academy Test &amp; Class Access</>
+              ) : hasRealSubscription ? (
+                <>Active Pass: <strong>{user.subscription.plan}</strong> • Status: Verified</>
+              ) : (
+                <>No active paid subscription pass yet. Activate a plan to unlock full test series &amp; live classes.</>
+              )}
             </p>
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-            <div style={{ textAlign: 'right', marginRight: '0.5rem' }}>
-              <span style={{ fontSize: '0.75rem', color: '#78716c', display: 'block' }}>Next Monthly Renewal</span>
-              <span style={{ fontSize: '0.95rem', fontWeight: 700, color: '#0F172A', fontFamily: 'monospace' }}>
-                {user?.subscription?.nextBillingDate || '23 Nov 2026'}
-              </span>
-            </div>
+            {hasRealSubscription && user?.subscription?.nextBillingDate && (
+              <div style={{ textAlign: 'right', marginRight: '0.5rem' }}>
+                <span style={{ fontSize: '0.75rem', color: '#8A7B7E', display: 'block' }}>Valid Through</span>
+                <span style={{ fontSize: '0.95rem', fontWeight: 700, color: '#231418', fontFamily: 'monospace' }}>
+                  {user.subscription.nextBillingDate}
+                </span>
+              </div>
+            )}
             <button 
               type="button" 
               onClick={() => onOpenCheckout ? onOpenCheckout('plan-1mo') : onNavigate('pricing')}
               className="btn btn-secondary btn-sm"
-              style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', borderColor: 'rgba(0, 0, 0, 0.08)', color: '#0F172A', background: '#FFFFFF' }}
+              style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', borderColor: '#DFD4C6', color: '#231418', background: '#FFFFFF' }}
             >
               <CreditCard size={14} />
-              <span>Manage / Upgrade</span>
+              <span>{hasRealSubscription ? 'Manage / Upgrade' : 'View Passes'}</span>
             </button>
           </div>
         </div>
@@ -1158,36 +1278,44 @@ export default function DashboardView({
               </tr>
             </thead>
             <tbody>
-              {studentTransactions.map((txn) => (
-                <tr key={txn.id} style={{ borderBottom: '1px solid rgba(0, 0, 0, 0.08)' }}>
-                  <td style={{ padding: '0.75rem 1rem', fontFamily: 'monospace', fontWeight: 600, color: '#0F172A' }}>
-                    {txn.id}
-                  </td>
-                  <td style={{ padding: '0.75rem 1rem', fontWeight: 600, color: '#0F172A' }}>
-                    {txn.planName}
-                  </td>
-                  <td style={{ padding: '0.75rem 1rem', color: '#57534e' }}>
-                    <span className="badge badge-emerald" style={{ fontSize: '0.7rem' }}>
-                      {txn.billingCycle || 'Monthly'}
-                    </span>
-                  </td>
-                  <td style={{ padding: '0.75rem 1rem', color: '#57534e', fontFamily: 'monospace' }}>
-                    {txn.dateStr}
-                  </td>
-                  <td style={{ padding: '0.75rem 1rem', fontFamily: 'monospace', fontWeight: 700, color: '#0F172A' }}>
-                    ₹{txn.amount}
-                  </td>
-                  <td style={{ padding: '0.75rem 1rem', color: '#57534e' }}>
-                    {txn.mode}
-                  </td>
-                  <td style={{ padding: '0.75rem 1rem' }}>
-                    <span style={{ background: '#f0fdf4', color: '#047857', border: '1px solid #dcfce7', padding: '0.2rem 0.5rem', borderRadius: 9999, fontSize: '0.75rem', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
-                      <CheckCircle2 size={12} />
-                      <span>{txn.status || 'Verified'}</span>
-                    </span>
+              {studentTransactions.length === 0 ? (
+                <tr>
+                  <td colSpan={7} style={{ padding: '1.5rem 1rem', textAlign: 'center', color: '#8A7B7E', fontSize: '0.85rem' }}>
+                    No payment transactions recorded yet. Activate a test pass to view receipts here.
                   </td>
                 </tr>
-              ))}
+              ) : (
+                studentTransactions.map((txn) => (
+                  <tr key={txn.id} style={{ borderBottom: '1px solid #EDE5DA' }}>
+                    <td style={{ padding: '0.75rem 1rem', fontFamily: 'monospace', fontWeight: 600, color: '#231418' }}>
+                      {txn.id}
+                    </td>
+                    <td style={{ padding: '0.75rem 1rem', fontWeight: 600, color: '#231418' }}>
+                      {txn.planName || txn.plan}
+                    </td>
+                    <td style={{ padding: '0.75rem 1rem', color: '#594A4D' }}>
+                      <span className="badge badge-emerald" style={{ fontSize: '0.7rem' }}>
+                        {txn.billingCycle || 'Pass'}
+                      </span>
+                    </td>
+                    <td style={{ padding: '0.75rem 1rem', color: '#594A4D', fontFamily: 'monospace' }}>
+                      {txn.dateStr || txn.date}
+                    </td>
+                    <td style={{ padding: '0.75rem 1rem', fontFamily: 'monospace', fontWeight: 700, color: '#231418' }}>
+                      ₹{txn.amount}
+                    </td>
+                    <td style={{ padding: '0.75rem 1rem', color: '#594A4D' }}>
+                      {txn.mode}
+                    </td>
+                    <td style={{ padding: '0.75rem 1rem' }}>
+                      <span style={{ background: '#EBF5EF', color: '#1F6B48', border: '1px solid #CBE3D4', padding: '0.2rem 0.6rem', borderRadius: 9999, fontSize: '0.75rem', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
+                        <CheckCircle2 size={12} />
+                        <span>{txn.status || 'Verified'}</span>
+                      </span>
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>
@@ -1213,20 +1341,24 @@ export default function DashboardView({
         </div>
 
         <div className="recent-sessions-list">
-          {recentPractices.map((p) => (
+          {recentHistory.length === 0 ? (
+            <div style={{ padding: '1.5rem', textAlign: 'center', color: '#8A7B7E', fontSize: '0.88rem', background: '#FAF7F2', borderRadius: '12px', border: '1px solid #EDE5DA' }}>
+              No practice evaluations recorded yet. Launch an Audio Dictation or Typing Drill above to log your first scorecard.
+            </div>
+          ) : recentHistory.map((p) => (
             <div key={p.id} className="recent-session-row">
               <div className="session-left">
-                <span className="session-title">{p.title}</span>
+                <span className="session-title">{p.name}</span>
                 <div className="session-meta">
-                  <Calendar size={12} className="inline mr-1 text-slate-400" />
-                  <span className="font-mono text-slate-500 mr-3">{p.date}</span>
-                  <span className="session-words font-mono text-slate-500">{p.words} words</span>
+                  <Calendar size={12} className="inline mr-1" />
+                  <span className="font-mono mr-3">{p.date}</span>
+                  <span className="session-words font-mono">{p.typedWords} / {p.totalWords} words</span>
                 </div>
               </div>
 
               <div className="session-metrics">
                 <div className="session-speed font-mono">{p.speed}</div>
-                <div className="session-accuracy badge badge-emerald font-mono">{p.accuracy}</div>
+                <div className="session-accuracy badge badge-emerald font-mono">{p.marks}</div>
                 <span className="session-status badge badge-blue">{p.status}</span>
               </div>
 

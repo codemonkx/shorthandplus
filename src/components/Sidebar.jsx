@@ -42,7 +42,23 @@ export default function Sidebar({
     <>
       {isOpen && <div className="sidebar-mobile-backdrop" onClick={onClose} />}
 
-      <aside className={`saas-sidebar ${isOpen ? 'open' : ''}`}>
+      <aside
+        className={`saas-sidebar ${isOpen ? 'open' : ''}`}
+        style={{
+          width: '250px',
+          background: '#F3ECE1',
+          backgroundColor: '#F3ECE1',
+          borderRight: '1px solid #E5DBD0',
+          position: 'sticky',
+          top: 0,
+          height: '100vh',
+          minHeight: '100vh',
+          display: 'flex',
+          flexDirection: 'column',
+          overflowY: 'auto',
+          flexShrink: 0
+        }}
+      >
         
         {/* Brand Header */}
         <div 
@@ -74,7 +90,12 @@ export default function Sidebar({
           <div 
             className="sidebar-user-card" 
             onClick={onOpenProfileSettings}
-            style={{ cursor: 'pointer' }}
+            style={{
+              cursor: 'pointer',
+              backgroundColor: '#FFFFFF',
+              border: '1px solid #E8DFD3',
+              borderRadius: '14px'
+            }}
             title="Click to view candidate profile & settings"
           >
             <div className="user-card-top">
@@ -99,7 +120,7 @@ export default function Sidebar({
                 </span>
               </span>
               <span className="days-left-badge font-mono">
-                {user.role === 'admin' ? '∞' : `${user.subscription?.daysRemaining ?? 0}d`}
+                {user.role === 'admin' ? 'Director' : `${user.subscription?.daysRemaining ?? 0}d`}
               </span>
             </div>
           </div>
@@ -107,7 +128,19 @@ export default function Sidebar({
 
         {/* Quick Launch CTA Button */}
         <div className="sidebar-quick-cta">
-          <button className="quick-test-btn" onClick={onStartQuickTest}>
+          <button
+            className="quick-test-btn"
+            onClick={onStartQuickTest}
+            style={{
+              backgroundColor: '#231418',
+              color: '#FAF6F0',
+              borderRadius: '9999px',
+              padding: '9px 16px',
+              fontSize: '12.5px',
+              fontWeight: 600,
+              border: 'none'
+            }}
+          >
             <Play size={14} fill="currentColor" />
             <span>Daily 80 WPM Bench</span>
           </button>
@@ -118,7 +151,7 @@ export default function Sidebar({
           <div className="nav-group-title">COMMAND CENTER</div>
           {menuItems.map((item) => {
             const Icon = item.icon;
-            const isActive = currentTab === item.id;
+            const isActive = currentTab === item.id || (item.id === 'steno-vault' && currentTab === 'tests');
             return (
               <button
                 key={item.id}
@@ -139,19 +172,28 @@ export default function Sidebar({
             <button
               className={`sidebar-nav-item ${currentTab === 'admin' ? 'active' : ''}`}
               onClick={() => handleNav('admin')}
-              style={{ marginTop: '0.5rem', borderTop: '1px solid rgba(0, 0, 0, 0.08)' }}
+              style={{ marginTop: '0.5rem', borderTop: '1px solid #EDE5DA' }}
               title="Director & Faculty Admin Console"
             >
-              <ShieldCheck size={17} className="text-royal-blue" />
+              <ShieldCheck size={17} style={{ color: '#991B1B' }} />
               <span style={{ flex: 1, textAlign: 'left' }}>Admin Console</span>
-              <span className="sidebar-live-pill" style={{ background: 'rgba(37, 99, 235, 0.08)', color: '#2563EB', border: '1px solid rgba(37, 99, 235, 0.22)', fontSize: '0.68rem', padding: '0.15rem 0.45rem' }}>Staff</span>
+              <span className="sidebar-live-pill" style={{ background: '#FCEEEE', color: '#991B1B', border: '1px solid #EED2D2', fontSize: '0.68rem', padding: '0.15rem 0.5rem' }}>Staff</span>
               {currentTab === 'admin' && <div className="active-indicator-bar" />}
             </button>
           )}
         </nav>
 
         {/* Minimalist Institutional Footer Strip */}
-        <div className="sidebar-footer-box">
+        <div className="sidebar-footer-box" style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+          <button
+            type="button"
+            className="sidebar-public-switch-link"
+            onClick={() => handleNav('landing')}
+            title="Return to Public Academy Website"
+          >
+            <span>← Public Website</span>
+          </button>
+
           {user && onLogout && (
             <button 
               className="sidebar-logout-link"

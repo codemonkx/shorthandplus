@@ -29,11 +29,11 @@ export default function CheckoutModal({ isOpen, onClose, selectedPlanId, onActiv
   const [errorMsg, setErrorMsg] = useState('');
   const [verifiedTxnCode, setVerifiedTxnCode] = useState('');
 
-  // Form states
-  const [cardNumber, setCardNumber] = useState('4242 •••• •••• 4242');
-  const [cardExpiry, setCardExpiry] = useState('12/28');
-  const [cardCvv, setCardCvv] = useState('789');
-  const [cardHolder, setCardHolder] = useState('Shadab Khan');
+  // Form states (pre-filled only in dev sandbox)
+  const [cardNumber, setCardNumber] = useState(import.meta.env.DEV ? '4242 •••• •••• 4242' : '');
+  const [cardExpiry, setCardExpiry] = useState(import.meta.env.DEV ? '12/28' : '');
+  const [cardCvv, setCardCvv] = useState(import.meta.env.DEV ? '789' : '');
+  const [cardHolder, setCardHolder] = useState(user?.name || '');
 
   useEffect(() => {
     if (selectedPlanId) {

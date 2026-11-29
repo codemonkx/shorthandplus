@@ -216,8 +216,8 @@ export default function HindiKeyboardModal({ isOpen, onClose }) {
         <div style={{ padding: '1.25rem 1.5rem', overflowY: 'auto', flex: 1 }}>
           {activeTab === 'kruti' ? (
             <div>
-              <div style={{ marginBottom: '1rem', padding: '0.75rem 1rem', background: '#EFF6FF', border: '1px solid #BFDBFE', borderRadius: '10px', fontSize: '0.82rem', color: '#1E40AF' }}>
-                💡 <strong>How to type Alt-Codes:</strong> Hold the <kbd style={{ padding: '2px 5px', background: '#fff', borderRadius: '4px', border: '1px solid #93C5FD' }}>Alt</kbd> key down, type the 4-digit code on the <strong>Number Pad</strong>, then release <kbd style={{ padding: '2px 5px', background: '#fff', borderRadius: '4px', border: '1px solid #93C5FD' }}>Alt</kbd>.
+              <div style={{ marginBottom: '1rem', padding: '0.75rem 1rem', background: '#FAF7F2', border: '1px solid #E8DFD3', borderRadius: '10px', fontSize: '0.82rem', color: '#231418' }}>
+                <strong>How to type Alt-Codes:</strong> Hold the <kbd style={{ padding: '2px 5px', background: '#FFFFFF', borderRadius: '4px', border: '1px solid #DFD4C6' }}>Alt</kbd> key down, type the 4-digit code on the <strong>Number Pad</strong>, then release <kbd style={{ padding: '2px 5px', background: '#FFFFFF', borderRadius: '4px', border: '1px solid #DFD4C6' }}>Alt</kbd>.
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '0.75rem' }}>

@@ -502,7 +502,7 @@ export default function DictationRoom({ test, onProceedToTyping, onCancel }) {
                     <button 
                       className="btn-proceed-transcription"
                       onClick={() => setInReadingPhase(true)}
-                      style={{ background: '#2563EB', borderColor: '#1D4ED8', color: '#FFFFFF' }}
+                      style={{ background: '#991B1B', borderColor: '#991B1B', color: '#FFFFFF' }}
                     >
                       <Clock size={18} />
                       <span>Start Official 5-Min Reading Period</span>

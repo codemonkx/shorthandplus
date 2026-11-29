@@ -2,15 +2,27 @@ import React from 'react';
 import { Crown, CheckCircle2, Zap, ArrowRight, ShieldCheck, QrCode } from 'lucide-react';
 import { PRICING_PLANS } from '../data/mockData';
 
-export default function PricingPassesView({ onSelectPlan, onOpenCheckout }) {
+export default function PricingPassesView({ courses = [], onSelectPlan, onOpenCheckout }) {
+  const syncedPlans = PRICING_PLANS.map((plan) => {
+    const dbMatch = Array.isArray(courses) ? courses.find((c) => c.id === plan.id) : null;
+    if (!dbMatch) return plan;
+    return {
+      ...plan,
+      name: dbMatch.title || plan.name,
+      price: dbMatch.price ?? plan.price,
+      duration: dbMatch.duration || plan.duration,
+      description: dbMatch.description || plan.description,
+    };
+  });
+
   return (
     <div className="portal-page-container">
       {/* Header Banner */}
       <div className="saas-card page-title-card">
         <div className="title-left">
           <div className="badge-row">
-            <span className="badge badge-amber">Instant UPI & QR Code Activation</span>
-            <span className="badge badge-emerald">Zero Processing Fees</span>
+            <span style={{ backgroundColor: '#FCEEEE', color: '#991B1B', borderRadius: '9999px', padding: '4px 12px', fontSize: '11.5px', fontWeight: 600 }}>Instant UPI & QR Code Activation</span>
+            <span style={{ backgroundColor: '#EFE7DC', color: '#594A4D', borderRadius: '9999px', padding: '4px 12px', fontSize: '11.5px', fontWeight: 600 }}>Zero Processing Fees</span>
           </div>
           <h2>Subscription Passes & Test Series Access</h2>
           <p className="page-desc-text">
@@ -21,16 +33,18 @@ export default function PricingPassesView({ onSelectPlan, onOpenCheckout }) {
 
       {/* Pricing Cards Grid */}
       <div className="pricing-cards-grid">
-        {PRICING_PLANS.map((plan) => {
+        {syncedPlans.map((plan) => {
           const isPro = plan.popular || plan.id === 'plan-12mo';
           return (
             <div key={plan.id} className={`saas-card pricing-plan-card ${isPro ? 'pro-highlight' : ''}`}>
-              {plan.badge && (
-                <div className="plan-badge-ribbon">
-                  <span className={`badge ${plan.popular ? 'badge-amber' : 'badge-blue'}`}>{plan.badge}</span>
-                </div>
-              )}
-              <h3 className="plan-name">{plan.name}</h3>
+              <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '10px', marginBottom: '6px' }}>
+                <h3 className="plan-name" style={{ margin: 0, paddingRight: 0 }}>{plan.name}</h3>
+                {plan.badge && (
+                  <span className={`badge ${plan.popular ? 'badge-amber' : 'badge-blue'}`} style={{ flexShrink: 0, marginTop: '2px' }}>
+                    {plan.badge}
+                  </span>
+                )}
+              </div>
               <p className="plan-desc">{plan.description}</p>
               
               <div className="plan-price-block">

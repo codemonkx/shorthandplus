@@ -49,117 +49,6 @@ export default function ResultsHistoryPage({ onViewResult, user }) {
       .catch(() => {});
   }, []);
 
-  const myHistory = [
-    {
-      id: 534,
-      date: '09-10-2026',
-      name: 'OCT 6 BENCH - Election Expenditure & Reforms',
-      category: 'SSC Steno Grade D',
-      authority: 'Staff Selection Commission (SSC)',
-      totalWords: 437,
-      typedWords: 422,
-      speed: '78.00 WPM',
-      speedNum: 78.0,
-      fullMistakes: 18,
-      halfMistakes: 12,
-      effectiveErrors: 24.0,
-      marks: '92.89%',
-      marksNum: 92.89,
-      status: 'Qualified (Rank #6)',
-      statusType: 'qualified'
-    },
-    {
-      id: 535,
-      date: '08-10-2026',
-      name: 'Patna High Court Criminal Appeal 412',
-      category: 'Patna High Court',
-      authority: 'Patna High Court Judicial Bench',
-      totalWords: 520,
-      typedWords: 495,
-      speed: '82.50 WPM',
-      speedNum: 82.5,
-      fullMistakes: 15,
-      halfMistakes: 12,
-      effectiveErrors: 21.0,
-      marks: '94.15%',
-      marksNum: 94.15,
-      status: 'Qualified (Rank #4)',
-      statusType: 'qualified'
-    },
-    {
-      id: 537,
-      date: '06-10-2026',
-      name: 'Parliamentary Debate - Economic Policy',
-      category: 'Parliament Reporter',
-      authority: 'Lok Sabha Secretariat',
-      totalWords: 605,
-      typedWords: 570,
-      speed: '96.20 WPM',
-      speedNum: 96.2,
-      fullMistakes: 28,
-      halfMistakes: 18,
-      effectiveErrors: 37.0,
-      marks: '89.40%',
-      marksNum: 89.40,
-      status: 'Qualified (Rank #8)',
-      statusType: 'qualified'
-    },
-    {
-      id: 101,
-      date: '04-10-2026',
-      name: 'Exercise 75 - Business Letters & Office Memorandums',
-      category: 'Typing Studio',
-      authority: 'Central Secretariat Service',
-      totalWords: 350,
-      typedWords: 348,
-      speed: '42.00 WPM',
-      speedNum: 42.0,
-      fullMistakes: 4,
-      halfMistakes: 6,
-      effectiveErrors: 7.0,
-      marks: '98.00%',
-      marksNum: 98.00,
-      status: 'Qualified (Rank #2)',
-      statusType: 'qualified'
-    },
-    {
-      id: 536,
-      date: '02-10-2026',
-      name: 'Allahabad High Court Writ Petition 882',
-      category: 'High Court Bench',
-      authority: 'Allahabad High Court',
-      totalWords: 480,
-      typedWords: 472,
-      speed: '84.00 WPM',
-      speedNum: 84.0,
-      fullMistakes: 14,
-      halfMistakes: 8,
-      effectiveErrors: 18.0,
-      marks: '96.25%',
-      marksNum: 96.25,
-      status: 'Qualified (Rank #3)',
-      statusType: 'qualified'
-    },
-    {
-      id: 538,
-      date: '28-09-2026',
-      name: 'Central Administrative Tribunal Order 119',
-      category: 'SSC Steno Grade C',
-      authority: 'Central Administrative Tribunal (CAT)',
-      totalWords: 550,
-      typedWords: 538,
-      speed: '80.50 WPM',
-      speedNum: 80.5,
-      fullMistakes: 20,
-      halfMistakes: 14,
-      effectiveErrors: 27.0,
-      marks: '95.09%',
-      marksNum: 95.09,
-      status: 'Qualified (Rank #5)',
-      statusType: 'qualified'
-    }
-  ];
-
   const categories = ['All', 'SSC Steno Grade D', 'Patna High Court', 'High Court Bench', 'Parliament Reporter', 'Typing Studio'];
 
   const allHistory = useMemo(() => {
@@ -169,21 +58,31 @@ export default function ResultsHistoryPage({ onViewResult, user }) {
       name: d.name || 'Dictation Bench Examination',
       category: d.type === 'typing' ? 'Typing Studio' : 'SSC Steno Grade D',
       authority: 'Staff Selection Commission (SSC)',
-      totalWords: d.totalWords || 400,
-      typedWords: d.typedWords || 395,
-      speed: d.speed || `${d.speedNum || 80} WPM`,
-      speedNum: Number(d.speedNum) || 80,
-      fullMistakes: d.fullMistakes || 0,
-      halfMistakes: d.halfMistakes || 0,
-      effectiveErrors: d.effectiveErrors || 0,
-      marks: d.marks || `${d.marksNum || 95}%`,
-      marksNum: Number(d.marksNum) || 95,
-      status: d.status || 'Qualified',
+      totalWords: d.totalWords ?? 0,
+      typedWords: d.typedWords ?? 0,
+      speed: d.speed || (d.speedNum != null ? `${d.speedNum} WPM` : 'N/A'),
+      speedNum: Number(d.speedNum) || 0,
+      fullMistakes: d.fullMistakes ?? 0,
+      halfMistakes: d.halfMistakes ?? 0,
+      effectiveErrors: d.effectiveErrors ?? 0,
+      marks: d.marks || (d.marksNum != null ? `${d.marksNum}%` : 'N/A'),
+      marksNum: Number(d.marksNum) || 0,
+      status: d.status || 'Recorded',
       statusType: d.statusType || 'qualified'
     }));
 
-    return [...formattedDb, ...myHistory];
+    return formattedDb;
   }, [dbHistory]);
+
+  const totalAttempts = allHistory.length;
+  const meanVelocity = totalAttempts > 0
+    ? (allHistory.reduce((acc, item) => acc + (Number(item.speedNum) || 0), 0) / totalAttempts).toFixed(1)
+    : '0.0';
+  const peakAccuracy = totalAttempts > 0
+    ? Math.max(...allHistory.map((item) => Number(item.marksNum) || 0)).toFixed(2)
+    : '0.00';
+  const stenoCount = allHistory.filter((item) => item.category !== 'Typing Studio').length;
+  const typingCount = allHistory.filter((item) => item.category === 'Typing Studio').length;
 
   const filteredHistory = useMemo(() => {
     return allHistory.filter((item) => {
@@ -204,90 +103,104 @@ export default function ResultsHistoryPage({ onViewResult, user }) {
   }, [allHistory, search, selectedCategory, selectedStatus, sortBy]);
 
   return (
-    <div className="results-history-page-container">
+    <div
+      className="results-history-page-container"
+      style={{
+        backgroundColor: '#FBF8F3',
+        color: '#231418',
+        minHeight: '100%',
+        maxWidth: '1280px',
+        margin: '0 auto',
+        padding: '24px 28px'
+      }}
+    >
       {/* =========================================================================
-          EXECUTIVE HERO HEADER BANNER
+          COMPACT EXECUTIVE SCORECARD HEADER BAR
           ========================================================================= */}
-      <div className="results-executive-hero">
-        <div className="hero-ambient-glow" aria-hidden="true" />
-
-        <div className="results-hero-grid">
-          <div className="results-hero-left">
-            <div className="hero-status-pill-row">
-              <span className="hero-live-pulse-badge">
-                <span className="hero-dot-pulse" />
-                <span>OFFICIAL SSC & HIGH COURT EVALUATION PROTOCOL</span>
-              </span>
-              <span className="hero-compliance-pill">
-                <ShieldCheck size={13} className="text-rose-300" />
-                <span>Forensic Word-by-Word Diff Algorithm Active</span>
-              </span>
-            </div>
-
-            <h1 className="results-hero-title">
-              Candidate Examination Scorecards <span className="results-hero-title-accent">& Velocity History</span>
-            </h1>
-
-            <p className="results-hero-description">
-              Review full-fidelity forensic transcripts, breakdown of half vs full mistakes (SSC CGL & High Court benchmark), and monitor velocity progression across active examination batches.
-            </p>
-
-            <div className="results-hero-actions-row">
-              <button 
-                className="btn-results-guide-toggle"
-                onClick={() => setShowMarkingGuide(!showMarkingGuide)}
-              >
-                <HelpCircle size={15} className="text-rose-200" />
-                <span>{showMarkingGuide ? 'Hide Official Scoring Rules' : 'View Official SSC & HC Scoring Rules'}</span>
-                {showMarkingGuide ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-              </button>
-
-              <button 
-                className="btn-results-download-report"
-                onClick={() => generateCandidateDossierPdf(user, filteredHistory[0] || myHistory[0])}
-              >
-                <Download size={15} />
-                <span>Export Official Dossier (PDF)</span>
-              </button>
-            </div>
+      <div 
+        style={{
+          background: '#FFFFFF',
+          backgroundImage: 'none',
+          color: '#231418',
+          border: '1px solid #E8DFD3',
+          borderRadius: '18px',
+          padding: '22px 26px',
+          marginBottom: '18px',
+          boxShadow: '0 6px 22px rgba(35, 20, 24, 0.035)',
+          display: 'flex',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: '16px'
+        }}
+      >
+        <div style={{ flex: '1 1 420px', minWidth: 0 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '6px' }}>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', backgroundColor: '#FCEEEE', border: '1px solid #EED2D2', color: '#991B1B', padding: '2px 10px', borderRadius: '9999px', fontSize: '10px', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase' }}>
+              <span style={{ width: '5px', height: '5px', borderRadius: '50%', backgroundColor: '#991B1B' }} />
+              <span>SSC &amp; High Court Diff Protocol</span>
+            </span>
+            <span style={{ fontSize: '12px', fontWeight: 500, color: '#8A7B7E' }}>
+              {totalAttempts > 0 ? `${totalAttempts} Completed · Peak ${peakAccuracy}%` : 'Ready for First Evaluation'}
+            </span>
           </div>
+          <h1 style={{ fontFamily: 'inherit', fontSize: '20px', fontWeight: 700, color: '#231418', margin: '0 0 4px', letterSpacing: '-0.015em', lineHeight: 1.25 }}>
+            Candidate Scorecards &amp; Velocity History
+          </h1>
+          <p style={{ fontSize: '13px', color: '#594A4D', margin: 0, lineHeight: 1.5 }}>
+            Review forensic transcripts, full vs. half mistake breakdowns, and velocity progression across exam batches.
+          </p>
+        </div>
 
-          {/* Quick Summary Pill Card */}
-          <div className="results-hero-right">
-            <div className="results-standing-glass-card">
-              <div className="standing-card-top">
-                <div className="standing-icon-wrap">
-                  <Award size={22} className="text-rose-200" />
-                </div>
-                <div>
-                  <div className="standing-sublabel">BATCH MERIT STATUS</div>
-                  <h3 className="standing-heading">Top 5% Candidate</h3>
-                </div>
-              </div>
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
+          <button 
+            type="button"
+            onClick={() => setShowMarkingGuide(!showMarkingGuide)}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '7px',
+              backgroundColor: '#FFFFFF',
+              border: '1px solid #DFD4C6',
+              color: '#231418',
+              padding: '9px 18px',
+              borderRadius: '9999px',
+              fontSize: '12.5px',
+              fontWeight: 600,
+              boxShadow: 'none',
+              cursor: 'pointer',
+              whiteSpace: 'nowrap'
+            }}
+          >
+            <HelpCircle size={14} color="#991B1B" />
+            <span style={{ color: '#231418' }}>{showMarkingGuide ? 'Hide Scoring Rules' : 'SSC & HC Scoring Rules'}</span>
+            {showMarkingGuide ? <ChevronUp size={13} color="#231418" /> : <ChevronDown size={13} color="#231418" />}
+          </button>
 
-              <div className="standing-stat-box">
-                <div className="standing-stat-item">
-                  <span className="standing-num font-mono">42</span>
-                  <span className="standing-lbl">Tests Taken</span>
-                </div>
-                <div className="standing-divider" />
-                <div className="standing-stat-item">
-                  <span className="standing-num font-mono text-cream">94.15%</span>
-                  <span className="standing-lbl">Peak Accuracy</span>
-                </div>
-                <div className="standing-divider" />
-                <div className="standing-stat-item">
-                  <span className="standing-num font-mono text-cream">#4</span>
-                  <span className="standing-lbl">Batch Rank</span>
-                </div>
-              </div>
-
-              <div className="standing-footer-text">
-                <CheckCircle2 size={13} className="text-rose-300" />
-                <span>Eligible for SSC Grade D & High Court benchmarks</span>
-              </div>
-            </div>
-          </div>
+          <button 
+            type="button"
+            disabled={totalAttempts === 0}
+            onClick={() => generateCandidateDossierPdf(user, filteredHistory[0] || allHistory[0])}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '7px',
+              backgroundColor: '#231418',
+              border: 'none',
+              color: '#FAF6F0',
+              padding: '9px 20px',
+              borderRadius: '9999px',
+              fontSize: '12.5px',
+              fontWeight: 600,
+              boxShadow: 'none',
+              cursor: totalAttempts === 0 ? 'not-allowed' : 'pointer',
+              opacity: totalAttempts === 0 ? 0.6 : 1,
+              whiteSpace: 'nowrap'
+            }}
+          >
+            <Download size={14} />
+            <span>Export Dossier (PDF)</span>
+          </button>
         </div>
       </div>
 
@@ -343,85 +256,73 @@ export default function ResultsHistoryPage({ onViewResult, user }) {
           ========================================================================= */}
       <div className="results-kpi-grid">
         {/* KPI 1 */}
-        <div className="results-kpi-card">
+        <div className="results-kpi-card" style={{ backgroundColor: '#FFFFFF', border: '1px solid #E8DFD3', borderRadius: '16px' }}>
           <div className="kpi-card-header">
             <span className="kpi-card-label">Total Attempted Tests</span>
-            <div className="kpi-icon-bubble bg-stone-100">
-              <FileCheck size={18} className="text-stone-800" />
+            <div style={{ width: '32px', height: '32px', borderRadius: '10px', backgroundColor: '#EFE7DC', color: '#991B1B', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              <FileCheck size={16} />
             </div>
           </div>
-          <div className="kpi-card-value font-mono">42</div>
+          <div className="kpi-card-value font-mono">{totalAttempts}</div>
           <div className="kpi-card-meta">
-            <span className="kpi-badge-chip chip-amber">32 Steno • 10 Typing</span>
-            <span className="kpi-sub-trend text-emerald-600 font-semibold">
+            <span style={{ backgroundColor: '#EFE7DC', color: '#594A4D', border: 'none', borderRadius: '9999px', padding: '3px 10px', fontSize: '11px', fontWeight: 600 }}>{stenoCount} Steno • {typingCount} Typing</span>
+            <span className="kpi-sub-trend" style={{ color: '#8A7B7E', fontWeight: 500 }}>
               <TrendingUp size={12} className="inline mr-1" />
-              +5 this week
+              {totalAttempts > 0 ? 'Live Database' : 'No attempts yet'}
             </span>
-          </div>
-          <div className="kpi-progress-bar-bg">
-            <div className="kpi-progress-bar-fill bg-stone-900" style={{ width: '100%' }} />
           </div>
         </div>
 
         {/* KPI 2 */}
-        <div className="results-kpi-card">
+        <div className="results-kpi-card" style={{ backgroundColor: '#FFFFFF', border: '1px solid #E8DFD3', borderRadius: '16px' }}>
           <div className="kpi-card-header">
             <span className="kpi-card-label">Mean Stenographic Velocity</span>
-            <div className="kpi-icon-bubble bg-amber-subtle">
-              <Zap size={18} className="text-amber-600" />
+            <div style={{ width: '32px', height: '32px', borderRadius: '10px', backgroundColor: '#EFE7DC', color: '#991B1B', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              <Zap size={16} />
             </div>
           </div>
           <div className="kpi-card-value font-mono">
-            78.0 <span className="kpi-unit">WPM</span>
+            {meanVelocity} <span className="kpi-unit">WPM</span>
           </div>
           <div className="kpi-card-meta">
-            <span className="kpi-badge-chip chip-emerald">Within SSC Cutoff</span>
-            <span className="kpi-sub-trend text-stone-700 font-semibold">
-              Target: 80.0 WPM (97.5%)
+            <span style={{ backgroundColor: '#FAF7F2', border: '1px solid #EDE5DA', color: '#594A4D', borderRadius: '9999px', padding: '3px 10px', fontSize: '11px', fontWeight: 600 }}>{Number(meanVelocity) >= 80 ? 'Within SSC Cutoff' : 'Target: 80.0 WPM'}</span>
+            <span className="kpi-sub-trend" style={{ color: '#8A7B7E', fontWeight: 500 }}>
+              Benchmark: 80.0 WPM
             </span>
-          </div>
-          <div className="kpi-progress-bar-bg">
-            <div className="kpi-progress-bar-fill bg-amber-500" style={{ width: '97.5%' }} />
           </div>
         </div>
 
         {/* KPI 3 */}
-        <div className="results-kpi-card">
+        <div className="results-kpi-card" style={{ backgroundColor: '#FFFFFF', border: '1px solid #E8DFD3', borderRadius: '16px' }}>
           <div className="kpi-card-header">
             <span className="kpi-card-label">Peak Accuracy Score</span>
-            <div className="kpi-icon-bubble bg-emerald-subtle">
-              <Target size={18} className="text-emerald-600" />
+            <div style={{ width: '32px', height: '32px', borderRadius: '10px', backgroundColor: '#EFE7DC', color: '#991B1B', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              <Target size={16} />
             </div>
           </div>
-          <div className="kpi-card-value font-mono text-emerald-600">94.15%</div>
+          <div className="kpi-card-value font-mono">{peakAccuracy}%</div>
           <div className="kpi-card-meta">
-            <span className="kpi-badge-chip chip-emerald">Patna HC Level</span>
-            <span className="kpi-sub-trend text-emerald-600 font-semibold">
-              Min Cutoff: 90.0%
+            <span style={{ backgroundColor: '#FAF7F2', border: '1px solid #EDE5DA', color: '#594A4D', borderRadius: '9999px', padding: '3px 10px', fontSize: '11px', fontWeight: 600 }}>{Number(peakAccuracy) >= 90 ? 'Patna HC Level' : 'Min Cutoff: 90.0%'}</span>
+            <span className="kpi-sub-trend" style={{ color: '#8A7B7E', fontWeight: 500 }}>
+              Target: 90.0%+
             </span>
-          </div>
-          <div className="kpi-progress-bar-bg">
-            <div className="kpi-progress-bar-fill bg-emerald-500" style={{ width: '94.15%' }} />
           </div>
         </div>
 
         {/* KPI 4 */}
-        <div className="results-kpi-card">
+        <div className="results-kpi-card" style={{ backgroundColor: '#FFFFFF', border: '1px solid #E8DFD3', borderRadius: '16px' }}>
           <div className="kpi-card-header">
-            <span className="kpi-card-label">Current Batch Rank</span>
-            <div className="kpi-icon-bubble bg-purple-subtle">
-              <Award size={18} className="text-purple-600" />
+            <span className="kpi-card-label">Candidate Roll Number</span>
+            <div style={{ width: '32px', height: '32px', borderRadius: '10px', backgroundColor: '#EFE7DC', color: '#991B1B', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              <Award size={16} />
             </div>
           </div>
-          <div className="kpi-card-value font-mono text-purple-600">#4</div>
+          <div className="kpi-card-value font-mono" style={{ fontSize: '1.25rem' }}>{user?.rollNo || 'SP-2026'}</div>
           <div className="kpi-card-meta">
-            <span className="kpi-badge-chip chip-amber">Top 5% Candidate</span>
-            <span className="kpi-sub-trend text-purple-600 font-semibold">
+            <span style={{ backgroundColor: '#EFE7DC', color: '#594A4D', border: 'none', borderRadius: '9999px', padding: '3px 10px', fontSize: '11px', fontWeight: 600 }}>{user?.subscription?.plan || 'Candidate'}</span>
+            <span className="kpi-sub-trend" style={{ color: '#8A7B7E', fontWeight: 500 }}>
               Batch: SP-2026
             </span>
-          </div>
-          <div className="kpi-progress-bar-bg">
-            <div className="kpi-progress-bar-fill bg-purple-500" style={{ width: '95%' }} />
           </div>
         </div>
       </div>
@@ -429,45 +330,56 @@ export default function ResultsHistoryPage({ onViewResult, user }) {
       {/* =========================================================================
           RECENT EXAMS VELOCITY SPARKSTRIP
           ========================================================================= */}
-      <div className="recent-velocity-strip-card">
-        <div className="strip-header">
-          <div className="strip-header-left">
-            <Sparkles size={16} className="text-amber-600" />
-            <h4 className="strip-title">Recent 6 Submissions Velocity & Accuracy Curve</h4>
-          </div>
-          <span className="strip-tag">Latest Active Evaluation Cycle</span>
-        </div>
-
-        <div className="strip-tiles-grid">
-          {myHistory.map((item) => (
-            <div key={item.id} className="velocity-tile" onClick={() => onViewResult(item.id)}>
-              <div className="tile-top-row">
-                <span className="tile-date font-mono">{item.date}</span>
-                <span className="tile-speed font-mono">{item.speed}</span>
-              </div>
-              <div className="tile-title-truncate">{item.name}</div>
-              <div className="tile-bottom-row">
-                <span className="tile-accuracy-badge font-mono">{item.marks}</span>
-                <span className="tile-errors font-mono">{item.effectiveErrors} err</span>
-              </div>
+      {allHistory.length > 0 && (
+        <div className="recent-velocity-strip-card">
+          <div className="strip-header">
+            <div className="strip-header-left">
+              <Sparkles size={16} className="text-amber-600" />
+              <h4 className="strip-title">Recent Submissions Velocity & Accuracy</h4>
             </div>
-          ))}
+            <span className="strip-tag">Latest Active Evaluation Cycle</span>
+          </div>
+
+          <div className="strip-tiles-grid">
+            {allHistory.slice(0, 6).map((item) => (
+              <div key={item.id} className="velocity-tile" onClick={() => onViewResult(item.id)}>
+                <div className="tile-top-row">
+                  <span className="tile-date font-mono">{item.date}</span>
+                  <span className="tile-speed font-mono">{item.speed}</span>
+                </div>
+                <div className="tile-title-truncate">{item.name}</div>
+                <div className="tile-bottom-row">
+                  <span className="tile-accuracy-badge font-mono">{item.marks}</span>
+                  <span className="tile-errors font-mono">{item.effectiveErrors} err</span>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* =========================================================================
           EXAM SUBMISSION LOGS PANEL (STREAMLINED 5-COLUMN TABLE & CARD MODE)
           ========================================================================= */}
-      <div className="results-table-panel">
+      <div className="results-table-panel" style={{ backgroundColor: '#FFFFFF', border: '1px solid #E8DFD3', borderRadius: '18px' }}>
         <div className="table-header-control-row">
           <div className="table-title-cluster">
             <h3 className="table-title">Forensic Exam Submission Logs</h3>
-            <span className="table-count-pill">{filteredHistory.length} Record{filteredHistory.length !== 1 ? 's' : ''}</span>
+            <span style={{ backgroundColor: '#EFE7DC', color: '#594A4D', border: 'none', borderRadius: '9999px', padding: '3px 11px', fontSize: '11.5px', fontWeight: 600 }}>{filteredHistory.length} Record{filteredHistory.length !== 1 ? 's' : ''}</span>
           </div>
 
           <div className="table-tools-cluster">
             {/* Search Box */}
-            <div className="table-search-input-box">
+            <div
+              className="table-search-input-box"
+              style={{
+                minWidth: '300px',
+                backgroundColor: '#FAF7F2',
+                border: '1px solid #E5DBD0',
+                borderRadius: '9999px',
+                color: '#231418'
+              }}
+            >
               <Search size={15} className="search-icon-decor" />
               <input
                 type="text"
@@ -548,7 +460,31 @@ export default function ResultsHistoryPage({ onViewResult, user }) {
         </div>
 
         {/* VIEW 1: CONSOLIDATED 5-COLUMN HIGH-DENSITY STREAMLINED TABLE */}
-        {viewMode === 'table' ? (
+        {filteredHistory.length === 0 ? (
+          <div className="results-empty-search-state" style={{ padding: '2.75rem 1.5rem', textAlign: 'center', color: '#594A4D' }}>
+            <AlertCircle size={36} style={{ color: '#991B1B', margin: '0 auto 0.65rem' }} />
+            <h4 style={{ margin: '0 0 0.35rem', fontSize: '1rem', fontWeight: 700, color: '#231418' }}>
+              {allHistory.length === 0 ? 'No examination logs recorded yet' : 'No examination logs match your filter'}
+            </h4>
+            <p style={{ margin: 0, fontSize: '0.86rem', color: '#6E5D61' }}>
+              {allHistory.length === 0
+                ? 'Complete an Audio Dictation or Typing Studio drill to view your forensic scorecard here.'
+                : 'Try clearing your search query or selecting "All" categories.'}
+            </p>
+            {(selectedCategory !== 'All' || search || sortBy !== 'date-desc') && (
+              <button 
+                className="btn btn-secondary btn-sm mt-3"
+                onClick={() => {
+                  setSelectedCategory('All');
+                  setSearch('');
+                  setSortBy('date-desc');
+                }}
+              >
+                Reset Filters
+              </button>
+            )}
+          </div>
+        ) : viewMode === 'table' ? (
           <div className="table-responsive-wrapper">
             <table className="results-streamlined-table">
               <thead>
@@ -562,7 +498,7 @@ export default function ResultsHistoryPage({ onViewResult, user }) {
               </thead>
               <tbody>
                 {filteredHistory.map((row, idx) => {
-                  const percentTyped = Math.round((row.typedWords / row.totalWords) * 100);
+                  const percentTyped = row.totalWords ? Math.round((row.typedWords / row.totalWords) * 100) : 0;
 
                   return (
                     <tr key={row.id} className="streamlined-row-hover">
@@ -636,7 +572,7 @@ export default function ResultsHistoryPage({ onViewResult, user }) {
                             className="btn-inspect-diff-action"
                             onClick={() => generateCandidateDossierPdf(user, row)}
                             title="Download Certified Candidate PDF Dossier"
-                            style={{ background: '#FFFFFF', borderColor: 'rgba(0, 0, 0, 0.08)', color: '#0F172A' }}
+                            style={{ background: '#FFFFFF', borderColor: '#DFD4C6', color: '#231418' }}
                           >
                             <Download size={13} />
                             <span>Scorecard</span>
@@ -645,7 +581,7 @@ export default function ResultsHistoryPage({ onViewResult, user }) {
                             className="btn-inspect-diff-action"
                             onClick={() => generateCompletionCertificatePdf(user, row)}
                             title="Download Verified Merit Certificate PDF"
-                            style={{ background: '#fef3c7', borderColor: '#fde68a', color: '#92400e' }}
+                            style={{ background: '#FAF7F2', borderColor: '#DFD4C6', color: '#991B1B' }}
                           >
                             <Award size={13} />
                             <span>Certificate</span>
@@ -661,9 +597,7 @@ export default function ResultsHistoryPage({ onViewResult, user }) {
         ) : (
           /* VIEW 2: EXECUTIVE DOSSIER CARDS GRID VIEW */
           <div className="results-cards-grid">
-            {filteredHistory.map((row, idx) => {
-              const percentTyped = Math.round((row.typedWords / row.totalWords) * 100);
-
+            {filteredHistory.map((row) => {
               return (
                 <div key={row.id} className="results-dossier-card">
                   <div className="card-top-strip">
@@ -716,7 +650,7 @@ export default function ResultsHistoryPage({ onViewResult, user }) {
                       <button 
                         className="btn-inspect-diff-action"
                         onClick={() => generateCompletionCertificatePdf(user, row)}
-                        style={{ background: '#fef3c7', borderColor: '#fde68a', color: '#92400e' }}
+                        style={{ background: '#FAF7F2', borderColor: '#DFD4C6', color: '#991B1B' }}
                         title="Download Verified Merit Certificate PDF"
                       >
                         <Award size={13} />
@@ -727,24 +661,6 @@ export default function ResultsHistoryPage({ onViewResult, user }) {
                 </div>
               );
             })}
-          </div>
-        )}
-
-        {/* Empty Search State */}
-        {filteredHistory.length === 0 && (
-          <div className="results-empty-search-state">
-            <AlertCircle size={36} className="text-amber-500 mb-2" />
-            <h4>No examination logs found</h4>
-            <p>No records matched your search query or selected category filter.</p>
-            <button 
-              className="btn btn-secondary btn-sm mt-3"
-              onClick={() => {
-                setSelectedCategory('All');
-                setSearch('');
-              }}
-            >
-              Reset Filters
-            </button>
           </div>
         )}
       </div>

@@ -93,7 +93,8 @@ export const api = {
   // Enrollments & Access Gating
   enrollments: {
     getMy: () => request('/enrollments/my'),
-    checkAccess: (target) => request(`/enrollments/check-access/${target || 'general'}`)
+    checkAccess: (target) => request(`/enrollments/check-access/${target || 'general'}`),
+    submitAdmission: (payload) => request('/enrollments/admissions', { method: 'POST', body: JSON.stringify(payload) })
   },
 
   // Tests & Submissions
@@ -130,7 +131,9 @@ export const api = {
     completeLive: (id) => request(`/classes/live/${id}/complete`, { method: 'PUT' }),
     cancelLive: (id, reason) => request(`/classes/live/${id}/cancel`, { method: 'PUT', body: JSON.stringify({ reason }) }),
     toggleLive: (id) => request(`/classes/live/${id}/toggle-live`, { method: 'PUT' }),
-    deleteLive: (id) => request(`/classes/live/${id}`, { method: 'DELETE' })
+    deleteLive: (id) => request(`/classes/live/${id}`, { method: 'DELETE' }),
+    markAttendance: (classId) => request('/classes/attendance', { method: 'POST', body: JSON.stringify({ classId }) }),
+    getAttendance: () => request('/classes/attendance/me')
   },
 
   // Administration
@@ -145,11 +148,32 @@ export const api = {
     resetStudentPassword: (id, newPassword) => request(`/admin/students/${id}/reset-password`, { method: 'POST', body: JSON.stringify({ newPassword }) }),
     deleteStudent: (id) => request(`/admin/students/${id}`, { method: 'DELETE' }),
     getTransactions: () => request('/admin/transactions'),
+    getAdmissions: () => request('/admin/admissions'),
+    updateAdmissionStatus: (id, status) => request(`/admin/admissions/${id}`, { method: 'PATCH', body: JSON.stringify({ status }) }),
     getAnnouncements: () => request('/admin/announcements'),
     createAnnouncement: (payload) => request('/admin/announcements', { method: 'POST', body: JSON.stringify(payload) }),
     deleteAnnouncement: (id) => request(`/admin/announcements/${id}`, { method: 'DELETE' }),
     uploadAudio: (payload) => request('/admin/upload-audio', { method: 'POST', body: JSON.stringify(payload) }),
-    getResultsCsvUrl: () => `${API_BASE}/admin/export-results-csv`
+    getResultsCsvUrl: () => `${API_BASE}/admin/export-results-csv`,
+    downloadResultsCsv: async () => {
+      const token = getToken();
+      const res = await fetch(`${API_BASE}/admin/export-results-csv`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {}
+      });
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.message || `Failed to export CSV (${res.status})`);
+      }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'shorthand_results_register.csv';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
   }
 };
 

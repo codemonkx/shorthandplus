@@ -19,45 +19,47 @@ const ExamEngine = lazy(() => import('./components/ExamEngine'));
 const EvaluationResult = lazy(() => import('./components/EvaluationResult'));
 const AudioDictationAssessment = lazy(() => import('./components/AudioDictationAssessment'));
 
-const DashboardView = lazy(() => import('./views/DashboardView'));
-const StenoTestsPage = lazy(() => import('./views/StenoTestsPage'));
-const TypingTestsPage = lazy(() => import('./views/TypingTestsPage'));
-const ResultsHistoryPage = lazy(() => import('./views/ResultsHistoryPage'));
-const PricingPassesView = lazy(() => import('./views/PricingPassesView'));
-const AboutAcademyView = lazy(() => import('./views/AboutAcademyView'));
-const AdminPortalView = lazy(() => import('./views/AdminPortalView'));
-const CoursesPage = lazy(() => import('./views/CoursesPage'));
-const ClassesPage = lazy(() => import('./views/ClassesPage'));
-const OnlineClassView = lazy(() => import('./views/OnlineClassView'));
+import DashboardView from './views/DashboardView';
+import StenoTestsPage from './views/StenoTestsPage';
+import TypingTestsPage from './views/TypingTestsPage';
+import ResultsHistoryPage from './views/ResultsHistoryPage';
+import PricingPassesView from './views/PricingPassesView';
+import AboutAcademyView from './views/AboutAcademyView';
+import AdminPortalView from './views/AdminPortalView';
+import CoursesPage from './views/CoursesPage';
+import ClassesPage from './views/ClassesPage';
+import OnlineClassView from './views/OnlineClassView';
 
 const LoadingFallback = () => (
   <div style={{
-    minHeight: '60vh',
+    minHeight: '70vh',
+    width: '100%',
+    backgroundColor: '#FBF8F3',
     display: 'flex',
     flexDirection: 'column',
     alignItems: 'center',
     justifyContent: 'center',
     gap: '1rem',
-    color: '#64748B',
-    fontFamily: 'Inter, system-ui, sans-serif'
+    color: '#594A4D',
+    fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif"
   }}>
     <div style={{
-      width: '38px',
-      height: '38px',
-      border: '3px solid #E2E8F0',
-      borderTopColor: '#0F172A',
+      width: '36px',
+      height: '36px',
+      border: '2.5px solid #E8DFD3',
+      borderTopColor: '#991B1B',
       borderRadius: '50%',
       animation: 'spin 0.8s linear infinite'
     }} />
-    <span style={{ fontSize: '0.9rem', fontWeight: 600, color: '#0F172A' }}>Loading Shorthand Plus...</span>
+    <span style={{ fontSize: '0.88rem', fontWeight: 600, color: '#231418', letterSpacing: '-0.01em' }}>Loading Shorthand Plus...</span>
   </div>
 );
 
-import { INITIAL_USER, STENO_TESTS, TYPING_TESTS, ONLINE_CLASSES_DATA, INITIAL_TRANSACTIONS, INITIAL_ACADEMY_COURSES } from './data/mockData';
+import { INITIAL_USER, STENO_TESTS, TYPING_TESTS, ONLINE_CLASSES_DATA, INITIAL_ACADEMY_COURSES } from './data/mockData';
 import api from './services/api';
 import { evaluateTranscription } from './utils/diffEvaluation';
 import './App.css';
-import './theme-tryhackme.css';
+import './landing-redesign.css';
 
 const tabToPath = (tab) => {
   if (!tab || tab === 'landing') return '/';
@@ -141,13 +143,18 @@ export default function App() {
           try {
             localStorage.setItem('shorthand_current_user', JSON.stringify(res.user));
           } catch {}
+          if (res.user.role === 'admin') {
+            api.admin.getTransactions().then((tRes) => {
+              if (Array.isArray(tRes?.transactions)) setTransactions(tRes.transactions);
+            }).catch(() => {});
+          }
         }
       }).catch(() => {});
     }
 
     const syncLiveClasses = () => {
       api.classes.getLive().then((res) => {
-        if (res?.classes && res.classes.length > 0) setOnlineClasses(res.classes);
+        if (Array.isArray(res?.classes)) setOnlineClasses(res.classes);
       }).catch(() => {});
     };
 
@@ -155,19 +162,15 @@ export default function App() {
     const liveSyncTimer = setInterval(syncLiveClasses, 30000);
 
     api.courses.getAll().then((res) => {
-      if (res?.courses && res.courses.length > 0) setAcademyCourses(res.courses);
+      if (Array.isArray(res?.courses)) setAcademyCourses(res.courses);
     }).catch(() => {});
 
     api.tests.getAll('steno').then((res) => {
-      if (res?.tests && res.tests.length > 0) setStenoTests(res.tests);
+      if (Array.isArray(res?.tests)) setStenoTests(res.tests);
     }).catch(() => {});
 
     api.tests.getAll('typing').then((res) => {
-      if (res?.tests && res.tests.length > 0) setTypingTests(res.tests);
-    }).catch(() => {});
-
-    api.admin.getTransactions().then((res) => {
-      if (res?.transactions && res.transactions.length > 0) setTransactions(res.transactions);
+      if (Array.isArray(res?.tests)) setTypingTests(res.tests);
     }).catch(() => {});
 
     return () => clearInterval(liveSyncTimer);
@@ -226,7 +229,7 @@ export default function App() {
           return {
             ...c,
             isLive: nextLive,
-            tag: nextLive ? '🔴 GOOGLE MEET LIVE CALL ACTIVE' : "TODAY'S REPLAY & ARCHIVE",
+            tag: nextLive ? 'GOOGLE MEET LIVE CALL ACTIVE' : "TODAY'S REPLAY & ARCHIVE",
             badgeClass: nextLive ? 'badge-live' : 'badge-replay'
           };
         }
@@ -240,7 +243,7 @@ export default function App() {
           return {
             ...c,
             isLive: nextLive,
-            tag: nextLive ? '🔴 GOOGLE MEET LIVE CALL ACTIVE' : "TODAY'S REPLAY & ARCHIVE",
+            tag: nextLive ? 'GOOGLE MEET LIVE CALL ACTIVE' : "TODAY'S REPLAY & ARCHIVE",
             badgeClass: nextLive ? 'badge-live' : 'badge-replay'
           };
         }
@@ -397,27 +400,8 @@ export default function App() {
     setTypingTests((prev) => prev.filter((t) => t.id !== id));
   };
 
-  // Centralized Monthly Transactions & Payment Ledger State
-  const [transactions, setTransactions] = useState(() => {
-    try {
-      const saved = localStorage.getItem('shorthand_transactions');
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      }
-    } catch (e) {
-      console.warn('Failed to parse transactions from localStorage', e);
-    }
-    return INITIAL_TRANSACTIONS;
-  });
-
-  useEffect(() => {
-    try {
-      localStorage.setItem('shorthand_transactions', JSON.stringify(transactions));
-    } catch (e) {
-      console.warn('Failed to save transactions to localStorage', e);
-    }
-  }, [transactions]);
+  // Centralized Monthly Transactions & Payment Ledger State (real DB rows only)
+  const [transactions, setTransactions] = useState([]);
 
   const handleAddTransaction = (newTxn) => {
     setTransactions((prev) => [newTxn, ...prev]);
@@ -732,7 +716,7 @@ export default function App() {
           onClose={() => setSidebarOpen(false)}
           onLogout={handleLogout}
         />
-        <div className="saas-main-viewport">
+        <div className="saas-main-viewport" style={{ backgroundColor: '#FBF8F3' }}>
           <TopBar
             currentTab={currentTab}
             setCurrentTab={setCurrentTab}
@@ -742,7 +726,7 @@ export default function App() {
             onOpenAuth={() => handleOpenAuth('student')}
             onLogout={handleLogout}
           />
-          <main className="saas-content-area">
+          <main className="saas-content-area" style={{ backgroundColor: '#FBF8F3' }}>
             <Suspense fallback={<LoadingFallback />}>
               <EvaluationResult
                 submission={latestSubmission}
@@ -807,6 +791,7 @@ export default function App() {
 
                 {currentTab === 'classes' && (
                   <ClassesPage
+                    user={user}
                     onOpenCheckout={() => handleOpenCheckoutWithPlan()}
                     setCurrentTab={setCurrentTab}
                     onlineClasses={onlineClasses}
@@ -951,7 +936,7 @@ export default function App() {
           onOpenProfileSettings={() => setProfileModalOpen(true)}
         />
 
-        <main className="saas-content-area">
+        <main className="saas-content-area" style={{ backgroundColor: '#FBF8F3' }}>
           <Suspense fallback={<LoadingFallback />}>
             {currentTab === 'dashboard' && (
               <DashboardView
@@ -975,6 +960,8 @@ export default function App() {
                 onOpenCheckout={() => handleOpenCheckoutWithPlan()}
                 setCurrentTab={setCurrentTab}
                 onlineClasses={onlineClasses}
+                stenoTests={stenoTests}
+                typingTests={typingTests}
                 selectedClassId={selectedOnlineClassId}
               />
             )}
@@ -1004,6 +991,7 @@ export default function App() {
 
             {(currentTab === 'pricing' || currentTab === 'courses') && (
               <PricingPassesView
+                courses={academyCourses}
                 onSelectPlan={handleOpenCheckoutWithPlan}
                 onOpenCheckout={() => handleOpenCheckoutWithPlan()}
               />
@@ -1055,9 +1043,6 @@ export default function App() {
         isOpen={legalModalOpen}
         initialTab={legalModalTab}
         onClose={() => setLegalModalOpen(false)}
-      />
-      <FloatingContactDock 
-        onOpenAdmission={() => setAdmissionModalOpen(true)} 
       />
     </div>
   );

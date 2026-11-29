@@ -979,7 +979,7 @@ export default function CoursesPage({
             <path d="M1150 120 C1140 125 1145 135 1155 132 L1185 160" stroke="#231418" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
             <circle cx="1240" cy="135" r="7" stroke="#231418" strokeWidth="2" />
             <path d="M1247 135 L1285 158" stroke="#231418" strokeWidth="2.2" strokeLinecap="round" />
-            <line x1="40" y1="680" x2="520" y2="680" stroke="#231418" strokeWidth="3 6" />
+            <line x1="40" y1="680" x2="520" y2="680" stroke="#231418" strokeWidth="1" strokeDasharray="3 6" />
             <path d="M40 680 C65 700 75 715 60 720" stroke="#231418" strokeWidth="2.4" strokeLinecap="round" />
             <path d="M105 680 L135 725 L160 725" stroke="#231418" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
             <circle cx="215" cy="695" r="7" stroke="#231418" strokeWidth="2" />
@@ -1065,7 +1065,7 @@ export default function CoursesPage({
                 >
                   <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
                     <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#991B1B' }} />
-                    <span style={{ color: '#231418', fontWeight: 600 }}>15+ Structured Programs</span>
+                    <span style={{ color: '#231418', fontWeight: 600 }}>15 Structured Programs & Passes</span>
                   </div>
                   <span style={{ color: '#D8CCBE' }}>&middot;</span>
                   <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
@@ -1279,15 +1279,14 @@ export default function CoursesPage({
           SECTION 2: SINGLE-ROW WARM SAND FILTER & SEARCH TOOLBAR
           ========================================================================= */}
       <div 
-        className="sticky top-[72px] lg:top-[76px] z-30 bg-[#EFE7DC]/95 backdrop-blur-md border-b border-[#E0D5C7] w-full"
+        className="sticky top-[72px] lg:top-[76px] z-30 bg-[#FBF8F3]/95 backdrop-blur-md border-y border-[#E8DFD3] w-full"
         style={{
           position: 'sticky',
           top: '76px',
           zIndex: 30,
-          backgroundColor: 'rgba(239, 231, 220, 0.95)',
-          backdropFilter: 'blur(16px)',
-          WebkitBackdropFilter: 'blur(16px)',
-          borderBottom: '1px solid #E0D5C7',
+          backgroundColor: '#FBF8F3',
+          borderTop: '1px solid #E8DFD3',
+          borderBottom: '1px solid #E8DFD3',
           padding: '12px 0',
           width: '100%',
           boxSizing: 'border-box'
@@ -1825,11 +1824,9 @@ export default function CoursesPage({
           ========================================================================= */}
       <section 
         id="test-passes" 
-        className="bg-[#EFE7DC] border-y border-[#E0D5C7] py-14 lg:py-16"
+        className="bg-[#FBF8F3] py-14 lg:py-16"
         style={{
-          backgroundColor: '#EFE7DC',
-          borderTop: '1px solid #E0D5C7',
-          borderBottom: '1px solid #E0D5C7',
+          backgroundColor: '#FBF8F3',
           padding: '64px 0',
           width: '100%',
           boxSizing: 'border-box'
@@ -1844,6 +1841,8 @@ export default function CoursesPage({
             marginRight: 'auto',
             paddingLeft: '24px',
             paddingRight: '24px',
+            paddingTop: '48px',
+            borderTop: '1px solid #E8DFD3',
             boxSizing: 'border-box'
           }}
         >

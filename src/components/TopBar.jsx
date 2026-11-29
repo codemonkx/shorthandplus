@@ -46,6 +46,7 @@ export default function TopBar({
     switch(tab) {
       case 'dashboard': return 'Candidate Dashboard';
       case 'online-classes': return 'Live Online Classroom & Daily Broadcasts';
+      case 'tests':
       case 'steno-vault': return 'Stenography Dictation Vault';
       case 'typing-studio': return 'Typing Speed Studio';
       case 'results': return 'Examination Scorecards & Diff History';
@@ -55,7 +56,18 @@ export default function TopBar({
   };
 
   return (
-    <header className="saas-topbar">
+    <header
+      className="saas-topbar"
+      style={{
+        background: '#FBF8F3',
+        backgroundColor: '#FBF8F3',
+        borderBottom: '1px solid #E8DFD3',
+        padding: '14px 28px',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between'
+      }}
+    >
       <div className="topbar-left">
         <button className="topbar-mobile-menu" onClick={onToggleSidebar} aria-label="Toggle menu">
           <Menu size={20} />
@@ -75,7 +87,20 @@ export default function TopBar({
         <div className="topbar-telemetry-cluster">
           {/* Subscription Status Chip */}
           {user ? (
-            <div className="sub-status-chip" onClick={onOpenCheckout} title="Click to view subscription passes">
+            <div
+              className="sub-status-chip"
+              onClick={onOpenCheckout}
+              title="Click to view subscription passes"
+              style={{
+                backgroundColor: '#EFE7DC',
+                color: '#231418',
+                border: '1px solid #DFD4C6',
+                borderRadius: '9999px',
+                padding: '5px 12px',
+                fontSize: '12px',
+                fontWeight: 600
+              }}
+            >
               <Crown size={13} className="text-amber" />
               <span className="chip-text">
                 {user.role === 'admin' 
@@ -173,7 +198,7 @@ export default function TopBar({
                     className="popover-menu-link" 
                     onClick={() => { setDropdownOpen(false); if (onOpenProfileSettings) onOpenProfileSettings(); }}
                   >
-                    <div className="popover-icon-box" style={{ background: '#FFFFFF', color: '#0F172A' }}>
+                    <div className="popover-icon-box" style={{ background: '#FAF7F2', color: '#231418' }}>
                       <UserCheck size={14} />
                     </div>
                     <div className="popover-link-text">
@@ -186,7 +211,7 @@ export default function TopBar({
                     className="popover-menu-link" 
                     onClick={() => { setDropdownOpen(false); setCurrentTab('dashboard'); }}
                   >
-                    <div className="popover-icon-box" style={{ background: '#FFFFFF', color: '#0F172A' }}>
+                    <div className="popover-icon-box" style={{ background: '#FAF7F2', color: '#231418' }}>
                       <LayoutDashboard size={14} />
                     </div>
                     <div className="popover-link-text">
@@ -199,7 +224,7 @@ export default function TopBar({
                     className="popover-menu-link" 
                     onClick={() => { setDropdownOpen(false); setCurrentTab('results'); }}
                   >
-                    <div className="popover-icon-box" style={{ background: '#FFFFFF', color: '#0F172A' }}>
+                    <div className="popover-icon-box" style={{ background: '#FAF7F2', color: '#231418' }}>
                       <Award size={14} />
                     </div>
                     <div className="popover-link-text">
@@ -212,7 +237,7 @@ export default function TopBar({
                     className="popover-menu-link" 
                     onClick={() => { setDropdownOpen(false); onOpenCheckout(); }}
                   >
-                    <div className="popover-icon-box" style={{ background: '#FFFFFF', color: '#2563EB' }}>
+                    <div className="popover-icon-box" style={{ background: '#FDF5E7', color: '#9A5B13' }}>
                       <CreditCard size={14} />
                     </div>
                     <div className="popover-link-text">
@@ -230,7 +255,7 @@ export default function TopBar({
                         className="popover-menu-link" 
                         onClick={() => { setDropdownOpen(false); setCurrentTab('admin'); }}
                       >
-                        <div className="popover-icon-box" style={{ background: '#FFFFFF', color: '#2563EB' }}>
+                        <div className="popover-icon-box" style={{ background: '#FCEEEE', color: '#991B1B' }}>
                           <ShieldCheck size={14} />
                         </div>
                         <div className="popover-link-text">
@@ -245,10 +270,23 @@ export default function TopBar({
                   <div className="popover-menu-divider" />
 
                   <button 
+                    className="popover-menu-link" 
+                    onClick={() => { setDropdownOpen(false); setCurrentTab('landing'); }}
+                  >
+                    <div className="popover-icon-box" style={{ background: '#FAF7F2', color: '#594A4D' }}>
+                      <ChevronRight size={14} />
+                    </div>
+                    <div className="popover-link-text">
+                      <span className="popover-link-title">Public Website</span>
+                      <span className="popover-link-desc">Home, courses & batches</span>
+                    </div>
+                  </button>
+
+                  <button 
                     className="popover-menu-link popover-signout-btn" 
                     onClick={() => { setDropdownOpen(false); if (onLogout) onLogout(); }}
                   >
-                    <div className="popover-icon-box" style={{ background: '#FFFFFF', color: '#0F172A' }}>
+                    <div className="popover-icon-box" style={{ background: '#FCEEEE', color: '#991B1B' }}>
                       <LogOut size={14} />
                     </div>
                     <div className="popover-link-text">

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { api } from '../services/api';
 import { 
   X, 
   CheckCircle2, 
@@ -71,7 +72,7 @@ export default function AdmissionModal({ isOpen, onClose, onOpenCheckout }) {
     }
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!formData.fullName.trim() || !formData.phone.trim()) {
       setErrorMsg('Please enter your Full Name and Mobile Number.');
@@ -96,6 +97,22 @@ export default function AdmissionModal({ isOpen, onClose, onOpenCheckout }) {
     };
 
     try {
+      await api.enrollments.submitAdmission({
+        refNumber,
+        fullName: formData.fullName,
+        phone: formData.phone,
+        email: formData.email,
+        courseId: formData.courseId,
+        courseName: selectedCourseObj.name,
+        batchTiming: formData.batchTiming,
+        medium: formData.medium,
+        address: formData.address
+      });
+    } catch (err) {
+      console.warn('Offline fallback for admission submission:', err);
+    }
+
+    try {
       const existing = JSON.parse(localStorage.getItem('gaya_student_admissions') || '[]');
       existing.unshift(admissionRecord);
       localStorage.setItem('gaya_student_admissions', JSON.stringify(existing));
@@ -113,8 +130,29 @@ export default function AdmissionModal({ isOpen, onClose, onOpenCheckout }) {
     setSubmittedData(admissionRecord);
   };
 
-  const handlePrintSlip = () => {
-    window.print();
+  const handlePrintSlip = async () => {
+    if (!submittedData) {
+      window.print();
+      return;
+    }
+    try {
+      const { jsPDF } = await import('jspdf');
+      const doc = new jsPDF();
+      doc.setFontSize(18);
+      doc.text('SHORTHAND PLUS — ADMISSION SLIP', 20, 22);
+      doc.setFontSize(11);
+      doc.text(`Reference No: ${submittedData.refNumber}`, 20, 36);
+      doc.text(`Submitted At: ${submittedData.submittedAt}`, 20, 44);
+      doc.text(`Candidate Name: ${submittedData.fullName}`, 20, 56);
+      doc.text(`Mobile: ${submittedData.phone}`, 20, 64);
+      if (submittedData.email) doc.text(`Email: ${submittedData.email}`, 20, 72);
+      doc.text(`Course: ${submittedData.selectedCourse?.name || submittedData.courseId}`, 20, 84);
+      doc.text(`Batch Timing: ${submittedData.batchTiming || 'Standard'}`, 20, 92);
+      doc.text(`Medium: ${submittedData.medium || 'English'}`, 20, 100);
+      doc.save(`admission-slip-${submittedData.refNumber}.pdf`);
+    } catch {
+      window.print();
+    }
   };
 
   const handleProceedToPayment = () => {

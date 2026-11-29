@@ -60,8 +60,19 @@ export default function StenoTestsPage({
   });
 
   const filteredTyping = allTypingTests.filter((t) => {
-    const matchesLang = selectedTypingLang === 'All' || t.language.includes(selectedTypingLang);
-    const matchesSearch = t.name.toLowerCase().includes(searchQuery.toLowerCase());
+    const langStr = `${t.language || ''} ${t.name || ''} ${t.category || ''}`.toLowerCase();
+    const isMangal = langStr.includes('mangal') || langStr.includes('inscript');
+    let matchesLang = true;
+    if (selectedTypingLang === 'English') {
+      matchesLang = langStr.includes('english') || !langStr.includes('hindi');
+    } else if (selectedTypingLang.includes('Kruti')) {
+      matchesLang = langStr.includes('kruti') || (langStr.includes('hindi') && !isMangal);
+    } else if (selectedTypingLang.includes('Mangal')) {
+      matchesLang = isMangal;
+    } else if (selectedTypingLang !== 'All') {
+      matchesLang = t.language?.includes(selectedTypingLang);
+    }
+    const matchesSearch = (t.name || '').toLowerCase().includes(searchQuery.toLowerCase());
     return matchesLang && matchesSearch;
   });
 
@@ -230,13 +241,20 @@ export default function StenoTestsPage({
                         <span className="calm-dot">•</span>
                         <span>{test.totalWords} w</span>
                         <span className="calm-dot">•</span>
-                        <span>{test.attempts} taken</span>
+                        <span>{test.attempts != null ? `${test.attempts} taken` : 'Standard Exam'}</span>
                       </div>
 
                       <button 
                         type="button"
                         className="calm-start-btn"
                         onClick={() => onStartTest && onStartTest(test.id)}
+                        style={{
+                          backgroundColor: '#231418',
+                          color: '#FAF6F0',
+                          borderRadius: '9999px',
+                          padding: '8px 18px',
+                          border: 'none'
+                        }}
                       >
                         <span>Start Test</span>
                         <ArrowRight size={13} />
@@ -260,7 +278,18 @@ export default function StenoTestsPage({
               </div>
 
               <div className="calm-list-body">
-                {filteredTests.map((test) => (
+                {filteredTests.length === 0 ? (
+                  <div className="calm-empty-state" style={{ padding: '2rem' }}>
+                    <p>No dictations match your selected filters.</p>
+                    <button 
+                      type="button" 
+                      className="calm-reset-btn inline-block mt-2" 
+                      onClick={handleResetFilters}
+                    >
+                      Clear Filters
+                    </button>
+                  </div>
+                ) : filteredTests.map((test) => (
                   <div key={test.id} className="calm-list-row">
                     <div className="td-cell td-title font-medium text-slate-800">
                       {test.title}
@@ -278,7 +307,7 @@ export default function StenoTestsPage({
                       {test.duration} • {test.totalWords} words
                     </div>
                     <div className="td-cell td-attempts font-mono text-slate-500">
-                      {test.attempts}
+                      {test.attempts != null ? test.attempts : '—'}
                     </div>
                     <div className="td-cell td-action text-right">
                       <button
@@ -321,7 +350,21 @@ export default function StenoTestsPage({
           </div>
 
           <div className="calm-cards-grid">
-            {filteredTyping.map((item) => (
+            {filteredTyping.length === 0 ? (
+              <div className="calm-empty-state">
+                <p>No typing drills match your selected layout or search query.</p>
+                <button
+                  type="button"
+                  className="calm-reset-btn inline-block mt-2"
+                  onClick={() => {
+                    setSelectedTypingLang('All');
+                    setSearchQuery('');
+                  }}
+                >
+                  Clear Filters
+                </button>
+              </div>
+            ) : filteredTyping.map((item) => (
               <div key={item.id} className="calm-test-card">
                 <div className="calm-card-header">
                   <span className="calm-category-tag">{item.language}</span>

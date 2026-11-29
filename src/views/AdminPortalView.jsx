@@ -78,25 +78,7 @@ const GoogleIcon = () => (
   </svg>
 );
 
-const INITIAL_ADMIN_STUDENTS = [
-  { id: 1, name: "Shadab Khan", rollNo: "SP-2026-084", email: "shadabca@gmail.com", targetExam: "Patna High Court", plan: "12-Month Pro Active", speed: 96, accuracy: 92.4, daysRemaining: 248, status: "Active" },
-  { id: 2, name: "Vishnupriya S.", rollNo: "SP-2026-005", email: "vishnupriya@gmail.com", targetExam: "SSC Steno Grade C", plan: "12-Month Pro Active", speed: 84.5, accuracy: 97.4, daysRemaining: 310, status: "Active" },
-  { id: 3, name: "Sagar Kumar Singh", rollNo: "SP-2026-009", email: "sagar.steno@gmail.com", targetExam: "Jharkhand High Court", plan: "6-Month Scholar", speed: 81.2, accuracy: 96.7, daysRemaining: 142, status: "Active" },
-  { id: 4, name: "Ananya Rathore", rollNo: "SP-2026-018", email: "ananya.r@yahoo.com", targetExam: "SSC Steno Grade D", plan: "Monthly Test Series", speed: 79.4, accuracy: 95.7, daysRemaining: 18, status: "Active" },
-  { id: 5, name: "Amit Sharma", rollNo: "SP-2026-024", email: "amit.steno99@gmail.com", targetExam: "Parliament Reporter", plan: "12-Month Pro Active", speed: 118, accuracy: 94.5, daysRemaining: 285, status: "Active" },
-  { id: 6, name: "Pooja Verma", rollNo: "SP-2026-033", email: "pooja.v@gmail.com", targetExam: "Patna High Court", plan: "Monthly Test Series", speed: 75.8, accuracy: 94.2, daysRemaining: 6, status: "Active" },
-  { id: 7, name: "Vikramaditya Roy", rollNo: "SP-2026-041", email: "vikram.roy@outlook.com", targetExam: "SSC Steno Grade D", plan: "1-Day Skill Sprint", speed: 68.0, accuracy: 88.5, daysRemaining: 0, status: "Expired" },
-  { id: 8, name: "Neha Kumari", rollNo: "SP-2026-052", email: "neha.steno@gmail.com", targetExam: "Patna High Court", plan: "6-Month Scholar", speed: 82.0, accuracy: 93.1, daysRemaining: 95, status: "Active" }
-];
-
-const INITIAL_TRANSACTIONS = [
-  { id: "TXN-98421", student: "Shadab Khan", rollNo: "SP-2026-084", plan: "12-Month Annual Career Master", amount: 2000, mode: "UPI (Paytm)", date: "Today, 14:20", status: "Auto-Verified" },
-  { id: "TXN-98420", student: "Vishnupriya S.", rollNo: "SP-2026-005", plan: "12-Month Annual Career Master", amount: 2000, mode: "UPI (GPay)", date: "Today, 11:05", status: "Auto-Verified" },
-  { id: "TXN-98419", student: "Rakesh Ranjan", rollNo: "SP-2026-092", plan: "Monthly Test Series", amount: 350, mode: "Debit Card", date: "Yesterday, 19:40", status: "Auto-Verified" },
-  { id: "TXN-98418", student: "Pooja Verma", rollNo: "SP-2026-033", plan: "Monthly Test Series", amount: 350, mode: "UPI (PhonePe)", date: "Yesterday, 16:15", status: "Auto-Verified" },
-  { id: "TXN-98417", student: "Sagar Kumar Singh", rollNo: "SP-2026-009", plan: "6-Month Pro Scholar", amount: 1100, mode: "Net Banking", date: "09 Oct 2026", status: "Auto-Verified" },
-  { id: "TXN-98416", student: "Vikramaditya Roy", rollNo: "SP-2026-041", plan: "1-Day Skill Sprint", amount: 30, mode: "UPI (BHIM)", date: "08 Oct 2026", status: "Auto-Verified" }
-];
+// Production Database Mode: Zero mock student records or transactions seeded.
 
 
 const INITIAL_EXAM_ALERTS = [
@@ -150,68 +132,7 @@ const INITIAL_EXAM_ALERTS = [
   }
 ];
 
-const INITIAL_ISSUED_DIPLOMAS = [
-  {
-    id: "GSC-DCA-2026-089",
-    studentName: "Pooja Verma",
-    rollNo: "SP-2026-033",
-    program: "Diploma in Computer Application (DCA - 6 Months)",
-    grade: "Grade A+ (94.2% Marks)",
-    issueDate: "04 Nov 2026",
-    dispatchStatus: "Verified & Dispatched",
-    authBy: "Shadab Sir (Director)"
-  },
-  {
-    id: "GSC-ADCA-2026-042",
-    studentName: "Shadab Khan",
-    rollNo: "SP-2026-084",
-    program: "Advance Diploma in Computer Application (ADCA - 1 Year)",
-    grade: "Grade A+ (98.0% Marks)",
-    issueDate: "28 Oct 2026",
-    dispatchStatus: "Verified & Dispatched",
-    authBy: "Shadab Sir (Director)"
-  },
-  {
-    id: "GSC-STN-2026-118",
-    studentName: "Vishnupriya S.",
-    rollNo: "SP-2026-005",
-    program: "Pitman High-Speed Shorthand (100 WPM Certified)",
-    grade: "100 WPM (97.4% Accuracy)",
-    issueDate: "15 Oct 2026",
-    dispatchStatus: "Verified & Dispatched",
-    authBy: "Shadab Sir (Director)"
-  },
-  {
-    id: "GSC-ADCA-2026-056",
-    studentName: "Sagar Kumar Singh",
-    rollNo: "SP-2026-009",
-    program: "Advance Diploma in Computer Application (ADCA - 1 Year)",
-    grade: "Grade A (91.5% Marks)",
-    issueDate: "10 Oct 2026",
-    dispatchStatus: "Ready for Center Pickup",
-    authBy: "Shadab Sir (Director)"
-  },
-  {
-    id: "GSC-STN-2026-125",
-    studentName: "Amit Sharma",
-    rollNo: "SP-2026-024",
-    program: "Parliamentary Reporter Shorthand (120 WPM Certified)",
-    grade: "120 WPM (94.5% Accuracy)",
-    issueDate: "01 Oct 2026",
-    dispatchStatus: "Verified & Dispatched",
-    authBy: "Shadab Sir (Director)"
-  },
-  {
-    id: "GSC-DCA-2026-095",
-    studentName: "Neha Kumari",
-    rollNo: "SP-2026-052",
-    program: "Diploma in Computer Application (DCA - 6 Months)",
-    grade: "Grade A (89.4% Marks)",
-    issueDate: "22 Sep 2026",
-    dispatchStatus: "Ready for Center Pickup",
-    authBy: "Shadab Sir (Director)"
-  }
-];
+const INITIAL_ISSUED_DIPLOMAS = [];
 
 export default function AdminPortalView({ 
   user, 
@@ -357,22 +278,22 @@ export default function AdminPortalView({
       return 'overview';
     }
   }); // 'overview' | 'students' | 'tests' | 'finance' | 'announcements'
-  const [students, setStudents] = useState(INITIAL_ADMIN_STUDENTS);
+  const [students, setStudents] = useState([]);
   const [backendStats, setBackendStats] = useState(null);
-  const [localTransactions, setLocalTransactions] = useState(INITIAL_TRANSACTIONS);
+  const [localTransactions, setLocalTransactions] = useState([]);
   const transactions = propTransactions && propTransactions.length > 0 ? propTransactions : localTransactions;
 
   // Fetch real students, transactions, and cohort stats from backend when admin unlocked
   useEffect(() => {
     if (isAdminAuthenticated) {
       api.admin.getStudents().then((res) => {
-        if (res?.students && res.students.length > 0) {
+        if (Array.isArray(res?.students)) {
           setStudents(res.students);
         }
       }).catch(() => {});
 
       api.admin.getTransactions().then((res) => {
-        if (res?.transactions && res.transactions.length > 0) {
+        if (Array.isArray(res?.transactions)) {
           setLocalTransactions(res.transactions);
         }
       }).catch(() => {});
@@ -394,7 +315,7 @@ export default function AdminPortalView({
 
 
   const totalRevenue = useMemo(() => {
-    if (backendStats?.totalRevenue) {
+    if (backendStats?.totalRevenue !== undefined) {
       return backendStats.totalRevenue;
     }
     return transactions.reduce((acc, t) => {
@@ -629,9 +550,9 @@ export default function AdminPortalView({
   const [diplomas, setDiplomas] = useState(() => {
     try {
       const saved = localStorage.getItem('shorthand_issued_diplomas');
-      return saved ? JSON.parse(saved) : INITIAL_ISSUED_DIPLOMAS;
+      return saved ? JSON.parse(saved) : [];
     } catch {
-      return INITIAL_ISSUED_DIPLOMAS;
+      return [];
     }
   });
 
@@ -920,7 +841,7 @@ export default function AdminPortalView({
   const [broadcastNoticeText, setBroadcastNoticeText] = useState('');
   const [activeBroadcastNotice, setActiveBroadcastNotice] = useState(() => {
     try {
-      return localStorage.getItem('shorthand_live_announcement') || '🔴 SSC Stenographer Grade C & D 80 WPM live dictation is broadcasting now in Google Meet Room #01. Students may join.';
+      return localStorage.getItem('shorthand_live_announcement') || '';
     } catch {
       return '';
     }
@@ -1373,11 +1294,8 @@ export default function AdminPortalView({
         setTestAttemptsList(res.attempts);
       }
     } catch (err) {
-      console.warn('Failed to fetch attempts from API, showing recent cohort:', err);
-      setTestAttemptsList([
-        { id: 1, candidateName: 'Rahul Verma', rollNo: 'SP-2026-042', speedWpm: 84, accuracyPct: 98.2, effectiveErrors: 4, fullMistakes: 2, qualificationStatus: 'Qualified (Merit Standard)', submittedAt: '10/11/2026, 11:30:24 AM' },
-        { id: 2, candidateName: 'Priya Kumari', rollNo: 'SP-2026-019', speedWpm: 78, accuracyPct: 95.8, effectiveErrors: 9, fullMistakes: 4, qualificationStatus: 'Qualified (Merit Standard)', submittedAt: '10/11/2026, 02:15:10 PM' }
-      ]);
+      console.warn('Failed to fetch attempts from API:', err);
+      setTestAttemptsList([]);
     } finally {
       setIsLoadingAttempts(false);
     }
@@ -1735,10 +1653,12 @@ export default function AdminPortalView({
               </div>
             )}
 
-            <div className="admin-pin-hint-card">
-              <span className="hint-label">Faculty Demo Passcode:</span>
-              <code className="hint-code" onClick={() => setPasscode('8080')}>8080</code>
-            </div>
+            {import.meta.env.DEV && (
+              <div className="admin-pin-hint-card" style={{ backgroundColor: '#FAF7F2', borderColor: '#E8DFD3' }}>
+                <span className="hint-label" style={{ color: '#594A4D' }}>Faculty Demo Passcode:</span>
+                <code className="hint-code" style={{ backgroundColor: '#EFE7DC', color: '#231418', cursor: 'pointer' }} onClick={() => setPasscode('8080')}>8080</code>
+              </div>
+            )}
 
             <div className="admin-lock-actions">
               <button 
@@ -1748,6 +1668,7 @@ export default function AdminPortalView({
                   if (onLogout) onLogout();
                   else setCurrentTab('landing');
                 }}
+                style={{ borderRadius: '9999px' }}
               >
                 <ArrowLeft size={15} />
                 <span>Return to Homepage</span>
@@ -1756,6 +1677,7 @@ export default function AdminPortalView({
                 type="submit" 
                 className="btn btn-primary w-full"
                 disabled={!passcode.trim() || isVerifying}
+                style={{ borderRadius: '9999px', backgroundColor: '#231418', borderColor: '#231418', color: '#FAF6F0' }}
               >
                 {isVerifying ? (
                   <span>Verifying...</span>
@@ -1842,7 +1764,7 @@ export default function AdminPortalView({
                   <button 
                     type="button" 
                     className="btn btn-primary" 
-                    style={{ padding: '0.4rem 0.9rem', fontSize: '0.78rem', background: '#0F172A', borderColor: '#0F172A' }}
+                    style={{ padding: '0.45rem 1rem', fontSize: '0.78rem', background: '#231418', borderColor: '#231418', color: '#FAF6F0', borderRadius: '9999px' }}
                     disabled={!googleCustomEmail.includes('@') || isVerifying}
                     onClick={() => handleGoogleAdminLogin(googleCustomEmail.trim(), googleCustomName.trim() || 'Faculty Director')}
                   >
@@ -1958,18 +1880,21 @@ export default function AdminPortalView({
 
           {/* Right Action Controls (Clean, Compact & Aligned) */}
           <div className="flex items-center gap-2 shrink-0" style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
-            {/* 1. View Site Link */}
-            <a 
-              href="/"
+            {/* 1. View Site Link (SPA navigation) */}
+            <button 
+              type="button"
+              onClick={() => setCurrentTab('landing')}
               className="text-xs font-medium text-[#594A4D] hover:text-[#231418] px-3 py-1.5 rounded-full hover:bg-[#EFE7DC]/70 transition-colors inline-flex items-center gap-1.5 whitespace-nowrap font-sans"
               style={{
                 fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
                 fontSize: '12px',
                 fontWeight: 500,
                 color: '#594A4D',
+                backgroundColor: 'transparent',
+                border: 'none',
                 padding: '6px 12px',
                 borderRadius: '9999px',
-                textDecoration: 'none',
+                cursor: 'pointer',
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '6px',
@@ -1988,7 +1913,32 @@ export default function AdminPortalView({
             >
               <ArrowLeft size={14} />
               <span>View Site</span>
-            </a>
+            </button>
+
+            <button 
+              type="button"
+              onClick={() => setCurrentTab('dashboard')}
+              className="text-xs font-medium text-[#594A4D] hover:text-[#231418] px-3 py-1.5 rounded-full hover:bg-[#EFE7DC]/70 transition-colors inline-flex items-center gap-1.5 whitespace-nowrap font-sans"
+              style={{
+                fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
+                fontSize: '12px',
+                fontWeight: 500,
+                color: '#594A4D',
+                backgroundColor: 'transparent',
+                border: 'none',
+                padding: '6px 12px',
+                borderRadius: '9999px',
+                cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                whiteSpace: 'nowrap',
+                transition: 'all 0.15s ease'
+              }}
+              title="Open Candidate Portal"
+            >
+              <span>Candidate Portal</span>
+            </button>
 
             <span className="h-4 w-px bg-[#E5DBD0]" style={{ height: '16px', width: '1px', backgroundColor: '#E5DBD0', flexShrink: 0 }} />
 
@@ -2386,9 +2336,13 @@ export default function AdminPortalView({
               </div>
 
               <div className="admin-header-actions-right" style={{ display: 'flex', gap: '0.65rem' }}>
-                <a 
-                  href={api.admin.getResultsCsvUrl()}
-                  download="shorthand_results_register.csv"
+                <button
+                  type="button"
+                  onClick={() => {
+                    api.admin.downloadResultsCsv().catch((err) => {
+                      alert(err.message || 'Please log in as Director to export CSV.');
+                    });
+                  }}
                   className="btn-add-candidate-glow"
                   style={{ 
                     backgroundColor: '#231418', 
@@ -2398,7 +2352,7 @@ export default function AdminPortalView({
                     padding: '8px 18px',
                     fontSize: '12px',
                     fontWeight: 600,
-                    textDecoration: 'none', 
+                    cursor: 'pointer',
                     display: 'inline-flex', 
                     alignItems: 'center', 
                     gap: '6px',
@@ -2410,7 +2364,7 @@ export default function AdminPortalView({
                 >
                   <Download size={14} />
                   <span>Export Results (CSV)</span>
-                </a>
+                </button>
               </div>
             </div>
 
@@ -2889,9 +2843,9 @@ export default function AdminPortalView({
                           </td>
                           <td>
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-                              <strong className="font-mono text-slate-800 text-xs">{t.totalWords || 450} Words</strong>
-                              <span style={{ fontSize: '0.7rem', color: '#059669', fontWeight: 700 }}>
-                                ⏱ {t.typingDurationMins || 10} Mins Typing
+                              <strong className="font-mono text-xs" style={{ color: '#231418' }}>{t.totalWords || 450} Words</strong>
+                              <span style={{ fontSize: '0.7rem', color: '#1F6B48', fontWeight: 700 }}>
+                                {t.typingDurationMins || 10} Mins Typing
                               </span>
                             </div>
                           </td>
@@ -2900,21 +2854,21 @@ export default function AdminPortalView({
                               type="button"
                               onClick={() => handleTogglePublish(t)}
                               style={{
-                                background: (t.isPublished ?? 1) === 1 ? 'rgba(16, 185, 129, 0.08)' : '#F1F5F9',
-                                color: (t.isPublished ?? 1) === 1 ? '#059669' : '#64748B',
-                                border: (t.isPublished ?? 1) === 1 ? '1px solid rgba(16, 185, 129, 0.25)' : '1px solid rgba(0,0,0,0.1)',
-                                padding: '3px 8px',
-                                borderRadius: '999px',
+                                background: (t.isPublished ?? 1) === 1 ? '#EBF5EF' : '#FAF7F2',
+                                color: (t.isPublished ?? 1) === 1 ? '#1F6B48' : '#594A4D',
+                                border: (t.isPublished ?? 1) === 1 ? '1px solid #CBE3D4' : '1px solid #E0D5C7',
+                                padding: '3px 10px',
+                                borderRadius: '9999px',
                                 fontSize: '0.72rem',
-                                fontWeight: 800,
+                                fontWeight: 700,
                                 cursor: 'pointer',
                                 display: 'inline-flex',
                                 alignItems: 'center',
-                                gap: '4px'
+                                gap: '5px'
                               }}
                               title={(t.isPublished ?? 1) === 1 ? "Published to students. Click to unpublish." : "Unpublished draft. Click to publish."}
                             >
-                              <span style={{ width: '5px', height: '5px', borderRadius: '50%', background: (t.isPublished ?? 1) === 1 ? '#059669' : '#94A3B8' }} />
+                              <span style={{ width: '5px', height: '5px', borderRadius: '50%', background: (t.isPublished ?? 1) === 1 ? '#1F6B48' : '#8A7B7E' }} />
                               <span>{(t.isPublished ?? 1) === 1 ? 'Published' : 'Draft'}</span>
                             </button>
                           </td>
@@ -2924,6 +2878,7 @@ export default function AdminPortalView({
                                 className="admin-btn-action btn-preview"
                                 onClick={() => onStartTest(t.id)}
                                 title="Launch dictation test simulation"
+                                style={{ borderRadius: '9999px', padding: '0 10px' }}
                               >
                                 <Play size={12} />
                                 <span>Preview</span>
@@ -2933,7 +2888,7 @@ export default function AdminPortalView({
                                 className="admin-btn-action"
                                 onClick={() => handleOpenAttempts(t)}
                                 title="View candidate attempts and results"
-                                style={{ background: '#F8FAFC', border: '1px solid rgba(0,0,0,0.1)', color: '#0F172A', display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '4px 8px', borderRadius: '6px', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }}
+                                style={{ background: '#FAF7F2', border: '1px solid #DFD4C6', color: '#231418', display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '4px 10px', borderRadius: '9999px', fontSize: '0.74rem', fontWeight: 600, cursor: 'pointer' }}
                               >
                                 <Users size={12} />
                                 <span>Attempts</span>
@@ -2943,7 +2898,7 @@ export default function AdminPortalView({
                                 className="admin-btn-action"
                                 onClick={() => handleOpenEditTest(t)}
                                 title="Edit test information and duration"
-                                style={{ background: '#F8FAFC', border: '1px solid rgba(0,0,0,0.1)', color: '#0F172A', display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '4px 8px', borderRadius: '6px', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }}
+                                style={{ background: '#FFFFFF', border: '1px solid #DFD4C6', color: '#231418', display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '4px 10px', borderRadius: '9999px', fontSize: '0.74rem', fontWeight: 600, cursor: 'pointer' }}
                               >
                                 <Edit3 size={12} />
                                 <span>Edit</span>
@@ -2953,6 +2908,7 @@ export default function AdminPortalView({
                                 className="admin-btn-action btn-delete"
                                 onClick={() => handleDeleteTest(t.id, t.title)}
                                 title="Delete dictation from vault with confirmation"
+                                style={{ borderRadius: '9999px' }}
                               >
                                 <Trash2 size={12} />
                               </button>
@@ -2972,11 +2928,11 @@ export default function AdminPortalView({
                     <p className="section-sub-sm">Pure text benchmark passages for Court, SSC & Clerical on-screen typing speed drills (No audio required).</p>
                   </div>
                   <button 
-                    className="btn btn-sm"
+                    className="btn btn-primary btn-sm"
                     onClick={() => setNewTypingModalOpen(true)}
-                    style={{ background: '#059669', color: '#FFFFFF', borderColor: '#059669', display: 'inline-flex', alignItems: 'center', gap: '0.45rem', fontWeight: '700' }}
+                    style={{ backgroundColor: '#231418', color: '#FAF6F0', borderColor: '#231418', borderRadius: '9999px', display: 'inline-flex', alignItems: 'center', gap: '0.45rem', fontWeight: '600', padding: '8px 18px' }}
                   >
-                    <Keyboard size={15} />
+                    <Keyboard size={14} />
                     <span>Upload New Text Typing Test</span>
                   </button>
                 </div>
@@ -3000,8 +2956,8 @@ export default function AdminPortalView({
                         <tr key={`typing-test-${t.id}`}>
                           <td>
                             <div className="admin-dictation-cell">
-                              <div className="dictation-audio-bubble" style={{ background: '#ecfdf5', borderColor: '#a7f3d0' }}>
-                                <Keyboard size={14} style={{ color: '#059669' }} />
+                              <div className="dictation-audio-bubble" style={{ background: '#EFE7DC', borderColor: '#E0D5C7' }}>
+                                <Keyboard size={14} style={{ color: '#991B1B' }} />
                               </div>
                               <div className="dictation-meta">
                                 <span className="dictation-title-text">{t.name}</span>
@@ -3015,7 +2971,7 @@ export default function AdminPortalView({
                             </span>
                           </td>
                           <td>
-                            <span className="admin-speed-badge font-mono" style={{ background: '#ecfdf5', color: '#047857', borderColor: '#a7f3d0' }}>
+                            <span className="admin-speed-badge font-mono" style={{ background: '#EBF5EF', color: '#1F6B48', borderColor: '#CBE3D4' }}>
                               {t.targetSpeed || '35 WPM'}
                             </span>
                           </td>
@@ -3095,35 +3051,47 @@ export default function AdminPortalView({
                   </tr>
                 </thead>
                 <tbody>
-                  {paginatedTransactions.map((t) => (
-                    <tr key={`txn-${t.id}`}>
-                      <td><span className="admin-roll-capsule font-mono">{t.id}</span></td>
-                      <td>
-                        <div className="admin-user-cell">
-                          <div className="admin-avatar-bubble avatar-sm">
-                            {t.student.charAt(0)}
-                          </div>
-                          <span className="admin-user-fullname">{t.student}</span>
+                  {paginatedTransactions.length === 0 ? (
+                    <tr>
+                      <td colSpan={8} className="empty-table-cell">
+                        <div className="empty-state-box">
+                          <CreditCard size={28} className="text-muted" />
+                          <h4>No payment transactions yet</h4>
+                          <p>Completed UPI and Razorpay pass purchases will appear here automatically.</p>
                         </div>
                       </td>
-                      <td><span className="admin-roll-capsule">{t.rollNo}</span></td>
-                      <td>
-                        <span className={`admin-pass-chip ${getPassBadgeClass(t.plan)}`}>
-                          <Crown size={11} />
-                          <span>{t.plan}</span>
-                        </span>
-                      </td>
-                      <td><span className="admin-revenue-amount font-mono">₹{t.amount}</span></td>
-                      <td><span className="admin-exam-capsule">{t.mode}</span></td>
-                      <td><span className="admin-date-text font-mono">{t.date}</span></td>
-                      <td>
-                        <span className="admin-status-indicator is-active">
-                          <CheckCircle2 size={13} />
-                          <span>{t.status}</span>
-                        </span>
-                      </td>
                     </tr>
-                  ))}
+                  ) : (
+                    paginatedTransactions.map((t) => (
+                      <tr key={`txn-${t.id}`}>
+                        <td><span className="admin-roll-capsule font-mono">{t.id}</span></td>
+                        <td>
+                          <div className="admin-user-cell">
+                            <div className="admin-avatar-bubble avatar-sm">
+                              {(t.student || 'C').charAt(0)}
+                            </div>
+                            <span className="admin-user-fullname">{t.student}</span>
+                          </div>
+                        </td>
+                        <td><span className="admin-roll-capsule">{t.rollNo}</span></td>
+                        <td>
+                          <span className={`admin-pass-chip ${getPassBadgeClass(t.plan)}`}>
+                            <Crown size={11} />
+                            <span>{t.plan}</span>
+                          </span>
+                        </td>
+                        <td><span className="admin-revenue-amount font-mono">₹{t.amount}</span></td>
+                        <td><span className="admin-exam-capsule">{t.mode}</span></td>
+                        <td><span className="admin-date-text font-mono">{t.date}</span></td>
+                        <td>
+                          <span className="admin-status-indicator is-active">
+                            <CheckCircle2 size={13} />
+                            <span>{t.status}</span>
+                          </span>
+                        </td>
+                      </tr>
+                    ))
+                  )}
                 </tbody>
               </table>
             </div>
@@ -3138,19 +3106,19 @@ export default function AdminPortalView({
                   justifyContent: 'space-between',
                   flexWrap: 'wrap',
                   gap: '1rem',
-                  padding: '0.9rem 1.15rem',
+                  padding: '0.95rem 1.25rem',
                   marginTop: '0.85rem',
-                  background: '#F8FAFC',
-                  borderRadius: '10px',
-                  border: '1px solid #E2E8F0'
+                  background: '#FAF7F2',
+                  borderRadius: '14px',
+                  border: '1px solid #EDE5DA'
                 }}
               >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', fontSize: '0.84rem', color: '#64748B' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', fontSize: '0.84rem', color: '#594A4D' }}>
                   <span>
-                    Showing <strong style={{ color: '#0F172A' }}>{txnStartIndex + 1}–{txnEndIndex}</strong> of <strong style={{ color: '#0F172A' }}>{transactions.length}</strong> transactions
+                    Showing <strong style={{ color: '#231418' }}>{txnStartIndex + 1}–{txnEndIndex}</strong> of <strong style={{ color: '#231418' }}>{transactions.length}</strong> transactions
                   </span>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                    <span style={{ fontSize: '0.8rem' }}>Rows per page:</span>
+                    <span style={{ fontSize: '0.8rem', color: '#8A7B7E' }}>Rows per page:</span>
                     <select 
                       value={txnPageSize}
                       onChange={(e) => {
@@ -3158,13 +3126,13 @@ export default function AdminPortalView({
                         setTxnPage(1);
                       }}
                       style={{
-                        padding: '0.28rem 0.5rem',
-                        borderRadius: '6px',
-                        border: '1px solid #CBD5E1',
+                        padding: '0.3rem 0.65rem',
+                        borderRadius: '9999px',
+                        border: '1px solid #DFD4C6',
                         background: '#FFFFFF',
                         fontSize: '0.82rem',
                         fontWeight: 600,
-                        color: '#0F172A',
+                        color: '#231418',
                         cursor: 'pointer'
                       }}
                     >
@@ -3184,11 +3152,11 @@ export default function AdminPortalView({
                       display: 'inline-flex',
                       alignItems: 'center',
                       gap: '4px',
-                      padding: '0.4rem 0.8rem',
-                      borderRadius: '6px',
-                      border: '1px solid #E2E8F0',
-                      background: txnPage <= 1 ? '#F1F5F9' : '#FFFFFF',
-                      color: txnPage <= 1 ? '#94A3B8' : '#0F172A',
+                      padding: '0.4rem 0.85rem',
+                      borderRadius: '9999px',
+                      border: '1px solid #E0D5C7',
+                      background: txnPage <= 1 ? '#F4EFE7' : '#FFFFFF',
+                      color: txnPage <= 1 ? '#8A7B7E' : '#231418',
                       fontSize: '0.82rem',
                       fontWeight: 600,
                       cursor: txnPage <= 1 ? 'not-allowed' : 'pointer',
@@ -3211,7 +3179,7 @@ export default function AdminPortalView({
                       }, [])
                       .map((p, idx) => {
                         if (p === -1) {
-                          return <span key={`ellipsis-txn-${idx}`} style={{ padding: '0 4px', color: '#94A3B8', fontSize: '0.82rem' }}>...</span>;
+                          return <span key={`ellipsis-txn-${idx}`} style={{ padding: '0 4px', color: '#8A7B7E', fontSize: '0.82rem' }}>...</span>;
                         }
                         const isActive = p === txnPage;
                         return (
@@ -3220,15 +3188,15 @@ export default function AdminPortalView({
                             type="button"
                             onClick={() => setTxnPage(p)}
                             style={{
-                              minWidth: '30px',
-                              height: '30px',
+                              minWidth: '32px',
+                              height: '32px',
                               display: 'inline-flex',
                               alignItems: 'center',
                               justifyContent: 'center',
-                              borderRadius: '6px',
-                              border: isActive ? '1px solid #0F172A' : '1px solid #E2E8F0',
-                              background: isActive ? '#0F172A' : '#FFFFFF',
-                              color: isActive ? '#FFFFFF' : '#0F172A',
+                              borderRadius: '9999px',
+                              border: isActive ? '1px solid #231418' : '1px solid #E0D5C7',
+                              background: isActive ? '#231418' : '#FFFFFF',
+                              color: isActive ? '#FAF6F0' : '#231418',
                               fontSize: '0.82rem',
                               fontWeight: isActive ? 700 : 500,
                               cursor: 'pointer',
@@ -3250,11 +3218,11 @@ export default function AdminPortalView({
                       display: 'inline-flex',
                       alignItems: 'center',
                       gap: '4px',
-                      padding: '0.4rem 0.8rem',
-                      borderRadius: '6px',
-                      border: '1px solid #E2E8F0',
-                      background: txnPage >= txnTotalPages ? '#F1F5F9' : '#FFFFFF',
-                      color: txnPage >= txnTotalPages ? '#94A3B8' : '#0F172A',
+                      padding: '0.4rem 0.85rem',
+                      borderRadius: '9999px',
+                      border: '1px solid #E0D5C7',
+                      background: txnPage >= txnTotalPages ? '#F4EFE7' : '#FFFFFF',
+                      color: txnPage >= txnTotalPages ? '#8A7B7E' : '#231418',
                       fontSize: '0.82rem',
                       fontWeight: 600,
                       cursor: txnPage >= txnTotalPages ? 'not-allowed' : 'pointer',
@@ -3272,18 +3240,18 @@ export default function AdminPortalView({
 
                 {/* TAB 4: Announcements & Diplomas */}
         {activeTab === 'announcements' && (
-          <div className="saas-card admin-content-card" style={{ padding: '1.75rem 2rem' }}>
+          <div className="saas-card admin-content-card" style={{ padding: '1.75rem 2rem', borderRadius: '16px', border: '1px solid #E8DFD3' }}>
             
             {/* Header Control Row */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1rem', marginBottom: '1.5rem', borderBottom: '1px solid rgba(0,0,0,0.06)', paddingBottom: '1.25rem' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1rem', marginBottom: '1.5rem', borderBottom: '1px solid #EDE5DA', paddingBottom: '1.25rem' }}>
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
-                  <Megaphone size={20} color="#0F172A" />
-                  <h3 style={{ fontSize: '1.35rem', fontWeight: 700, color: '#0F172A', margin: 0, letterSpacing: '-0.02em' }}>
+                  <Megaphone size={18} color="#991B1B" />
+                  <h3 style={{ fontSize: '1.25rem', fontWeight: 700, color: '#231418', margin: 0, letterSpacing: '-0.015em' }}>
                     Recruitment Bulletin & Govt Diploma Issuance
                   </h3>
                 </div>
-                <p style={{ fontSize: '0.88rem', color: '#64748B', margin: 0 }}>
+                <p style={{ fontSize: '0.86rem', color: '#594A4D', margin: 0 }}>
                   Publish real-time exam notifications, court vacancy alerts, and manage student DCA, ADCA & speed certificates.
                 </p>
               </div>
@@ -3293,105 +3261,105 @@ export default function AdminPortalView({
                   type="button"
                   className="btn btn-primary"
                   onClick={() => setNewAlertModalOpen(true)}
-                  style={{ background: '#0F172A', borderColor: '#0F172A', color: '#FFFFFF', display: 'inline-flex', alignItems: 'center', gap: '6px', borderRadius: '8px', padding: '0.55rem 1.15rem', fontWeight: 600, fontSize: '0.88rem', cursor: 'pointer' }}
+                  style={{ background: '#231418', borderColor: '#231418', color: '#FAF6F0', display: 'inline-flex', alignItems: 'center', gap: '6px', borderRadius: '9999px', padding: '8px 18px', fontWeight: 600, fontSize: '12px', cursor: 'pointer' }}
                 >
-                  <Plus size={15} />
+                  <Plus size={14} />
                   <span>Publish New Exam Alert</span>
                 </button>
                 <button 
                   type="button"
                   className="btn btn-secondary"
                   onClick={() => setNewDiplomaModalOpen(true)}
-                  style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', color: '#0F172A', display: 'inline-flex', alignItems: 'center', gap: '6px', borderRadius: '8px', padding: '0.55rem 1.15rem', fontWeight: 600, fontSize: '0.88rem', cursor: 'pointer' }}
+                  style={{ background: '#FFFFFF', border: '1px solid #DFD4C6', color: '#231418', display: 'inline-flex', alignItems: 'center', gap: '6px', borderRadius: '9999px', padding: '8px 16px', fontWeight: 600, fontSize: '12px', cursor: 'pointer' }}
                 >
-                  <Award size={15} />
+                  <Award size={14} color="#991B1B" />
                   <span>Issue Student Diploma</span>
                 </button>
               </div>
             </div>
 
             {/* Top 3 Metric Cards */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.25rem', marginBottom: '1.75rem' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '1.15rem', marginBottom: '1.5rem' }}>
               
-              <div style={{ background: '#FFFFFF', border: '1px solid rgba(0,0,0,0.07)', borderRadius: '14px', padding: '1.25rem 1.4rem', boxShadow: '0 2px 8px rgba(0,0,0,0.03)', display: 'flex', alignItems: 'flex-start', gap: '1rem' }}>
-                <div style={{ width: '44px', height: '44px', borderRadius: '12px', background: 'rgba(16, 185, 129, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                  <GraduationCap size={24} color="#10B981" />
+              <div style={{ background: '#FAF7F2', border: '1px solid #E8DFD3', borderRadius: '14px', padding: '1.15rem 1.35rem', display: 'flex', alignItems: 'flex-start', gap: '1rem' }}>
+                <div style={{ width: '42px', height: '42px', borderRadius: '9999px', background: '#EFE7DC', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                  <GraduationCap size={20} color="#991B1B" />
                 </div>
                 <div style={{ flex: 1 }}>
                   <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: '2px' }}>
-                    <h4 style={{ fontSize: '1.75rem', fontWeight: 800, color: '#0F172A', margin: 0, fontFamily: 'monospace' }}>
+                    <h4 style={{ fontSize: '1.65rem', fontWeight: 700, color: '#231418', margin: 0, fontVariantNumeric: 'tabular-nums' }}>
                       {diplomas.filter(d => d.program?.includes('DCA') && !d.program?.includes('ADCA')).length || 1}
                     </h4>
-                    <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#10B981', background: 'rgba(16, 185, 129, 0.1)', padding: '2px 8px', borderRadius: '999px' }}>
+                    <span style={{ fontSize: '10.5px', fontWeight: 700, color: '#1F6B48', background: '#EBF5EF', border: '1px solid #CBE3D4', padding: '2px 9px', borderRadius: '9999px' }}>
                       Govt Recognized
                     </span>
                   </div>
-                  <p style={{ fontSize: '0.84rem', fontWeight: 600, color: '#334155', margin: '0 0 2px' }}>DCA Diplomas Issued</p>
-                  <span style={{ fontSize: '0.75rem', color: '#64748B' }}>6-Month Fundamental Computer Syllabus</span>
+                  <p style={{ fontSize: '0.84rem', fontWeight: 600, color: '#231418', margin: '0 0 2px' }}>DCA Diplomas Issued</p>
+                  <span style={{ fontSize: '0.75rem', color: '#8A7B7E' }}>6-Month Fundamental Computer Syllabus</span>
                 </div>
               </div>
 
-              <div style={{ background: '#FFFFFF', border: '1px solid rgba(0,0,0,0.07)', borderRadius: '14px', padding: '1.25rem 1.4rem', boxShadow: '0 2px 8px rgba(0,0,0,0.03)', display: 'flex', alignItems: 'flex-start', gap: '1rem' }}>
-                <div style={{ width: '44px', height: '44px', borderRadius: '12px', background: 'rgba(99, 102, 241, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                  <Award size={24} color="#6366F1" />
+              <div style={{ background: '#FAF7F2', border: '1px solid #E8DFD3', borderRadius: '14px', padding: '1.15rem 1.35rem', display: 'flex', alignItems: 'flex-start', gap: '1rem' }}>
+                <div style={{ width: '42px', height: '42px', borderRadius: '9999px', background: '#EFE7DC', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                  <Award size={20} color="#991B1B" />
                 </div>
                 <div style={{ flex: 1 }}>
                   <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: '2px' }}>
-                    <h4 style={{ fontSize: '1.75rem', fontWeight: 800, color: '#0F172A', margin: 0, fontFamily: 'monospace' }}>
+                    <h4 style={{ fontSize: '1.65rem', fontWeight: 700, color: '#231418', margin: 0, fontVariantNumeric: 'tabular-nums' }}>
                       {diplomas.filter(d => d.program?.includes('ADCA')).length || 1}
                     </h4>
-                    <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#6366F1', background: 'rgba(99, 102, 241, 0.1)', padding: '2px 8px', borderRadius: '999px' }}>
+                    <span style={{ fontSize: '10.5px', fontWeight: 700, color: '#594A4D', background: '#EFE7DC', border: '1px solid #DFD4C6', padding: '2px 9px', borderRadius: '9999px' }}>
                       ISO 9001 Valid
                     </span>
                   </div>
-                  <p style={{ fontSize: '0.84rem', fontWeight: 600, color: '#334155', margin: '0 0 2px' }}>ADCA Diplomas Issued</p>
-                  <span style={{ fontSize: '0.75rem', color: '#64748B' }}>1-Year Advance Applications & Tally Prime</span>
+                  <p style={{ fontSize: '0.84rem', fontWeight: 600, color: '#231418', margin: '0 0 2px' }}>ADCA Diplomas Issued</p>
+                  <span style={{ fontSize: '0.75rem', color: '#8A7B7E' }}>1-Year Advance Applications & Tally Prime</span>
                 </div>
               </div>
 
-              <div style={{ background: '#FFFFFF', border: '1px solid rgba(0,0,0,0.07)', borderRadius: '14px', padding: '1.25rem 1.4rem', boxShadow: '0 2px 8px rgba(0,0,0,0.03)', display: 'flex', alignItems: 'flex-start', gap: '1rem' }}>
-                <div style={{ width: '44px', height: '44px', borderRadius: '12px', background: 'rgba(5, 150, 105, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                  <ShieldCheck size={24} color="#059669" />
+              <div style={{ background: '#FAF7F2', border: '1px solid #E8DFD3', borderRadius: '14px', padding: '1.15rem 1.35rem', display: 'flex', alignItems: 'flex-start', gap: '1rem' }}>
+                <div style={{ width: '42px', height: '42px', borderRadius: '9999px', background: '#EFE7DC', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                  <ShieldCheck size={20} color="#991B1B" />
                 </div>
                 <div style={{ flex: 1 }}>
                   <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: '2px' }}>
-                    <h4 style={{ fontSize: '1.75rem', fontWeight: 800, color: '#0F172A', margin: 0, fontFamily: 'monospace' }}>
+                    <h4 style={{ fontSize: '1.65rem', fontWeight: 700, color: '#231418', margin: 0, fontVariantNumeric: 'tabular-nums' }}>
                       {diplomas.filter(d => d.program?.includes('Speed') || d.program?.includes('Shorthand')).length || diplomas.length}
                     </h4>
-                    <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#059669', background: 'rgba(5, 150, 105, 0.1)', padding: '2px 8px', borderRadius: '999px' }}>
+                    <span style={{ fontSize: '10.5px', fontWeight: 700, color: '#1F6B48', background: '#EBF5EF', border: '1px solid #CBE3D4', padding: '2px 9px', borderRadius: '9999px' }}>
                       SSC / Court Calibrated
                     </span>
                   </div>
-                  <p style={{ fontSize: '0.84rem', fontWeight: 600, color: '#334155', margin: '0 0 2px' }}>Shorthand Speed Certificates</p>
-                  <span style={{ fontSize: '0.75rem', color: '#64748B' }}>50–140 WPM Graded Pitman Benchmarks</span>
+                  <p style={{ fontSize: '0.84rem', fontWeight: 600, color: '#231418', margin: '0 0 2px' }}>Shorthand Speed Certificates</p>
+                  <span style={{ fontSize: '0.75rem', color: '#8A7B7E' }}>50–140 WPM Graded Pitman Benchmarks</span>
                 </div>
               </div>
 
             </div>
 
             {/* Sub-Navigation & Filter Bar */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem', marginBottom: '1.25rem', background: '#F8FAFC', padding: '0.75rem 1rem', borderRadius: '12px', border: '1px solid rgba(0,0,0,0.06)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem', marginBottom: '1.25rem', background: '#FAF7F2', padding: '0.75rem 1rem', borderRadius: '14px', border: '1px solid #EDE5DA' }}>
               
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
                 <button
                   type="button"
                   onClick={() => setBulletinSubTab('alerts')}
                   style={{
-                    padding: '0.45rem 1rem',
-                    borderRadius: '8px',
-                    fontSize: '0.86rem',
-                    fontWeight: 700,
+                    padding: '6px 16px',
+                    borderRadius: '9999px',
+                    fontSize: '12px',
+                    fontWeight: 600,
                     cursor: 'pointer',
-                    border: 'none',
-                    background: bulletinSubTab === 'alerts' ? '#0F172A' : 'transparent',
-                    color: bulletinSubTab === 'alerts' ? '#FFFFFF' : '#64748B',
+                    border: bulletinSubTab === 'alerts' ? '1px solid #231418' : '1px solid #E0D5C7',
+                    background: bulletinSubTab === 'alerts' ? '#231418' : '#FFFFFF',
+                    color: bulletinSubTab === 'alerts' ? '#FAF6F0' : '#594A4D',
                     display: 'flex',
                     alignItems: 'center',
                     gap: '6px',
                     transition: 'all 0.15s ease'
                   }}
                 >
-                  <Megaphone size={14} />
+                  <Megaphone size={13} />
                   <span>Active Recruitment Bulletins ({examAlerts.length})</span>
                 </button>
 
@@ -3399,27 +3367,27 @@ export default function AdminPortalView({
                   type="button"
                   onClick={() => setBulletinSubTab('diplomas')}
                   style={{
-                    padding: '0.45rem 1rem',
-                    borderRadius: '8px',
-                    fontSize: '0.86rem',
-                    fontWeight: 700,
+                    padding: '6px 16px',
+                    borderRadius: '9999px',
+                    fontSize: '12px',
+                    fontWeight: 600,
                     cursor: 'pointer',
-                    border: 'none',
-                    background: bulletinSubTab === 'diplomas' ? '#0F172A' : 'transparent',
-                    color: bulletinSubTab === 'diplomas' ? '#FFFFFF' : '#64748B',
+                    border: bulletinSubTab === 'diplomas' ? '1px solid #231418' : '1px solid #E0D5C7',
+                    background: bulletinSubTab === 'diplomas' ? '#231418' : '#FFFFFF',
+                    color: bulletinSubTab === 'diplomas' ? '#FAF6F0' : '#594A4D',
                     display: 'flex',
                     alignItems: 'center',
                     gap: '6px',
                     transition: 'all 0.15s ease'
                   }}
                 >
-                  <GraduationCap size={14} />
+                  <GraduationCap size={13} />
                   <span>Issued Diplomas & Certificates ({diplomas.length})</span>
                 </button>
               </div>
 
               <div style={{ position: 'relative', width: '280px' }}>
-                <Search size={14} style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#94A3B8' }} />
+                <Search size={13} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#8A7B7E' }} />
                 <input
                   type="text"
                   placeholder={bulletinSubTab === 'alerts' ? "Search alerts by exam, dept..." : "Search by student name, roll no..."}
@@ -3427,12 +3395,12 @@ export default function AdminPortalView({
                   onChange={(e) => setBulletinSearch(e.target.value)}
                   style={{
                     width: '100%',
-                    padding: '0.45rem 0.75rem 0.45rem 2rem',
-                    fontSize: '0.84rem',
-                    borderRadius: '8px',
-                    border: '1px solid rgba(0,0,0,0.1)',
+                    padding: '7px 14px 7px 34px',
+                    fontSize: '12px',
+                    borderRadius: '9999px',
+                    border: '1px solid #DFD4C6',
                     background: '#FFFFFF',
-                    color: '#0F172A',
+                    color: '#231418',
                     boxSizing: 'border-box'
                   }}
                 />
@@ -3442,78 +3410,79 @@ export default function AdminPortalView({
 
             {/* TAB CONTENT A: Recruitment Alerts */}
             {bulletinSubTab === 'alerts' && (
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))', gap: '1.25rem' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))', gap: '1.15rem' }}>
                 {filteredAlerts.map((alert) => (
                   <div 
                     key={alert.id}
                     style={{
                       background: '#FFFFFF',
-                      border: '1px solid rgba(0,0,0,0.08)',
-                      borderRadius: '14px',
-                      padding: '1.35rem',
+                      border: '1px solid #E8DFD3',
+                      borderRadius: '16px',
+                      padding: '1.25rem',
                       display: 'flex',
                       flexDirection: 'column',
                       justifyContent: 'space-between',
-                      boxShadow: '0 2px 6px rgba(0,0,0,0.02)',
+                      boxShadow: '0 4px 14px rgba(35,20,24,0.03)',
                       transition: 'transform 0.15s ease'
                     }}
                   >
                     <div>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                        <span style={{ fontSize: '0.72rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.5px', color: '#2563EB' }}>
+                        <span style={{ fontSize: '10.5px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#991B1B' }}>
                           {alert.dept}
                         </span>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                           {alert.urgent && (
-                            <span style={{ fontSize: '0.68rem', fontWeight: 800, color: '#DC2626', background: 'rgba(220, 38, 38, 0.08)', padding: '2px 6px', borderRadius: '4px' }}>
+                            <span style={{ fontSize: '10px', fontWeight: 700, color: '#991B1B', background: '#FCEEEE', border: '1px solid #EED2D2', padding: '2px 8px', borderRadius: '9999px' }}>
                               Urgent
                             </span>
                           )}
                           <span style={{ 
-                            fontSize: '0.68rem', 
+                            fontSize: '10.5px', 
                             fontWeight: 700, 
-                            color: alert.status === 'Live & Broadcasted' ? '#10B981' : '#64748B', 
-                            background: alert.status === 'Live & Broadcasted' ? 'rgba(16, 185, 129, 0.08)' : 'rgba(100, 116, 139, 0.08)', 
-                            padding: '2px 8px', 
-                            borderRadius: '999px',
+                            color: alert.status === 'Live & Broadcasted' ? '#1F6B48' : '#594A4D', 
+                            background: alert.status === 'Live & Broadcasted' ? '#EBF5EF' : '#EFE7DC', 
+                            border: alert.status === 'Live & Broadcasted' ? '1px solid #CBE3D4' : '1px solid #E0D5C7',
+                            padding: '2px 9px', 
+                            borderRadius: '9999px',
                             display: 'inline-flex',
                             alignItems: 'center',
-                            gap: '4px'
+                            gap: '5px'
                           }}>
                             {alert.status === 'Live & Broadcasted' && (
-                              <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#10B981', display: 'inline-block' }} />
+                              <span style={{ width: '5px', height: '5px', borderRadius: '50%', background: '#1F6B48', display: 'inline-block' }} />
                             )}
                             {alert.status}
                           </span>
                         </div>
                       </div>
 
-                      <h4 style={{ fontSize: '1.05rem', fontWeight: 800, color: '#0F172A', margin: '0 0 10px', lineHeight: 1.35 }}>
+                      <h4 style={{ fontSize: '1rem', fontWeight: 700, color: '#231418', margin: '0 0 10px', lineHeight: 1.35 }}>
                         {alert.title}
                       </h4>
 
-                      <div style={{ background: '#F8FAFC', borderRadius: '10px', padding: '10px 12px', display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px', marginBottom: '1rem', border: '1px solid rgba(0,0,0,0.05)' }}>
+                      <div style={{ background: '#FAF7F2', borderRadius: '12px', padding: '10px 12px', display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px', marginBottom: '1rem', border: '1px solid #EDE5DA' }}>
                         <div>
-                          <span style={{ display: 'block', fontSize: '0.68rem', color: '#64748B', textTransform: 'uppercase' }}>Vacancies</span>
-                          <strong style={{ fontSize: '0.82rem', color: '#0F172A' }}>{alert.posts}</strong>
+                          <span style={{ display: 'block', fontSize: '10px', color: '#8A7B7E', textTransform: 'uppercase', fontWeight: 600 }}>Vacancies</span>
+                          <strong style={{ fontSize: '0.82rem', color: '#231418' }}>{alert.posts}</strong>
                         </div>
                         <div>
-                          <span style={{ display: 'block', fontSize: '0.68rem', color: '#64748B', textTransform: 'uppercase' }}>Speed Req</span>
-                          <strong style={{ fontSize: '0.82rem', color: '#2563EB' }}>{alert.speedReq}</strong>
+                          <span style={{ display: 'block', fontSize: '10px', color: '#8A7B7E', textTransform: 'uppercase', fontWeight: 600 }}>Speed Req</span>
+                          <strong style={{ fontSize: '0.82rem', color: '#991B1B' }}>{alert.speedReq}</strong>
                         </div>
                         <div>
-                          <span style={{ display: 'block', fontSize: '0.68rem', color: '#64748B', textTransform: 'uppercase' }}>Deadline</span>
-                          <strong style={{ fontSize: '0.82rem', color: '#0F172A' }}>{alert.deadline}</strong>
+                          <span style={{ display: 'block', fontSize: '10px', color: '#8A7B7E', textTransform: 'uppercase', fontWeight: 600 }}>Deadline</span>
+                          <strong style={{ fontSize: '0.82rem', color: '#231418' }}>{alert.deadline}</strong>
                         </div>
                       </div>
                     </div>
 
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingTop: '10px', borderTop: '1px solid rgba(0,0,0,0.06)' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingTop: '10px', borderTop: '1px solid #EDE5DA' }}>
                       <a 
                         href={alert.link} 
                         target="_blank" 
                         rel="noreferrer"
-                        style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '0.8rem', fontWeight: 700, color: '#0F172A', textDecoration: 'none' }}
+                        style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '12px', fontWeight: 600, color: '#231418', textDecoration: 'none' }}
                       >
                         <span>Official Notice</span>
                         <ExternalLink size={12} />
@@ -3524,14 +3493,14 @@ export default function AdminPortalView({
                           type="button"
                           onClick={() => handleToggleAlertLive(alert.id)}
                           style={{
-                            padding: '4px 10px',
-                            borderRadius: '6px',
-                            fontSize: '0.74rem',
-                            fontWeight: 700,
+                            padding: '5px 12px',
+                            borderRadius: '9999px',
+                            fontSize: '11.5px',
+                            fontWeight: 600,
                             cursor: 'pointer',
-                            border: '1px solid rgba(0,0,0,0.1)',
-                            background: alert.status === 'Live & Broadcasted' ? '#FFFFFF' : '#0F172A',
-                            color: alert.status === 'Live & Broadcasted' ? '#0F172A' : '#FFFFFF'
+                            border: '1px solid #231418',
+                            background: alert.status === 'Live & Broadcasted' ? '#FFFFFF' : '#231418',
+                            color: alert.status === 'Live & Broadcasted' ? '#231418' : '#FAF6F0'
                           }}
                         >
                           {alert.status === 'Live & Broadcasted' ? 'Pause' : 'Broadcast'}
@@ -3540,16 +3509,16 @@ export default function AdminPortalView({
                           type="button"
                           onClick={() => handleDeleteAlert(alert.id)}
                           style={{
-                            padding: '4px 8px',
-                            borderRadius: '6px',
-                            border: '1px solid rgba(220, 38, 38, 0.2)',
-                            background: '#FFFFFF',
-                            color: '#DC2626',
+                            padding: '5px 9px',
+                            borderRadius: '9999px',
+                            border: '1px solid #EED2D2',
+                            background: '#FCEEEE',
+                            color: '#991B1B',
                             cursor: 'pointer'
                           }}
                           title="Delete alert"
                         >
-                          <Trash2 size={13} />
+                          <Trash2 size={12} />
                         </button>
                       </div>
                     </div>
@@ -3605,47 +3574,60 @@ export default function AdminPortalView({
                     </tr>
                   </thead>
                   <tbody>
-                    {filteredDiplomas.map((dip) => (
+                    {filteredDiplomas.length === 0 ? (
+                      <tr>
+                        <td colSpan="7" style={{ textAlign: 'center', padding: '3.5rem 1.5rem', color: '#8A7B7E' }}>
+                          <GraduationCap size={36} style={{ margin: '0 auto 0.5rem', opacity: 0.4, color: '#991B1B' }} />
+                          <div style={{ fontWeight: 700, color: '#231418', fontSize: '0.94rem' }}>No Issued Diplomas or Certificates</div>
+                          <p style={{ fontSize: '0.8rem', margin: '6px auto 0', color: '#8A7B7E', maxWidth: '440px' }}>
+                            When candidates complete their certified stenography and typing programs, click "Issue New Diploma" above to generate a verified credential.
+                          </p>
+                        </td>
+                      </tr>
+                    ) : (
+                      filteredDiplomas.map((dip) => (
                       <tr key={dip.id}>
                         <td>
-                          <span style={{ fontFamily: 'monospace', fontWeight: 700, color: '#0F172A' }}>{dip.id}</span>
-                          <span style={{ display: 'block', fontSize: '0.74rem', color: '#64748B' }}>{dip.rollNo}</span>
+                          <span style={{ fontFamily: "'JetBrains Mono', monospace", fontWeight: 700, color: '#231418' }}>{dip.id}</span>
+                          <span style={{ display: 'block', fontSize: '0.74rem', color: '#8A7B7E' }}>{dip.rollNo}</span>
                         </td>
                         <td>
-                          <strong style={{ color: '#0F172A', fontSize: '0.9rem' }}>{dip.studentName}</strong>
-                          <span style={{ display: 'block', fontSize: '0.72rem', color: '#64748B' }}>Signed: {dip.authBy}</span>
+                          <strong style={{ color: '#231418', fontSize: '0.88rem' }}>{dip.studentName}</strong>
+                          <span style={{ display: 'block', fontSize: '0.72rem', color: '#8A7B7E' }}>Signed: {dip.authBy}</span>
                         </td>
                         <td>
-                          <span style={{ fontSize: '0.84rem', fontWeight: 600, color: '#334155' }}>{dip.program}</span>
+                          <span style={{ fontSize: '0.84rem', fontWeight: 600, color: '#594A4D' }}>{dip.program}</span>
                         </td>
                         <td>
                           <span style={{ 
-                            fontSize: '0.76rem', 
+                            fontSize: '11px', 
                             fontWeight: 700, 
-                            color: dip.grade.includes('A+') ? '#059669' : '#2563EB',
-                            background: dip.grade.includes('A+') ? 'rgba(5, 150, 105, 0.08)' : 'rgba(37, 99, 235, 0.08)',
-                            padding: '3px 8px',
-                            borderRadius: '6px'
+                            color: dip.grade.includes('A+') ? '#1F6B48' : '#231418',
+                            background: dip.grade.includes('A+') ? '#EBF5EF' : '#EFE7DC',
+                            border: dip.grade.includes('A+') ? '1px solid #CBE3D4' : '1px solid #DFD4C6',
+                            padding: '3px 9px',
+                            borderRadius: '9999px'
                           }}>
                             {dip.grade}
                           </span>
                         </td>
                         <td>
-                          <span style={{ fontSize: '0.82rem', color: '#64748B' }}>{dip.issueDate}</span>
+                          <span style={{ fontSize: '0.82rem', color: '#594A4D' }}>{dip.issueDate}</span>
                         </td>
                         <td>
                           <span style={{ 
-                            fontSize: '0.76rem', 
+                            fontSize: '11px', 
                             fontWeight: 700, 
-                            color: dip.dispatchStatus.includes('Verified') ? '#10B981' : '#F59E0B',
-                            background: dip.dispatchStatus.includes('Verified') ? 'rgba(16, 185, 129, 0.08)' : 'rgba(245, 158, 11, 0.08)',
-                            padding: '3px 8px',
-                            borderRadius: '999px',
+                            color: dip.dispatchStatus.includes('Verified') ? '#1F6B48' : '#9A5B13',
+                            background: dip.dispatchStatus.includes('Verified') ? '#EBF5EF' : '#FDF5E7',
+                            border: dip.dispatchStatus.includes('Verified') ? '1px solid #CBE3D4' : '1px solid #EFDAB6',
+                            padding: '3px 9px',
+                            borderRadius: '9999px',
                             display: 'inline-flex',
                             alignItems: 'center',
-                            gap: '4px'
+                            gap: '5px'
                           }}>
-                            <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: dip.dispatchStatus.includes('Verified') ? '#10B981' : '#F59E0B' }} />
+                            <span style={{ width: '5px', height: '5px', borderRadius: '50%', background: dip.dispatchStatus.includes('Verified') ? '#1F6B48' : '#9A5B13' }} />
                             {dip.dispatchStatus}
                           </span>
                         </td>
@@ -3655,13 +3637,13 @@ export default function AdminPortalView({
                               type="button"
                               onClick={() => handleDownloadDiploma(dip)}
                               style={{
-                                padding: '5px 10px',
-                                borderRadius: '6px',
-                                border: '1px solid rgba(0,0,0,0.1)',
+                                padding: '5px 12px',
+                                borderRadius: '9999px',
+                                border: '1px solid #DFD4C6',
                                 background: '#FFFFFF',
-                                color: '#0F172A',
-                                fontSize: '0.76rem',
-                                fontWeight: 700,
+                                color: '#231418',
+                                fontSize: '11.5px',
+                                fontWeight: 600,
                                 cursor: 'pointer',
                                 display: 'inline-flex',
                                 alignItems: 'center',
@@ -3676,11 +3658,11 @@ export default function AdminPortalView({
                               type="button"
                               onClick={() => handleDeleteDiploma(dip.id)}
                               style={{
-                                padding: '5px 8px',
-                                borderRadius: '6px',
-                                border: '1px solid rgba(220, 38, 38, 0.2)',
-                                background: '#FFFFFF',
-                                color: '#DC2626',
+                                padding: '5px 9px',
+                                borderRadius: '9999px',
+                                border: '1px solid #EED2D2',
+                                background: '#FCEEEE',
+                                color: '#991B1B',
                                 cursor: 'pointer'
                               }}
                               title="Delete record"
@@ -3690,7 +3672,8 @@ export default function AdminPortalView({
                           </div>
                         </td>
                       </tr>
-                    ))}
+                    ))
+                  )}
                   </tbody>
                 </table>
               </div>
@@ -3866,13 +3849,13 @@ export default function AdminPortalView({
                   <button
                     type="button"
                     style={classFilterStatus === 'upcoming'
-                      ? { backgroundColor: '#231418', color: '#FAF6F0', border: '1px solid #231418', borderRadius: '9999px', padding: '6px 14px', fontSize: '12px', fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap' }
-                      : { backgroundColor: '#FFFFFF', color: '#594A4D', border: '1px solid #E5DBD0', borderRadius: '9999px', padding: '6px 14px', fontSize: '12px', fontWeight: 500, cursor: 'pointer', whiteSpace: 'nowrap' }
+                      ? { backgroundColor: '#231418', color: '#FAF6F0', border: '1px solid #231418', borderRadius: '9999px', padding: '6px 14px', fontSize: '12px', fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center', gap: '6px' }
+                      : { backgroundColor: '#FFFFFF', color: '#594A4D', border: '1px solid #E5DBD0', borderRadius: '9999px', padding: '6px 14px', fontSize: '12px', fontWeight: 500, cursor: 'pointer', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center', gap: '6px' }
                     }
                     onClick={() => setClassFilterStatus('upcoming')}
                   >
                     <span>Upcoming</span>
-                    <span style={{ fontSize: '10px', opacity: 0.8, fontFamily: "'JetBrains Mono', monospace", marginLeft: '4px' }}>
+                    <span style={{ fontSize: '10px', opacity: 0.8, fontFamily: "'JetBrains Mono', monospace" }}>
                       ({onlineClasses.filter(c => c.status === 'upcoming' || (!c.isLive && c.status !== 'completed' && c.status !== 'cancelled')).length})
                     </span>
                   </button>
@@ -3880,13 +3863,13 @@ export default function AdminPortalView({
                   <button
                     type="button"
                     style={classFilterStatus === 'completed'
-                      ? { backgroundColor: '#231418', color: '#FAF6F0', border: '1px solid #231418', borderRadius: '9999px', padding: '6px 14px', fontSize: '12px', fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap' }
-                      : { backgroundColor: '#FFFFFF', color: '#594A4D', border: '1px solid #E5DBD0', borderRadius: '9999px', padding: '6px 14px', fontSize: '12px', fontWeight: 500, cursor: 'pointer', whiteSpace: 'nowrap' }
+                      ? { backgroundColor: '#231418', color: '#FAF6F0', border: '1px solid #231418', borderRadius: '9999px', padding: '6px 14px', fontSize: '12px', fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center', gap: '6px' }
+                      : { backgroundColor: '#FFFFFF', color: '#594A4D', border: '1px solid #E5DBD0', borderRadius: '9999px', padding: '6px 14px', fontSize: '12px', fontWeight: 500, cursor: 'pointer', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center', gap: '6px' }
                     }
                     onClick={() => setClassFilterStatus('completed')}
                   >
                     <span>Completed</span>
-                    <span style={{ fontSize: '10px', opacity: 0.8, fontFamily: "'JetBrains Mono', monospace", marginLeft: '4px' }}>
+                    <span style={{ fontSize: '10px', opacity: 0.8, fontFamily: "'JetBrains Mono', monospace" }}>
                       ({onlineClasses.filter(c => c.status === 'completed').length})
                     </span>
                   </button>
@@ -3894,13 +3877,13 @@ export default function AdminPortalView({
                   <button
                     type="button"
                     style={classFilterStatus === 'cancelled'
-                      ? { backgroundColor: '#231418', color: '#FAF6F0', border: '1px solid #231418', borderRadius: '9999px', padding: '6px 14px', fontSize: '12px', fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap' }
-                      : { backgroundColor: '#FFFFFF', color: '#594A4D', border: '1px solid #E5DBD0', borderRadius: '9999px', padding: '6px 14px', fontSize: '12px', fontWeight: 500, cursor: 'pointer', whiteSpace: 'nowrap' }
+                      ? { backgroundColor: '#231418', color: '#FAF6F0', border: '1px solid #231418', borderRadius: '9999px', padding: '6px 14px', fontSize: '12px', fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center', gap: '6px' }
+                      : { backgroundColor: '#FFFFFF', color: '#594A4D', border: '1px solid #E5DBD0', borderRadius: '9999px', padding: '6px 14px', fontSize: '12px', fontWeight: 500, cursor: 'pointer', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center', gap: '6px' }
                     }
                     onClick={() => setClassFilterStatus('cancelled')}
                   >
                     <span>Cancelled</span>
-                    <span style={{ fontSize: '10px', opacity: 0.8, fontFamily: "'JetBrains Mono', monospace", marginLeft: '4px' }}>
+                    <span style={{ fontSize: '10px', opacity: 0.8, fontFamily: "'JetBrains Mono', monospace" }}>
                       ({onlineClasses.filter(c => c.status === 'cancelled').length})
                     </span>
                   </button>
@@ -4218,6 +4201,7 @@ export default function AdminPortalView({
                     <option value="Foundation">Foundation (Pitman)</option>
                     <option value="Judicial Bench">Judicial Bench (Court)</option>
                     <option value="Central Govt">Central Govt (SSC)</option>
+                    <option value="Typing Lab">Typing Lab (English &amp; Hindi)</option>
                     <option value="Govt Diplomas">Govt Diplomas (DCA/ADCA)</option>
                     <option value="State Exams">State & Police Exams</option>
                   </select>
@@ -4240,9 +4224,9 @@ export default function AdminPortalView({
                     const isLast = index === filteredCoursesList.length - 1;
 
                     // Clean fee and billing label split
-                    const rawFee = course.fee || '₹3,500';
+                    const rawFee = course.fee || (course.price != null ? `₹${course.price.toLocaleString('en-IN')}` : '₹3,500');
                     let feeValue = rawFee;
-                    let billingCycle = 'Complete Program';
+                    let billingCycle = course.duration ? `${course.duration} Pass` : 'Complete Program';
                     if (rawFee.includes('(')) {
                       const parts = rawFee.split('(');
                       feeValue = parts[0].trim();
@@ -4250,6 +4234,8 @@ export default function AdminPortalView({
                     } else if (rawFee.toLowerCase().includes('/ month')) {
                       feeValue = rawFee.replace(/\/ month/i, '').trim();
                       billingCycle = 'Per Month';
+                    } else if (course.duration) {
+                      billingCycle = course.duration;
                     }
 
                     return (

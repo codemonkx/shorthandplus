@@ -17,7 +17,7 @@ export default function Footer({ onOpenCheckout, setCurrentTab, onOpenLegal }) {
       className="sp-footer clean-footer-wrapper" 
       style={{
         backgroundColor: '#231418',
-        color: '#CBBCC0',
+        color: '#FAF6F0',
         borderTop: '1px solid #3A2329'
       }}
     >
@@ -228,7 +228,7 @@ export default function Footer({ onOpenCheckout, setCurrentTab, onOpenLegal }) {
             <ul className="sp-footer-contact-list list-none p-0 m-0" style={{ listStyle: 'none', padding: 0, margin: 0 }}>
               <li className="sp-footer-contact-item" style={{ color: '#CBBCC0' }}>
                 <MapPin className="sp-footer-contact-icon" style={{ color: '#A89397' }} />
-                <span>Gaya College More, Opposite Cyber Thana, Gayaji, Bihar</span>
+                <span>Gaya College More, Opposite Cyber Thana, Gaya, Bihar – 823001</span>
               </li>
               <li className="sp-footer-contact-item" style={{ color: '#CBBCC0' }}>
                 <Phone className="sp-footer-contact-icon" style={{ color: '#A89397' }} />
@@ -246,7 +246,7 @@ export default function Footer({ onOpenCheckout, setCurrentTab, onOpenLegal }) {
               </li>
               <li className="sp-footer-contact-item" style={{ color: '#CBBCC0' }}>
                 <Clock className="sp-footer-contact-icon" style={{ color: '#A89397' }} />
-                <span style={{ fontVariantNumeric: 'tabular-nums' }}>6:00 AM – 11:00 AM &amp; 3:00 PM – 8:00 PM</span>
+                <span style={{ fontVariantNumeric: 'tabular-nums' }}>6:00 AM – 11:00 AM &amp; 2:00 PM – 8:00 PM (Mon–Sat)</span>
               </li>
             </ul>
           </div>

@@ -71,6 +71,12 @@ export default function TypingTestsPage({ onStartTypingTest, typingTests = TYPIN
   const engCount = useMemo(() => allTypingExercises.filter(isEnglishTest).length, [allTypingExercises]);
   const krutiCount = useMemo(() => allTypingExercises.filter(t => isKrutiTest(t) || (isHindiTest(t) && !isMangalTest(t))).length, [allTypingExercises]);
   const mangalCount = useMemo(() => allTypingExercises.filter(isMangalTest).length, [allTypingExercises]);
+  const diffCounts = useMemo(() => ({
+    All: allTypingExercises.length,
+    Easy: allTypingExercises.filter(t => t.difficulty === 'Easy').length,
+    Medium: allTypingExercises.filter(t => t.difficulty === 'Medium').length,
+    Hard: allTypingExercises.filter(t => t.difficulty === 'Hard').length,
+  }), [allTypingExercises]);
 
   // Filtered and sorted tests
   const filtered = useMemo(() => {
@@ -107,116 +113,127 @@ export default function TypingTestsPage({ onStartTypingTest, typingTests = TYPIN
 
   // Warmup drill
   const warmupDrill = useMemo(() => {
-    return TYPING_TESTS.find(t => t.id === 107) || TYPING_TESTS[0];
-  }, []);
+    return (
+      allTypingExercises.find(t => isEnglishTest(t) && t.difficulty === 'Easy') ||
+      allTypingExercises.find(isEnglishTest) ||
+      allTypingExercises[0]
+    );
+  }, [allTypingExercises]);
 
   return (
-    <div className="typing-studio-page-container">
+    <div
+      className="typing-studio-page-container"
+      style={{
+        backgroundColor: '#FBF8F3',
+        color: '#231418',
+        minHeight: '100%',
+        maxWidth: '1280px',
+        margin: '0 auto',
+        padding: '24px 28px'
+      }}
+    >
       {/* =========================================================================
-          EXECUTIVE HERO HEADER BANNER
+          COMPACT EXECUTIVE STUDIO HEADER + QUICK WARMUP BAR
           ========================================================================= */}
-      <div className="typing-executive-hero">
-        <div className="hero-ambient-glow" aria-hidden="true" />
-        
-        <div className="typing-hero-grid">
-          {/* Left Column: Heading & Telemetry Badges */}
-          <div className="typing-hero-left">
-            <div className="hero-status-pill-row">
-              <span className="hero-live-pulse-badge">
-                <span className="hero-dot-pulse" />
-                <span>OFFICIAL GOVT EXAM SPEED BENCHMARK</span>
-              </span>
-              <span className="hero-compliance-pill">
-                <ShieldCheck size={13} className="text-amber-600" />
-                <span>SSC CGL Tier-II & High Court Calibrated</span>
-              </span>
-            </div>
-
-            <h1 className="typing-hero-title" spellCheck="false">
-              Digital Typing Studio <span className="typing-hero-title-accent" spellCheck="false">& Keystroke Lab</span>
-            </h1>
-
-            <p className="typing-hero-description">
-              Master high-cadence transcription with real-time keystroke telemetry, word-by-word error tracking, and strict backspace strike counting. Fully supports standard English QWERTY, Hindi Kruti Dev 010, and Hindi Mangal Inscript.
-            </p>
-
-            {/* Benchmark Metrics Strip */}
-            <div className="typing-hero-metrics-ribbon">
-              <div className="hero-metric-tile">
-                <div className="hero-metric-label">Target Velocity</div>
-                <div className="hero-metric-value">35 / 30 <span className="hero-metric-unit">WPM</span></div>
-                <div className="hero-metric-caption">Eng / Hindi Standard</div>
-              </div>
-
-              <div className="hero-metric-tile">
-                <div className="hero-metric-label">Pass Accuracy</div>
-                <div className="hero-metric-value">95.0% <span className="hero-metric-unit">Min</span></div>
-                <div className="hero-metric-caption">Max 5% Error Margin</div>
-              </div>
-
-              <div className="hero-metric-tile">
-                <div className="hero-metric-label">Exam Duration</div>
-                <div className="hero-metric-value">10 <span className="hero-metric-unit">Mins</span></div>
-                <div className="hero-metric-caption">Official Timed Format</div>
-              </div>
-
-              <div className="hero-metric-tile">
-                <div className="hero-metric-label">Calibrated Tests</div>
-                <div className="hero-metric-value">{TYPING_TESTS.length} <span className="hero-metric-unit">Drills</span></div>
-                <div className="hero-metric-caption">All Departments</div>
-              </div>
-            </div>
+      <div 
+        style={{
+          background: '#FFFFFF',
+          backgroundImage: 'none',
+          color: '#231418',
+          border: '1px solid #E8DFD3',
+          borderRadius: '18px',
+          padding: '22px 26px',
+          marginBottom: '18px',
+          boxShadow: '0 6px 22px rgba(35, 20, 24, 0.035)',
+          display: 'flex',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: '16px'
+        }}
+      >
+        <div style={{ flex: '1 1 420px', minWidth: 0 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '6px' }}>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', backgroundColor: '#FCEEEE', border: '1px solid #EED2D2', color: '#991B1B', padding: '2px 10px', borderRadius: '9999px', fontSize: '10px', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase' }}>
+              <span style={{ width: '5px', height: '5px', borderRadius: '50%', backgroundColor: '#991B1B' }} />
+              <span>SSC &amp; High Court Keystroke Lab</span>
+            </span>
+            <span style={{ fontSize: '11.5px', fontWeight: 600, color: '#8A7B7E' }}>
+              Target: 35 / 30 WPM &middot; 95% Accuracy &middot; {allTypingExercises.length} {allTypingExercises.length === 1 ? 'Drill' : 'Drills'}
+            </span>
           </div>
 
-          {/* Right Column: 60-Second Quick Warmup Sprint Widget */}
-          <div className="typing-hero-right">
-            <div className="quick-warmup-glass-card">
-              <div className="warmup-card-header">
-                <div className="warmup-icon-wrap">
-                  <Flame size={20} className="text-rose-200" />
-                </div>
-                <div>
-                  <div className="warmup-pill-tag">DAILY FINGER CALIBRATION</div>
-                  <h3 className="warmup-heading">60-Sec Warmup Sprint</h3>
-                </div>
-              </div>
+          <h1 style={{ fontFamily: 'inherit', fontSize: '24px', fontWeight: 700, color: '#231418', margin: '10px 0 4px', letterSpacing: '-0.02em', lineHeight: 1.2 }} spellCheck="false">
+            Digital Typing Studio &amp; Keystroke Lab
+          </h1>
+          <p style={{ fontSize: '13.5px', color: '#594A4D', margin: 0, maxWidth: '640px', lineHeight: 1.5 }}>
+            Supports English QWERTY, Hindi Kruti Dev 010, and Mangal Inscript with strict backspace lock and word-level accuracy telemetry.
+          </p>
+        </div>
 
-              <p className="warmup-body-text">
-                Prime finger coordination and establish home-row cadence before committing to a 10-minute graded test.
-              </p>
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px', flexShrink: 0 }}>
+          <button
+            type="button"
+            onClick={() => setShowKeyboardModal(true)}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '7px',
+              padding: '9px 18px',
+              borderRadius: '9999px',
+              backgroundColor: '#FFFFFF',
+              border: '1px solid #DFD4C6',
+              color: '#231418',
+              fontSize: '12.5px',
+              fontWeight: 600,
+              cursor: 'pointer',
+              whiteSpace: 'nowrap'
+            }}
+            title="View Kruti Dev 010 Alt-Codes and Mangal Inscript Keymap"
+          >
+            <Keyboard size={14} color="#991B1B" />
+            <span>Hindi Keymap &amp; Alt-Codes</span>
+          </button>
 
-              <div className="warmup-spec-row">
-                <div className="warmup-spec-item">
-                  <Clock size={13} className="text-muted" />
-                  <span>60 Seconds</span>
-                </div>
-                <div className="warmup-spec-item">
-                  <FileText size={13} className="text-muted" />
-                  <span>85 Words</span>
-                </div>
-                <div className="warmup-spec-item">
-                  <Zap size={13} className="text-rose-200" />
-                  <span>Target: 40 WPM</span>
-                </div>
-              </div>
-
-              <button 
-                className="btn-warmup-launch"
-                onClick={() => onStartTypingTest(warmupDrill)}
-              >
-                <Play size={16} fill="currentColor" />
-                <span>Launch Quick Warmup</span>
-                <ChevronRight size={16} />
-              </button>
-            </div>
-          </div>
+          <button 
+            type="button"
+            disabled={!warmupDrill}
+            onClick={() => warmupDrill && onStartTypingTest(warmupDrill)}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '7px',
+              backgroundColor: '#991B1B',
+              color: '#FFFFFF',
+              border: 'none',
+              borderRadius: '9999px',
+              padding: '9px 20px',
+              fontSize: '12.5px',
+              fontWeight: 600,
+              cursor: warmupDrill ? 'pointer' : 'not-allowed',
+              whiteSpace: 'nowrap'
+            }}
+          >
+            <Play size={14} fill="currentColor" />
+            <span>60-Sec Warmup Sprint</span>
+            <ChevronRight size={14} />
+          </button>
         </div>
       </div>
 
       {/* =========================================================================
           ADVANCED FILTER & DISCOVERY CONSOLE
           ========================================================================= */}
-      <div className="typing-console-panel">
+      <div
+        className="typing-console-panel"
+        style={{
+          backgroundColor: '#FFFFFF',
+          border: '1px solid #E8DFD3',
+          borderRadius: '16px',
+          padding: '18px 22px',
+          boxShadow: '0 4px 16px rgba(35, 20, 24, 0.03)'
+        }}
+      >
         <div className="console-top-row">
           {/* Search Box */}
           <div className="console-search-box">
@@ -322,42 +339,32 @@ export default function TypingTestsPage({ onStartTypingTest, typingTests = TYPIN
                   key={diff}
                   className={`diff-pill ${selectedDifficulty === diff ? 'active' : ''} diff-${diff.toLowerCase()}`}
                   onClick={() => setSelectedDifficulty(diff)}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    backgroundColor: selectedDifficulty === diff ? '#231418' : '#FAF7F2',
+                    color: selectedDifficulty === diff ? '#FAF6F0' : '#594A4D',
+                    border: `1px solid ${selectedDifficulty === diff ? '#231418' : '#E5DBD0'}`,
+                    borderRadius: '9999px',
+                    padding: '5px 14px',
+                    fontSize: '12px',
+                    fontWeight: selectedDifficulty === diff ? 600 : 500,
+                    cursor: 'pointer'
+                  }}
                 >
-                  {diff === 'All' ? 'All Difficulties' : diff}
+                  <span>{diff === 'All' ? 'All Difficulties' : diff}</span>
+                  <span className="pill-count-bubble">{diffCounts[diff]}</span>
                 </button>
               ))}
             </div>
           </div>
-
-          {/* Hindi Alt-Codes Cheatsheet Trigger */}
-          <button
-            type="button"
-            onClick={() => setShowKeyboardModal(true)}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              padding: '6px 12px',
-              borderRadius: '8px',
-              background: '#EFF6FF',
-              border: '1px solid #BFDBFE',
-              color: '#2563EB',
-              fontSize: '0.82rem',
-              fontWeight: 700,
-              cursor: 'pointer',
-              marginLeft: 'auto'
-            }}
-            title="View Kruti Dev 010 Alt-Codes and Mangal Inscript Keymap"
-          >
-            <Keyboard size={15} />
-            <span>Hindi Keymap & Alt-Codes</span>
-          </button>
         </div>
 
         {/* Active Query Status Bar */}
         <div className="console-status-bar">
           <div className="status-text">
-            Showing <strong className="text-slate-800">{filtered.length}</strong> of {TYPING_TESTS.length} calibrated tests
+            Showing <strong className="text-slate-800">{filtered.length}</strong> of {allTypingExercises.length} calibrated {allTypingExercises.length === 1 ? 'test' : 'tests'}
             {selectedLang !== 'All' && <span> • Layout: <em>{selectedLang}</em></span>}
             {selectedDifficulty !== 'All' && <span> • Difficulty: <em>{selectedDifficulty}</em></span>}
             {search && <span> • Query: "<em>{search}</em>"</span>}
@@ -383,91 +390,235 @@ export default function TypingTestsPage({ onStartTypingTest, typingTests = TYPIN
       {/* =========================================================================
           MAIN TEST CONTENT: GRID VIEW OR TABLE VIEW
           ========================================================================= */}
-      {viewMode === 'grid' ? (
-        <div className="typing-dossier-grid">
+      {filtered.length === 0 ? (
+        <div className="typing-empty-results-box">
+          <AlertCircle size={40} className="text-amber-500 mb-3" />
+          <h3>No matching typing exercises found</h3>
+          <p>Try clearing your search terms or selecting "All Layouts" and "All Difficulties" to see available drills.</p>
+          <button 
+            className="btn btn-secondary mt-4"
+            onClick={() => {
+              setSelectedLang('All');
+              setSelectedDifficulty('All');
+              setSearch('');
+              setSortBy('default');
+            }}
+          >
+            Reset Filters
+          </button>
+        </div>
+      ) : viewMode === 'grid' ? (
+        <div
+          className="typing-dossier-grid"
+          style={{
+            marginTop: '20px',
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fill, minmax(330px, 1fr))',
+            gap: '18px',
+            alignItems: 'stretch'
+          }}
+        >
           {filtered.map((item) => {
-            const isHindi = item.language.includes('Hindi');
-            const dots = item.difficultyDots || (item.difficulty === 'Easy' ? 1 : item.difficulty === 'Medium' ? 2 : 3);
             const excerpt = item.passageText ? item.passageText.slice(0, 150) + '...' : 'Government official passage transcription exercise...';
+            const isHard = item.difficulty === 'Hard';
 
             return (
-              <div key={item.id} className="typing-dossier-card">
+              <div
+                key={item.id}
+                className="typing-dossier-card"
+                style={{
+                  backgroundColor: '#FFFFFF',
+                  border: '1px solid #E8DFD3',
+                  borderRadius: '18px',
+                  padding: '22px',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  justifyContent: 'space-between',
+                  boxShadow: '0 6px 20px rgba(35, 20, 24, 0.035)'
+                }}
+              >
                 {/* Card Top Authority & Badges */}
-                <div className="card-authority-strip">
-                  <div className="authority-tag">
-                    <ShieldCheck size={13} className="text-stone-600" />
+                <div className="card-authority-strip" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
+                  <div
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '5px',
+                      backgroundColor: '#FAF7F2',
+                      color: '#594A4D',
+                      border: '1px solid #E5DBD0',
+                      borderRadius: '9999px',
+                      padding: '3px 10px',
+                      fontSize: '11px',
+                      fontWeight: 600
+                    }}
+                  >
+                    <ShieldCheck size={12} />
                     <span>{item.authority || 'SSC Standard'}</span>
                   </div>
 
-                  <div className="card-right-badges">
-                    <span className={`layout-pill ${isHindi ? 'pill-hindi' : 'pill-english'}`}>
-                      <Keyboard size={12} />
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <span
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '4px',
+                        backgroundColor: '#EFE7DC',
+                        color: '#231418',
+                        borderRadius: '9999px',
+                        padding: '3px 10px',
+                        fontSize: '11px',
+                        fontWeight: 600
+                      }}
+                    >
+                      <Keyboard size={11} />
                       <span>{item.language}</span>
                     </span>
-                    <div className="difficulty-gauge-dots" title={`Difficulty: ${item.difficulty}`}>
-                      <span className={`gauge-dot ${dots >= 1 ? 'filled filled-' + item.difficulty.toLowerCase() : ''}`} />
-                      <span className={`gauge-dot ${dots >= 2 ? 'filled filled-' + item.difficulty.toLowerCase() : ''}`} />
-                      <span className={`gauge-dot ${dots >= 3 ? 'filled filled-' + item.difficulty.toLowerCase() : ''}`} />
-                      <span className="gauge-text">{item.difficulty}</span>
-                    </div>
+                    <span
+                      style={{
+                        backgroundColor: isHard ? '#FCEEEE' : '#FAF7F2',
+                        color: isHard ? '#991B1B' : '#594A4D',
+                        border: isHard ? '1px solid #EED2D2' : '1px solid #DFD4C6',
+                        borderRadius: '9999px',
+                        padding: '3px 10px',
+                        fontSize: '11px',
+                        fontWeight: 600
+                      }}
+                    >
+                      {item.difficulty}
+                    </span>
                   </div>
                 </div>
 
                 {/* Card Header & Title */}
-                <div className="card-main-meta">
-                  <div className="card-category-sublabel">{item.category || 'Government Transcription'}</div>
-                  <h3 className="card-exercise-heading">{item.name}</h3>
-                </div>
+                <h3
+                  className="card-exercise-heading"
+                  style={{
+                    fontFamily: 'inherit',
+                    fontSize: '17px',
+                    fontWeight: 700,
+                    lineHeight: 1.35,
+                    color: '#231418',
+                    marginTop: '14px',
+                    marginBottom: '12px'
+                  }}
+                >
+                  {item.name}
+                </h3>
 
                 {/* Passage Preview Excerpt Box */}
-                <div className="card-passage-excerpt-box">
-                  <div className="excerpt-label-row">
-                    <FileText size={12} className="text-muted" />
+                <div
+                  className="card-passage-excerpt-box"
+                  style={{
+                    backgroundColor: '#FAF7F2',
+                    border: '1px solid #EDE5DA',
+                    borderLeft: '3px solid #991B1B',
+                    borderRadius: '12px',
+                    padding: '12px 14px',
+                    minHeight: '96px'
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '10px', fontWeight: 700, letterSpacing: '0.08em', color: '#8A7B7E', textTransform: 'uppercase', marginBottom: '6px' }}>
+                    <FileText size={11} />
                     <span>MASTER PASSAGE EXCERPT</span>
                   </div>
-                  <p className="excerpt-text font-serif">
+                  <p
+                    style={{
+                      fontFamily: 'inherit',
+                      fontSize: '13px',
+                      lineHeight: 1.55,
+                      color: '#594A4D',
+                      margin: 0,
+                      display: '-webkit-box',
+                      WebkitLineClamp: 3,
+                      WebkitBoxOrient: 'vertical',
+                      overflow: 'hidden'
+                    }}
+                  >
                     "{excerpt}"
                   </p>
                 </div>
 
-                {/* Key Spec Chips */}
-                <div className="card-telemetry-chips-row">
-                  <div className="telemetry-chip">
-                    <Clock size={13} className="chip-icon text-stone-600" />
-                    <span>{item.time}</span>
+                {/* 4-Column Recessed Spec Grid */}
+                <div
+                  style={{
+                    marginTop: '16px',
+                    padding: '10px 12px',
+                    backgroundColor: '#FBF8F3',
+                    border: '1px solid #EDE5DA',
+                    borderRadius: '10px',
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
+                    gap: '8px'
+                  }}
+                >
+                  <div>
+                    <span style={{ display: 'block', fontSize: '9.5px', color: '#8A7B7E', textTransform: 'uppercase', fontWeight: 600 }}>TIME</span>
+                    <strong className="font-mono" style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#231418', marginTop: '2px' }}>{item.time}</strong>
                   </div>
-                  <div className="telemetry-chip">
-                    <FileText size={13} className="chip-icon text-purple-500" />
-                    <span>{item.words} Words</span>
+                  <div>
+                    <span style={{ display: 'block', fontSize: '9.5px', color: '#8A7B7E', textTransform: 'uppercase', fontWeight: 600 }}>WORDS</span>
+                    <strong className="font-mono" style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#231418', marginTop: '2px' }}>{item.words}</strong>
                   </div>
-                  <div className="telemetry-chip">
-                    <Zap size={13} className="chip-icon text-amber-500" />
-                    <span>Target: {item.targetSpeed || '35 WPM'}</span>
+                  <div>
+                    <span style={{ display: 'block', fontSize: '9.5px', color: '#8A7B7E', textTransform: 'uppercase', fontWeight: 600 }}>TARGET</span>
+                    <strong className="font-mono" style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#231418', marginTop: '2px' }}>{item.targetSpeed || '35 WPM'}</strong>
                   </div>
-                  <div className="telemetry-chip">
-                    <Target size={13} className="chip-icon text-emerald-500" />
-                    <span>Pass: 95% Acc</span>
+                  <div>
+                    <span style={{ display: 'block', fontSize: '9.5px', color: '#8A7B7E', textTransform: 'uppercase', fontWeight: 600 }}>PASS</span>
+                    <strong className="font-mono" style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#231418', marginTop: '2px' }}>95%</strong>
                   </div>
                 </div>
 
                 {/* Card Footer Actions */}
-                <div className="card-footer-action-bar">
+                <div style={{ marginTop: '16px', display: 'flex', alignItems: 'center', gap: '10px' }}>
                   <button 
-                    className="btn-card-inspect"
+                    type="button"
                     onClick={() => setPreviewTest(item)}
                     title="Inspect passage details and word count"
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: '6px',
+                      backgroundColor: '#FFFFFF',
+                      color: '#231418',
+                      border: '1px solid #DFD4C6',
+                      borderRadius: '9999px',
+                      padding: '9px 16px',
+                      fontSize: '12.5px',
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                      whiteSpace: 'nowrap'
+                    }}
                   >
                     <Eye size={15} />
                     <span>Inspect</span>
                   </button>
 
                   <button 
-                    className="btn-card-launch-exam"
+                    type="button"
                     onClick={() => onStartTypingTest(item)}
+                    style={{
+                      flex: 1,
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: '6px',
+                      backgroundColor: '#231418',
+                      color: '#FAF6F0',
+                      border: 'none',
+                      borderRadius: '9999px',
+                      padding: '9px 18px',
+                      fontSize: '12.5px',
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                      whiteSpace: 'nowrap'
+                    }}
                   >
                     <Keyboard size={16} />
                     <span>Launch Speed Test</span>
-                    <ArrowRight size={14} className="launch-arrow" />
+                    <ArrowRight size={14} />
                   </button>
                 </div>
               </div>
@@ -504,7 +655,10 @@ export default function TypingTestsPage({ onStartTypingTest, typingTests = TYPIN
                       <div className="table-exercise-title">{item.name}</div>
                       <div className="table-exercise-authority">
                         <ShieldCheck size={12} className="text-stone-600 inline mr-1" />
-                        <span>{item.authority || 'SSC Standard'} • {item.category}</span>
+                        <span>
+                          {item.authority || 'SSC Standard'}
+                          {item.category && item.authority && item.category.toLowerCase() !== item.authority.toLowerCase() ? ` • ${item.category}` : ''}
+                        </span>
                       </div>
                     </td>
                     <td>
@@ -554,25 +708,6 @@ export default function TypingTestsPage({ onStartTypingTest, typingTests = TYPIN
         </div>
       )}
 
-      {/* Empty Search State */}
-      {filtered.length === 0 && (
-        <div className="typing-empty-results-box">
-          <AlertCircle size={40} className="text-amber-500 mb-3" />
-          <h3>No matching typing exercises found</h3>
-          <p>Try clearing your search terms or selecting "All Layouts" to see available drills.</p>
-          <button 
-            className="btn btn-secondary mt-4"
-            onClick={() => {
-              setSelectedLang('All');
-              setSelectedDifficulty('All');
-              setSearch('');
-            }}
-          >
-            Reset Filters
-          </button>
-        </div>
-      )}
-
       {/* =========================================================================
           PASSAGE INSPECTION & SYLLABUS PREVIEW MODAL
           ========================================================================= */}
@@ -599,6 +734,7 @@ export default function TypingTestsPage({ onStartTypingTest, typingTests = TYPIN
               <button 
                 className="modal-close-icon-btn"
                 onClick={() => setPreviewTest(null)}
+                aria-label="Close modal"
               >
                 <X size={20} />
               </button>

@@ -78,8 +78,8 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess, initialTab 
       return;
     }
 
-    const emailToUse = selectedEmail || (authMode === 'admin' ? 'stenoplus.in@gmail.com' : 'shadabca@gmail.com');
-    const nameToUse = selectedName || (authMode === 'admin' ? 'Shadab Sir (Director)' : 'Shadab Khan');
+    const emailToUse = selectedEmail || (import.meta.env.DEV ? (authMode === 'admin' ? 'stenoplus.in@gmail.com' : 'shadabca@gmail.com') : '');
+    const nameToUse = selectedName || (import.meta.env.DEV ? (authMode === 'admin' ? 'Shadab Sir (Director)' : 'Shadab Khan') : '');
 
     try {
       const res = await api.auth.googleLogin({
@@ -344,44 +344,45 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess, initialTab 
           </div>
         )}
 
-        {/* One-Click Demo Helper Cards */}
-        {authMode === 'student' && (
-          <div className="auth-demo-card">
+        {/* One-Click Demo Helper Cards (Development Mode Only) */}
+        {import.meta.env.DEV && authMode === 'student' && (
+          <div className="auth-demo-card" style={{ background: '#FAF7F2', borderColor: '#E8DFD3' }}>
             <div className="auth-demo-info">
-              <div className="auth-demo-avatar">
+              <div className="auth-demo-avatar" style={{ background: '#EFE7DC', color: '#991B1B' }}>
                 <Sparkles size={16} />
               </div>
               <div className="auth-demo-texts">
-                <span className="auth-demo-title">Student Demo Account</span>
-                <span className="auth-demo-creds">shadabca@gmail.com • shadab12345</span>
+                <span className="auth-demo-title" style={{ color: '#231418' }}>Student Demo Account</span>
+                <span className="auth-demo-creds" style={{ color: '#594A4D' }}>shadabca@gmail.com • shadab12345</span>
               </div>
             </div>
             <button 
               type="button" 
               className="auth-demo-btn" 
               onClick={handleFillStudentDemo}
+              style={{ borderColor: '#DFD4C6', color: '#231418', borderRadius: '9999px' }}
             >
               <span>Auto-Fill</span>
             </button>
           </div>
         )}
 
-        {authMode === 'admin' && (
-          <div className="auth-demo-card" style={{ background: '#FFFFFF', borderColor: 'rgba(0, 0, 0, 0.08)' }}>
+        {import.meta.env.DEV && authMode === 'admin' && (
+          <div className="auth-demo-card" style={{ background: '#FAF7F2', borderColor: '#E8DFD3' }}>
             <div className="auth-demo-info">
-              <div className="auth-demo-avatar" style={{ background: '#FFFFFF', color: '#0F172A' }}>
+              <div className="auth-demo-avatar" style={{ background: '#EFE7DC', color: '#991B1B' }}>
                 <Key size={16} />
               </div>
               <div className="auth-demo-texts">
-                <span className="auth-demo-title" style={{ color: '#0F172A' }}>Director Demo Access</span>
-                <span className="auth-demo-creds" style={{ color: '#78716c' }}>admin@gaya.com • Passcode: 8080</span>
+                <span className="auth-demo-title" style={{ color: '#231418' }}>Director Demo Access</span>
+                <span className="auth-demo-creds" style={{ color: '#594A4D' }}>admin@gaya.com • Passcode: 8080</span>
               </div>
             </div>
             <button 
               type="button" 
               className="auth-demo-btn" 
               onClick={handleFillAdminDemo}
-              style={{ borderColor: '#d6d3d1', color: '#0F172A' }}
+              style={{ borderColor: '#DFD4C6', color: '#231418', borderRadius: '9999px' }}
             >
               <span>Auto-Fill</span>
             </button>
@@ -442,7 +443,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess, initialTab 
               <input 
                 type="email" 
                 className="auth-input-element"
-                placeholder={authMode === 'admin' ? 'admin@gaya.com' : 'shadabca@gmail.com'} 
+                placeholder={authMode === 'admin' ? 'director@stenoplus.in' : 'student@example.com'} 
                 value={email} 
                 onChange={(e) => setEmail(e.target.value)}
                 required 
@@ -611,9 +612,11 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess, initialTab 
                   {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
               </div>
-              <span style={{ fontSize: '0.74rem', color: '#78716c', marginTop: '0.2rem' }}>
-                Default security PIN: <strong>8080</strong>
-              </span>
+              {import.meta.env.DEV && (
+                <span style={{ fontSize: '0.74rem', color: '#78716c', marginTop: '0.2rem' }}>
+                  Default security PIN: <strong>8080</strong>
+                </span>
+              )}
             </div>
           ) : (
             <div className="auth-field-group">

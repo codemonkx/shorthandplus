@@ -181,8 +181,8 @@ router.post('/students/:id/extend-pass', verifyToken, requireAdmin, async (req, 
     } else {
       newExpiry = new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString();
       await db.run(`
-        INSERT INTO enrollments (user_id, plan_name, expires_at, status)
-        VALUES (?, 'Director Special Grant (30 Days)', ?, 'Active')
+        INSERT INTO enrollments (user_id, plan_id, plan_name, amount, expires_at, status)
+        VALUES (?, 'director-grant', 'Director Special Grant (30 Days)', 0, ?, 'Active')
       `, id, newExpiry);
     }
 
@@ -457,6 +457,29 @@ router.post('/upload-audio', verifyToken, requireAdmin, uploadRateLimiter, expre
   } catch (error) {
     console.error('Audio upload error:', error);
     return res.status(500).json({ success: false, message: 'Failed to upload audio file.' });
+  }
+});
+
+// Get all online admission applications
+router.get('/admissions', verifyToken, requireAdmin, async (req, res) => {
+  try {
+    const rows = await db.all('SELECT * FROM admissions ORDER BY created_at DESC');
+    return res.json({ success: true, admissions: rows });
+  } catch (error) {
+    console.error('Error fetching admissions:', error);
+    return res.status(500).json({ success: false, message: 'Failed to fetch admissions.' });
+  }
+});
+
+// Update admission status
+router.patch('/admissions/:id', verifyToken, requireAdmin, async (req, res) => {
+  try {
+    const { status } = req.body;
+    await db.run('UPDATE admissions SET status = ? WHERE id = ?', status, req.params.id);
+    return res.json({ success: true, message: 'Admission status updated.' });
+  } catch (error) {
+    console.error('Error updating admission:', error);
+    return res.status(500).json({ success: false, message: 'Failed to update admission status.' });
   }
 });
 

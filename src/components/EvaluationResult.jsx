@@ -12,7 +12,7 @@ import {
   Trophy
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
-import { MOCK_LEADERBOARD } from '../data/mockData';
+import { api } from '../services/api';
 import { generateCandidateDossierPdf } from '../utils/pdfGenerator';
 import { evaluateTranscription } from '../utils/diffEvaluation';
 
@@ -37,6 +37,19 @@ export default function EvaluationResult({
   const tabSwitchWarnings = safeSubmission.tabSwitchWarnings || 0;
   const [filterMode, setFilterMode] = useState('all');
   const [activeTab, setActiveTab] = useState('diff');
+  const [leaderboardRows, setLeaderboardRows] = useState([]);
+
+  useEffect(() => {
+    let active = true;
+    api.tests.getLeaderboard()
+      .then((res) => {
+        if (active && res?.success && Array.isArray(res.leaderboard)) {
+          setLeaderboardRows(res.leaderboard);
+        }
+      })
+      .catch(() => {});
+    return () => { active = false; };
+  }, []);
 
   // Compute accurate LCS-based word alignment and official metrics
   const evalMetrics = useMemo(() => {
@@ -86,7 +99,7 @@ export default function EvaluationResult({
         {/* Top Header Bar */}
         <div className="scorecard-top-bar">
           <div className="badge-row">
-            <span className="eval-badge eval-badge-blue">🏛️ Official SSC / High Court Marking</span>
+            <span className="eval-badge eval-badge-blue">Official SSC / High Court Marking</span>
             <span className={`eval-badge ${accuracy >= 90 ? 'eval-badge-emerald' : accuracy >= 80 ? 'eval-badge-amber' : 'eval-badge-rose'}`}>
               Grade: {accuracy >= 95 ? 'A+ (Passed • Merit Rank)' : accuracy >= 80 ? 'B (Qualified)' : 'Needs Practice (Speed Cutoff)'}
             </span>
@@ -295,46 +308,60 @@ export default function EvaluationResult({
         <div className="leaderboard-panel glass-panel">
           <div className="panel-header">
             <h3>Live Batch Leaderboard — {test.title}</h3>
-            <span className="badge badge-indigo">{MOCK_LEADERBOARD.length + 120} Candidates Evaluated</span>
+            <span className="badge badge-indigo">
+              {leaderboardRows.length} {leaderboardRows.length === 1 ? 'Candidate Evaluated' : 'Candidates Evaluated'}
+            </span>
           </div>
 
           <div className="table-responsive">
-            <table className="leaderboard-table">
-              <thead>
-                <tr>
-                  <th>Rank</th>
-                  <th>Candidate Name</th>
-                  <th>Roll No</th>
-                  <th>Speed</th>
-                  <th>Correct</th>
-                  <th>Mistakes</th>
-                  <th>Marks (%)</th>
-                </tr>
-              </thead>
-              <tbody>
-                {MOCK_LEADERBOARD.map((item) => (
-                  <tr key={item.rank} className={item.name.includes('(You)') ? 'highlight-user-row' : ''}>
-                    <td>
-                      <span className={`rank-badge rank-${item.rank}`}>
-                        #{item.rank}
-                      </span>
-                    </td>
-                    <td>
-                      <div className="candidate-name-cell">
-                        <strong>{item.name}</strong>
-                      </div>
-                    </td>
-                    <td className="font-mono">{item.rollNo}</td>
-                    <td className="font-mono text-cyan">{item.speed}</td>
-                    <td className="font-mono text-emerald">{item.correct}</td>
-                    <td className="font-mono text-rose">{item.errors}</td>
-                    <td>
-                      <span className="badge badge-emerald font-mono">{item.marks}</span>
-                    </td>
+            {leaderboardRows.length === 0 ? (
+              <div style={{ padding: '24px', textAlign: 'center', color: '#6E5D61', fontSize: '14px' }}>
+                No submitted candidate rankings recorded yet. Completed assessments appear here automatically.
+              </div>
+            ) : (
+              <table className="leaderboard-table">
+                <thead>
+                  <tr>
+                    <th>Rank</th>
+                    <th>Candidate Name</th>
+                    <th>Roll No</th>
+                    <th>Speed</th>
+                    <th>Mistakes</th>
+                    <th>Marks (%)</th>
+                    <th>Status</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {leaderboardRows.map((item, idx) => {
+                    const rank = idx + 1;
+                    const isSelf = user?.rollNo && item.rollNo === user.rollNo;
+                    return (
+                      <tr key={item.id || rank} className={isSelf ? 'highlight-user-row' : ''}>
+                        <td>
+                          <span className={`rank-badge rank-${rank <= 3 ? rank : 'other'}`}>
+                            #{rank}
+                          </span>
+                        </td>
+                        <td>
+                          <div className="candidate-name-cell">
+                            <strong>{item.candidateName}{isSelf ? ' (You)' : ''}</strong>
+                          </div>
+                        </td>
+                        <td className="font-mono">{item.rollNo || '—'}</td>
+                        <td className="font-mono text-cyan">{item.speedNum} WPM</td>
+                        <td className="font-mono text-rose">
+                          {item.fullMistakes} Full / {item.halfMistakes} Half
+                        </td>
+                        <td>
+                          <span className="badge badge-emerald font-mono">{Number(item.accuracyNum).toFixed(1)}%</span>
+                        </td>
+                        <td>{item.qualificationStatus}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            )}
           </div>
         </div>
       )}

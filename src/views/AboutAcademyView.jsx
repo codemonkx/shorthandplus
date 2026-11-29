@@ -153,7 +153,7 @@ export default function AboutAcademyView({ onOpenCheckout, onOpenAdmission, setC
             <path d="M1150 120 C1140 125 1145 135 1155 132 L1185 160" stroke="#231418" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
             <circle cx="1240" cy="135" r="7" stroke="#231418" strokeWidth="2" />
             <path d="M1247 135 L1285 158" stroke="#231418" strokeWidth="2.2" strokeLinecap="round" />
-            <line x1="40" y1="680" x2="520" y2="680" stroke="#231418" strokeWidth="3 6" />
+            <line x1="40" y1="680" x2="520" y2="680" stroke="#231418" strokeWidth="1" strokeDasharray="3 6" />
             <path d="M40 680 C65 700 75 715 60 720" stroke="#231418" strokeWidth="2.4" strokeLinecap="round" />
             <path d="M105 680 L135 725 L160 725" stroke="#231418" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
             <circle cx="215" cy="695" r="7" stroke="#231418" strokeWidth="2" />
@@ -233,7 +233,7 @@ export default function AboutAcademyView({ onOpenCheckout, onOpenAdmission, setC
       <div 
         style={{
           width: '100%',
-          backgroundColor: '#EFE7DC',
+          backgroundColor: '#FBF8F3',
           borderTop: '1px solid #E0D5C7',
           borderBottom: '1px solid #E0D5C7',
           padding: '14px 0'
@@ -344,7 +344,7 @@ export default function AboutAcademyView({ onOpenCheckout, onOpenAdmission, setC
                     The institute provides highly practical courses in <strong style={{ color: '#231418' }}>Shorthand</strong>, <strong style={{ color: '#231418' }}>Typing</strong>, and <strong style={{ color: '#231418' }}>Advanced Diploma in Computer Applications (ADCA)</strong>, <strong>DCA</strong>, <strong>TALLY</strong> etc., designed to help students build speed, accuracy, and efficiency for career growth in Government and private sectors.
                   </p>
                   <p style={{ margin: 0 }}>
-                    Over the last decade and a half, our academy (Gaya Shorthand Classes) has mentored more than <strong style={{ color: '#231418' }}>10,000+ candidates</strong> who are currently serving as Stenographers, Personal Assistants (PA), Private Secretaries (PS), and Clerical Officers in the <strong style={{ color: '#231418' }}>Supreme Court, High Courts, SSC (Grade C &amp; D)</strong>, Central Secretariats, and State Departments.
+                    Over the last decade and a half, our academy (Gaya Shorthand Classes) has mentored more than <strong style={{ color: '#231418' }}>2,700+ candidates</strong> who are currently serving as Stenographers, Personal Assistants (PA), Private Secretaries (PS), and Clerical Officers in the <strong style={{ color: '#231418' }}>Supreme Court, High Courts, SSC (Grade C &amp; D)</strong>, Central Secretariats, and State Departments.
                   </p>
                 </div>
 
@@ -463,7 +463,7 @@ export default function AboutAcademyView({ onOpenCheckout, onOpenAdmission, setC
                         lineHeight: 1.65
                       }}
                     >
-                      "This modern, technology-driven approach ensures that students not only master traditional shorthand and typing skills but also stay ahead with digital competency for today's professional demands."
+                      This modern, technology-driven approach ensures that students not only master traditional shorthand and typing skills but also stay ahead with digital competency for today's professional demands.
                     </blockquote>
 
                     {/* 3 Credential Rows */}
@@ -535,7 +535,7 @@ export default function AboutAcademyView({ onOpenCheckout, onOpenAdmission, setC
           borderTop: '1px solid #E0D5C7',
           borderBottom: '1px solid #E0D5C7',
           padding: '56px 0 64px',
-          backgroundColor: '#EFE7DC',
+          backgroundColor: '#FBF8F3',
           width: '100%'
         }}
       >
@@ -579,7 +579,7 @@ export default function AboutAcademyView({ onOpenCheckout, onOpenAdmission, setC
                 </span>
               </h2>
               <p style={{ fontSize: '0.94rem', color: '#594A4D', maxWidth: '740px', margin: 0, lineHeight: 1.65 }}>
-                Under experienced faculty <strong style={{ color: '#231418' }}>Shadab Sir (12 Years Experience)</strong>, we provide basic to advanced training with audio-visual classrooms, online typing software, and exam-oriented mock tests.
+                Under experienced faculty <strong style={{ color: '#231418' }}>Shadab Sir (12+ Years Experience)</strong>, we provide basic to advanced training with audio-visual classrooms, online typing software, and exam-oriented mock tests.
               </p>
             </div>
           </FadeUp>
@@ -833,7 +833,7 @@ export default function AboutAcademyView({ onOpenCheckout, onOpenAdmission, setC
           borderTop: '1px solid #E0D5C7',
           borderBottom: '1px solid #E0D5C7',
           padding: '56px 0 64px',
-          backgroundColor: '#EFE7DC',
+          backgroundColor: '#FBF8F3',
           width: '100%'
         }}
       >
@@ -878,7 +878,7 @@ export default function AboutAcademyView({ onOpenCheckout, onOpenAdmission, setC
                 (शिक्षण पद्धति)
               </h2>
               <p style={{ fontSize: '0.94rem', color: '#594A4D', maxWidth: '720px', margin: 0, lineHeight: 1.65 }}>
-                Led by experienced faculty <strong style={{ color: '#231418' }}>Shadab Sir (12 Years Experience)</strong>, our systematic 8-stage methodology ensures complete mastery from fundamental theory to final government exam qualification.
+                Led by experienced faculty <strong style={{ color: '#231418' }}>Shadab Sir (12+ Years Experience)</strong>, our systematic 8-stage methodology ensures complete mastery from fundamental theory to final government exam qualification.
               </p>
             </div>
           </FadeUp>
@@ -1043,7 +1043,7 @@ export default function AboutAcademyView({ onOpenCheckout, onOpenAdmission, setC
                         </span>
                       </div>
                       <div style={{ fontSize: '0.88rem', fontWeight: 700, color: '#231418', lineHeight: 1.45 }}>
-                        Gaya College More, Opposite Cyber Thana, Gayaji, Bihar - 823001
+                        Gaya College More, Opposite Cyber Thana, Gaya, Bihar – 823001
                       </div>
                     </div>
 
@@ -1056,7 +1056,7 @@ export default function AboutAcademyView({ onOpenCheckout, onOpenAdmission, setC
                         </span>
                       </div>
                       <div style={{ fontSize: '0.88rem', fontWeight: 700, color: '#231418', lineHeight: 1.45, fontFamily: "'JetBrains Mono', monospace" }}>
-                        6:00 AM – 11:00 AM<br />3:00 PM – 8:00 PM (Mon–Sat)
+                        6:00 AM – 11:00 AM<br />2:00 PM – 8:00 PM (Mon–Sat)
                       </div>
                     </div>
 
