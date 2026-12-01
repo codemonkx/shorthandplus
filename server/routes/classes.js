@@ -1,6 +1,7 @@
 import express from 'express';
 import db from '../db/database.js';
 import { verifyToken, requireAdmin, optionalToken } from '../middleware/auth.js';
+import { hasActiveEnrollment } from '../middleware/enrollment.js';
 
 const router = express.Router();
 
@@ -168,12 +169,27 @@ router.get('/live', optionalToken, async (req, res) => {
         created_at DESC
     `);
 
-    const formatted = await Promise.all(
-      classes.map(async (c) => {
-        const hasAccess = await checkUserClassAccess(user, c.course_id);
-        return formatClassRecord(c, hasAccess);
-      })
-    );
+    const entitled = await hasActiveEnrollment(user);
+    const formatted = classes.map((c) => {
+      const record = formatClassRecord(c, entitled);
+      if (!entitled) {
+        return {
+          ...record,
+          meet_url: null,
+          meet_code: null,
+          meetUrl: null,
+          meetCode: null,
+          googleMeetUrl: null,
+          zoomMeetingId: null,
+          zoomDirectUrl: null,
+          locked: true
+        };
+      }
+      return {
+        ...record,
+        locked: false
+      };
+    });
 
     return res.json({ success: true, classes: formatted });
   } catch (error) {

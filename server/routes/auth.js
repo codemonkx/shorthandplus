@@ -59,7 +59,7 @@ router.post('/register', async (req, res) => {
     const userId = result.lastInsertRowid || result.id;
 
     // Issue JWT token
-    const token = jwt.sign({ id: userId, email: cleanEmail, role: 'student' }, JWT_SECRET, { expiresIn: '30d' });
+    const token = jwt.sign({ id: userId, email: cleanEmail, role: 'student' }, JWT_SECRET, { expiresIn: '7d' });
 
     const userObj = {
       id: userId,
@@ -118,7 +118,7 @@ router.post('/login', authRateLimiter, async (req, res) => {
       const isPasswordMatch = code && adminUser.password_hash ? bcrypt.compareSync(code, adminUser.password_hash) : false;
 
       if (isPinMatch || isPasswordMatch) {
-        const token = jwt.sign({ id: adminUser.id, email: adminUser.email, role: 'admin' }, JWT_SECRET, { expiresIn: '30d' });
+        const token = jwt.sign({ id: adminUser.id, email: adminUser.email, role: 'admin' }, JWT_SECRET, { expiresIn: '7d' });
 
         return res.json({
           success: true,
@@ -175,7 +175,7 @@ router.post('/login', authRateLimiter, async (req, res) => {
 
     const daysRemaining = enrollment ? getDaysRemaining(enrollment.expires_at) : (user.role === 'admin' ? 999 : 0);
 
-    const token = jwt.sign({ id: user.id, email: user.email, role: user.role }, JWT_SECRET, { expiresIn: '30d' });
+    const token = jwt.sign({ id: user.id, email: user.email, role: user.role }, JWT_SECRET, { expiresIn: '7d' });
 
     return res.json({
       success: true,
@@ -274,7 +274,7 @@ router.post('/verify-admin-pin', authRateLimiter, async (req, res) => {
       const token = jwt.sign(
         { id: adminUser?.id || 1, email: adminUser?.email || 'stenoplus.in@gmail.com', role: 'admin' },
         JWT_SECRET,
-        { expiresIn: '30d' }
+        { expiresIn: '7d' }
       );
       return res.json({ 
         success: true, 
@@ -301,7 +301,12 @@ router.post('/google-login', authRateLimiter, async (req, res) => {
     let userAvatar = '';
     let isGoogleVerified = false;
 
-    // 1. Cryptographically / remotely verify Google ID token credential when supplied
+    const expectedAud = process.env.GOOGLE_CLIENT_ID || process.env.VITE_GOOGLE_CLIENT_ID;
+    if (!expectedAud) {
+      return res.status(503).json({ success: false, error: 'Google login is not configured on this server.' });
+    }
+
+    // 1. Cryptographically / remotely verify Google ID token credential
     if (credential && typeof credential === 'string') {
       try {
         const verifyRes = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`);
@@ -309,8 +314,7 @@ router.post('/google-login', authRateLimiter, async (req, res) => {
           return res.status(401).json({ success: false, message: 'Invalid or expired Google credential token.' });
         }
         const payload = await verifyRes.json();
-        const expectedAud = process.env.GOOGLE_CLIENT_ID || process.env.VITE_GOOGLE_CLIENT_ID;
-        if (expectedAud && payload.aud && payload.aud !== expectedAud) {
+        if (payload.aud && payload.aud !== expectedAud) {
           return res.status(401).json({ success: false, message: 'Google token audience mismatch.' });
         }
         if (payload.email && (payload.email_verified === true || payload.email_verified === 'true')) {
@@ -323,9 +327,6 @@ router.post('/google-login', authRateLimiter, async (req, res) => {
         console.warn('Google token verification failed:', e.message);
         return res.status(401).json({ success: false, message: 'Could not verify Google sign-in token.' });
       }
-    } else if (process.env.NODE_ENV !== 'production' && email) {
-      // Unverified email-only shortcut is strictly restricted to non-production local dev
-      userEmail = String(email).trim().toLowerCase();
     } else {
       return res.status(403).json({
         success: false,
@@ -410,7 +411,7 @@ router.post('/google-login', authRateLimiter, async (req, res) => {
     const token = jwt.sign(
       { id: user.id, email: user.email, role: user.role },
       JWT_SECRET,
-      { expiresIn: '30d' }
+      { expiresIn: '7d' }
     );
 
     return res.json({

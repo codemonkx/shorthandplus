@@ -295,16 +295,29 @@ export default function OnlineClassView({
     return true;
   });
 
-  const meetCode = selectedBatch.meetCode || selectedBatch.zoomMeetingId || 'gsc-steno-live';
-  const directMeetJoinLink = (selectedBatch.meetUrl && !selectedBatch.meetUrl.endsWith('/new'))
-    ? selectedBatch.meetUrl
-    : (selectedBatch.googleMeetUrl && !selectedBatch.googleMeetUrl.endsWith('/new'))
-      ? selectedBatch.googleMeetUrl
-      : `https://meet.google.com/${meetCode}`;
+  const isLockedBatch = Boolean(selectedBatch.locked || (!selectedBatch.meetCode && !selectedBatch.meetUrl && !selectedBatch.zoomMeetingId));
+  const meetCode = isLockedBatch ? null : (selectedBatch.meetCode || selectedBatch.zoomMeetingId || null);
+  const directMeetJoinLink = isLockedBatch
+    ? null
+    : (selectedBatch.meetUrl && !selectedBatch.meetUrl.endsWith('/new'))
+      ? selectedBatch.meetUrl
+      : (selectedBatch.googleMeetUrl && !selectedBatch.googleMeetUrl.endsWith('/new'))
+        ? selectedBatch.googleMeetUrl
+        : (meetCode ? `https://meet.google.com/${meetCode}` : null);
   const directZoomJoinLink = directMeetJoinLink;
 
   return (
-    <div className="online-class-page-root">
+    <div
+      className="online-class-page-root"
+      style={{
+        backgroundColor: '#FBF8F3',
+        color: '#231418',
+        maxWidth: '1280px',
+        margin: '0 auto',
+        padding: '24px 28px',
+        fontFamily: 'inherit'
+      }}
+    >
       
       {/* Attendance Confirmation Toast */}
       {showStreakToast && (
@@ -336,7 +349,16 @@ export default function OnlineClassView({
       )}
 
       {/* 1. TOP HERO HEADER */}
-      <div className="online-class-hero-header">
+      <div
+        className="online-class-hero-header"
+        style={{
+          backgroundColor: '#FFFFFF',
+          border: '1px solid #E8DFD3',
+          borderRadius: '18px',
+          padding: '22px 26px',
+          boxShadow: '0 6px 20px rgba(35, 20, 24, 0.035)'
+        }}
+      >
         <div className="zoom-official-status-strip">
           <div className="zoom-badge-pill" style={{ background: '#991B1B', color: '#FFFFFF', borderRadius: '9999px' }}>
             <Video size={13} />

@@ -1,6 +1,7 @@
 import express from 'express';
 import db from '../db/database.js';
 import { verifyToken, requireAdmin, optionalToken } from '../middleware/auth.js';
+import { hasActiveEnrollment } from '../middleware/enrollment.js';
 import { evaluateTranscription } from '../utils/diffEvaluation.js';
 
 const router = express.Router();
@@ -23,29 +24,39 @@ router.get('/', optionalToken, async (req, res) => {
 
     const tests = await db.all(query, params);
 
-    const formatted = tests.map(t => ({
-      id: t.id,
-      title: t.title,
-      name: t.title,
-      type: t.type,
-      category: t.category,
-      authority: t.authority,
-      speed: t.speed_str || `${t.speed_wpm} WPM`,
-      speedWpm: t.speed_wpm,
-      targetSpeed: t.speed_str || `${t.speed_wpm} WPM`,
-      language: t.language,
-      duration: t.duration || '10 Mins',
-      time: t.duration || '10 Mins',
-      typingDurationMins: t.typing_duration_mins || 10,
-      totalWords: t.total_words,
-      words: t.total_words,
-      audioUrl: t.audio_url,
-      audioDuration: t.audio_duration || 300,
-      difficulty: t.difficulty,
-      isPublished: t.is_published ?? t.is_active ?? 1,
-      // SECURITY: Steno master transcripts MUST NOT be sent to students before submission
-      passageText: (isAdmin || t.type === 'typing') ? t.passage_text : null
-    }));
+    const entitled = await hasActiveEnrollment(req.user);
+
+    const formatted = tests.map(t => {
+      const rawPassage = (isAdmin || t.type === 'typing') ? t.passage_text : null;
+      const safePassage = !entitled && rawPassage
+        ? rawPassage.slice(0, 140) + '...'
+        : rawPassage;
+
+      return {
+        id: t.id,
+        title: t.title,
+        name: t.title,
+        type: t.type,
+        category: t.category,
+        authority: t.authority,
+        speed: t.speed_str || `${t.speed_wpm} WPM`,
+        speedWpm: t.speed_wpm,
+        targetSpeed: t.speed_str || `${t.speed_wpm} WPM`,
+        language: t.language,
+        duration: t.duration || '10 Mins',
+        time: t.duration || '10 Mins',
+        typingDurationMins: t.typing_duration_mins || 10,
+        totalWords: t.total_words,
+        words: t.total_words,
+        audioUrl: entitled ? t.audio_url : null,
+        audioDuration: t.audio_duration || 300,
+        difficulty: t.difficulty,
+        isPublished: t.is_published ?? t.is_active ?? 1,
+        locked: !entitled,
+        // SECURITY: Steno master transcripts MUST NOT be sent to students before submission
+        passageText: safePassage
+      };
+    });
 
     return res.json({ success: true, tests: formatted });
   } catch (error) {
@@ -214,8 +225,17 @@ router.get('/:id/attempts', verifyToken, requireAdmin, async (req, res) => {
 });
 
 // 6. Get Single Test by ID (Transcript protected for students)
-router.get('/:id', optionalToken, async (req, res) => {
+router.get('/:id', verifyToken, async (req, res) => {
   try {
+    const entitled = await hasActiveEnrollment(req.user);
+    if (!entitled) {
+      return res.status(403).json({
+        success: false,
+        error: 'An active subscription pass is required to access this test.',
+        requiresEnrollment: true
+      });
+    }
+
     const test = await db.get('SELECT * FROM tests WHERE id = ?', req.params.id);
     if (!test) {
       return res.status(404).json({ success: false, message: 'Test not found.' });
@@ -260,10 +280,19 @@ router.get('/:id', optionalToken, async (req, res) => {
 
 // 7. Start / Resume Two-Stage Assessment Session
 // Audio plays exactly ONCE. Page refresh does NOT reset audio or add typing time.
-router.post('/:id/start-assessment', optionalToken, async (req, res) => {
+router.post('/:id/start-assessment', verifyToken, async (req, res) => {
   try {
+    const entitled = await hasActiveEnrollment(req.user);
+    if (!entitled) {
+      return res.status(403).json({
+        success: false,
+        error: 'An active subscription pass is required to access this test.',
+        requiresEnrollment: true
+      });
+    }
+
     const { id } = req.params;
-    const userId = req.user ? req.user.id : 0;
+    const userId = req.user.id;
 
     const test = await db.get('SELECT * FROM tests WHERE id = ?', id);
     if (!test) {
@@ -406,13 +435,17 @@ router.post('/:id/start-assessment', optionalToken, async (req, res) => {
 });
 
 // 8. Complete Stage 1 (Audio Listening) and Advance to Stage 2 (Typing)
-router.post('/assessment-session/:sessionId/complete-listening', async (req, res) => {
+router.post('/assessment-session/:sessionId/complete-listening', verifyToken, async (req, res) => {
   try {
     const { sessionId } = req.params;
     const session = await db.get('SELECT * FROM assessment_sessions WHERE id = ?', sessionId);
 
     if (!session) {
       return res.status(404).json({ success: false, message: 'Session not found.' });
+    }
+
+    if (session.user_id !== req.user.id && req.user.role !== 'admin') {
+      return res.status(403).json({ error: 'Forbidden: you do not own this assessment session.' });
     }
 
     if (session.status === 'typing') {
@@ -457,13 +490,17 @@ router.post('/assessment-session/:sessionId/complete-listening', async (req, res
 });
 
 // 9. Query Assessment Session Status & Synchronize Timer
-router.get('/assessment-session/:sessionId/status', async (req, res) => {
+router.get('/assessment-session/:sessionId/status', verifyToken, async (req, res) => {
   try {
     const { sessionId } = req.params;
     const session = await db.get('SELECT * FROM assessment_sessions WHERE id = ?', sessionId);
 
     if (!session) {
       return res.status(404).json({ success: false, message: 'Session not found.' });
+    }
+
+    if (session.user_id !== req.user.id && req.user.role !== 'admin') {
+      return res.status(403).json({ error: 'Forbidden: you do not own this assessment session.' });
     }
 
     const now = Date.now();
@@ -843,9 +880,18 @@ router.delete('/:id', verifyToken, requireAdmin, async (req, res) => {
   }
 });
 
-// 15. Legacy fallback submit endpoint
-router.post('/submit-result', optionalToken, async (req, res) => {
+// 15. Submit Test Result (Protected by auth + active enrollment)
+router.post('/submit-result', verifyToken, async (req, res) => {
   try {
+    const entitled = await hasActiveEnrollment(req.user);
+    if (!entitled) {
+      return res.status(403).json({
+        success: false,
+        error: 'An active subscription pass is required to submit test results.',
+        requiresEnrollment: true
+      });
+    }
+
     const {
       testId,
       testTitle,
@@ -863,8 +909,14 @@ router.post('/submit-result', optionalToken, async (req, res) => {
       tabSwitchWarnings
     } = req.body;
 
-    const validatedSpeed = Math.max(0, Math.min(250, Number(speedWpm) || 0));
+    if (!testId) {
+      return res.status(400).json({ success: false, message: 'testId is required.' });
+    }
+
+    const validatedSpeed = Math.max(0, Math.min(300, Number(speedWpm) || 0));
     const validatedAccuracy = Math.max(0, Math.min(100, Number(accuracyPct) || 0));
+    const validatedFull = Math.max(0, Number(fullMistakes) || 0);
+    const validatedHalf = Math.max(0, Number(halfMistakes) || 0);
     const validatedErrors = Math.max(0, Number(effectiveErrors) || 0);
     const validatedTime = Math.max(1, Math.min(3600, Number(timeTakenSecs) || 300));
     const safeTitle = (testTitle || 'Speed Examination Benchmark').slice(0, 200).trim();

@@ -5278,3 +5278,112 @@
   color: #594A4D !important;
   border: none !important;
 }
+
+
+/* ==========================================================================
+   ONLINE CLASSROOM — WARM EDITORIAL POLISH
+   ========================================================================== */
+.online-class-page-root .online-class-card,
+.online-class-page-root .batch-timetable-card,
+.online-class-page-root .active-live-room-card {
+  background-color: #FFFFFF !important;
+  border: 1px solid #E8DFD3 !important;
+  border-radius: 18px !important;
+  box-shadow: 0 6px 20px rgba(35, 20, 24, 0.035) !important;
+}
+
+.online-class-page-root .attended-check-tag,
+.online-class-page-root .batch-active-badge {
+  background-color: #FCEEEE !important;
+  color: #991B1B !important;
+  border: 1px solid #EED2D2 !important;
+  border-radius: 9999px !important;
+}
+
+.online-class-page-root .btn-join-live,
+.online-class-page-root .btn-open-meet,
+.online-class-page-root .btn-mark-present-now {
+  background-color: #231418 !important;
+  color: #FAF6F0 !important;
+  border: none !important;
+  border-radius: 9999px !important;
+}
+
+.online-class-page-root .btn-select-batch,
+.online-class-page-root .btn-vault-shortcut {
+  background-color: #FFFFFF !important;
+  color: #231418 !important;
+  border: 1px solid #DFD4C6 !important;
+  border-radius: 9999px !important;
+}
+
+
+/* ==========================================================================
+   EXAM ENGINE — WARM EDITORIAL MONKEYTYPE CANVAS
+   ========================================================================== */
+.exam-fullscreen-wrapper,
+.exam-studio-master-wrapper,
+.exam-engine-root,
+.exam-studio-container {
+  background: #FBF8F3 !important;
+  background-color: #FBF8F3 !important;
+  color: #231418 !important;
+}
+
+.exam-studio-master-wrapper .btn-hud-submit {
+  background: #231418 !important;
+  background-image: none !important;
+  color: #FAF6F0 !important;
+  border: none !important;
+  border-radius: 9999px !important;
+  box-shadow: none !important;
+}
+
+.exam-studio-master-wrapper .hud-telemetry-strip,
+.exam-engine-root .hud-telemetry-strip,
+.exam-studio-container .hud-telemetry-strip {
+  background-color: #FFFFFF !important;
+  border: 1px solid #E8DFD3 !important;
+  box-shadow: 0 2px 10px rgba(35, 20, 24, 0.03) !important;
+}
+
+.exam-studio-master-wrapper .exam-studio-hud {
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 1px solid #E8DFD3 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 8px 0 12px !important;
+}
+
+.exam-studio-master-wrapper .studio-control-toolbar {
+  background-color: #FAF7F2 !important;
+  border: 1px solid #E8DFD3 !important;
+  border-radius: 12px !important;
+  box-shadow: none !important;
+}
+
+.exam-studio-master-wrapper .master-passage-pane.stream-unboxed {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+.exam-studio-master-wrapper .toolbar-pill {
+  background-color: #FAF7F2 !important;
+  color: #594A4D !important;
+  border: 1px solid #E5DBD0 !important;
+  border-radius: 9999px !important;
+}
+
+.exam-studio-master-wrapper .toolbar-pill.active {
+  background-color: #231418 !important;
+  color: #FAF6F0 !important;
+  border-color: #231418 !important;
+}
+
+.exam-studio-master-wrapper .telemetry-icon-box {
+  background-color: #EFE7DC !important;
+  color: #991B1B !important;
+}

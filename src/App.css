@@ -2764,7 +2764,7 @@ input, select, textarea {
 /* Fullscreen Exam Modes */
 .exam-fullscreen-wrapper {
   min-height: 100vh;
-  background: var(--slate-50);
+  background: #FBF8F3;
 }
 
 /* Global utility buttons */
@@ -6499,7 +6499,7 @@ h1, h2, h3, h4, h5, h6 {
 /* Fullscreen Exam Wrapper */
 .exam-fullscreen-wrapper {
   min-height: 100vh;
-  background: #FFFFFF;
+  background: #FBF8F3;
   padding: 1rem 1.5rem 2rem;
   display: flex;
   flex-direction: column;
@@ -7382,14 +7382,14 @@ h1, h2, h3, h4, h5, h6 {
 /* 1. TOP EXECUTIVE COMMAND HUD */
 .exam-studio-hud {
   background: #FFFFFF;
-  border: 1px solid #e2e8f0;
-  border-radius: 20px;
-  padding: 1.15rem 1.75rem;
-  box-shadow: 0 4px 20px -4px rgba(15, 23, 42, 0.06);
+  border: 1px solid #E8DFD3;
+  border-radius: 16px;
+  padding: 0.9rem 1.35rem;
+  box-shadow: 0 4px 16px rgba(35, 20, 24, 0.03);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1.5rem;
+  gap: 1.25rem;
   flex-wrap: wrap;
 }
 
@@ -7560,22 +7560,21 @@ h1, h2, h3, h4, h5, h6 {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.7rem 1.3rem;
-  border-radius: 10px;
-  background: linear-gradient(135deg, #059669 0%, #18181b 100%);
+  padding: 0.65rem 1.35rem;
+  border-radius: 9999px;
+  background: #231418;
   border: none;
-  color: #FFFFFF;
+  color: #FAF6F0;
   font-size: 0.875rem;
   font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 4px 14px rgba(5, 150, 105, 0.35);
+  box-shadow: none;
   transition: all 0.2s ease;
 }
 
 .btn-hud-submit:hover {
   transform: translateY(-1px);
-  box-shadow: 0 6px 18px rgba(5, 150, 105, 0.45);
-  background: linear-gradient(135deg, #18181b 0%, #27272a 100%);
+  background: #3A2228;
 }
 
 /* Tab Switch Warning */
@@ -7597,11 +7596,11 @@ h1, h2, h3, h4, h5, h6 {
 .studio-control-toolbar {
   display: flex;
   align-items: center;
-  gap: 1.25rem;
-  padding: 0.75rem 1.25rem;
-  background: #FFFFFF;
-  border: 1px solid #e2e8f0;
-  border-radius: 16px;
+  gap: 1rem;
+  padding: 0.6rem 1rem;
+  background: #FAF7F2;
+  border: 1px solid #E8DFD3;
+  border-radius: 14px;
   flex-wrap: wrap;
 }
 
@@ -7830,8 +7829,8 @@ h1, h2, h3, h4, h5, h6 {
 
 /* Pane A: Master Reference Passage */
 .master-passage-pane {
-  background: #fcfdfd;
-  border-color: #cbd5e1;
+  background: transparent;
+  border-color: transparent;
 }
 
 .pane-header-bar {

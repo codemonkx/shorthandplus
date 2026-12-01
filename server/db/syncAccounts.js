@@ -84,6 +84,32 @@ async function syncAccounts() {
     rollNo: 'STU-2026-02'
   });
 
+  // 3b. Grant ONE active enrollment to nithinx002@gmail.com and keep codernithin@gmail.com unenrolled
+  const stu1 = await db.get('SELECT id FROM users WHERE LOWER(email) = ?', 'nithinx002@gmail.com');
+  const stu2 = await db.get('SELECT id FROM users WHERE LOWER(email) = ?', 'codernithin@gmail.com');
+
+  if (stu1) {
+    const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+    const existingEnroll = await db.get('SELECT id FROM enrollments WHERE user_id = ? LIMIT 1', stu1.id);
+    if (existingEnroll) {
+      await db.run(
+        `UPDATE enrollments SET plan_id = 'plan-monthly-pass', plan_name = 'Monthly Test Series Pass', amount = 499, status = 'Active', expires_at = ? WHERE id = ?`,
+        expiresAt,
+        existingEnroll.id
+      );
+    } else {
+      await db.run(
+        `INSERT INTO enrollments (user_id, plan_id, plan_name, amount, status, expires_at, payment_id) VALUES (?, 'plan-monthly-pass', 'Monthly Test Series Pass', 499, 'Active', ?, 'pay_seed_nithin_01')`,
+        stu1.id,
+        expiresAt
+      );
+    }
+  }
+
+  if (stu2) {
+    await db.run('DELETE FROM enrollments WHERE user_id = ?', stu2.id);
+  }
+
   // 4. Print clean summary table (no password hashes)
   const rows = await db.all('SELECT id, name, email, roll_no, role, status FROM users ORDER BY id ASC');
   console.table(rows);
