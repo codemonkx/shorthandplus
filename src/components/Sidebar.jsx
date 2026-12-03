@@ -1,11 +1,9 @@
 import React from 'react';
 import { 
-  LayoutDashboard, 
   Headphones, 
   Keyboard, 
   BarChart3, 
   CreditCard, 
-  Crown, 
   Play, 
   X,
   ShieldCheck,
@@ -17,7 +15,6 @@ export default function Sidebar({
   currentTab, 
   setCurrentTab, 
   user, 
-  onOpenCheckout, 
   onStartQuickTest,
   isOpen, 
   onClose,
@@ -25,11 +22,10 @@ export default function Sidebar({
   onOpenProfileSettings
 }) {
   const menuItems = [
-    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { id: 'online-classes', label: 'Online Class', icon: Video, badge: 'LIVE' },
     { id: 'steno-vault', label: 'Steno Dictation Vault', icon: Headphones },
     { id: 'typing-studio', label: 'Typing Speed Studio', icon: Keyboard },
-    { id: 'results', label: 'My Scorecards & History', icon: BarChart3 },
+    { id: 'results', label: 'Scorecards & History', icon: BarChart3 },
     { id: 'pricing', label: 'Subscription & Passes', icon: CreditCard },
   ];
 
@@ -45,10 +41,10 @@ export default function Sidebar({
       <aside
         className={`saas-sidebar ${isOpen ? 'open' : ''}`}
         style={{
-          width: '250px',
-          background: '#F3ECE1',
-          backgroundColor: '#F3ECE1',
-          borderRight: '1px solid #E5DBD0',
+          width: '270px',
+          backgroundColor: '#FFFFFF',
+          borderRight: '1px solid #EAE4DC',
+          color: '#231418',
           position: 'sticky',
           top: 0,
           height: '100vh',
@@ -64,7 +60,13 @@ export default function Sidebar({
         <div 
           className="sidebar-brand-box" 
           onClick={() => handleNav('landing')}
-          style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '10px' }}
+          style={{
+            cursor: 'pointer',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '10px',
+            borderBottom: '1px solid #EAE4DC'
+          }}
           title="Return to Public Website"
         >
           <div className="brand-logo-s-wrap" style={{ width: '36px', height: '36px' }}>
@@ -75,8 +77,8 @@ export default function Sidebar({
             />
           </div>
           <div className="brand-text">
-            <span className="brand-title">Shorthand Plus</span>
-            <span className="brand-badge-pro">Candidate Portal</span>
+            <span className="brand-title" style={{ color: '#231418' }}>Shorthand Plus</span>
+            <span className="brand-badge-pro" style={{ color: '#7A675E' }}>Candidate Portal</span>
           </div>
           {onClose && (
             <button className="sidebar-close-btn" onClick={(e) => { e.stopPropagation(); onClose(); }}>
@@ -85,43 +87,73 @@ export default function Sidebar({
           )}
         </div>
 
-        {/* Candidate Profile Widget */}
+        {/* Streamlined Candidate Identity Row */}
         {user && (
-          <div 
-            className="sidebar-user-card" 
+          <div
+            className="sidebar-candidate-row"
             onClick={onOpenProfileSettings}
-            style={{
-              cursor: 'pointer',
-              backgroundColor: '#FFFFFF',
-              border: '1px solid #E8DFD3',
-              borderRadius: '14px'
-            }}
             title="Click to view candidate profile & settings"
           >
-            <div className="user-card-top">
-              <div className="user-avatar-wrap">
-                <div className="user-initial-bubble">{user.name.charAt(0)}</div>
-                <span className="user-status-online" title="Online & Synced" />
+            <div style={{ position: 'relative', flexShrink: 0 }}>
+              <div
+                style={{
+                  width: '36px',
+                  height: '36px',
+                  borderRadius: '50%',
+                  backgroundColor: '#231418',
+                  color: '#FAF6F0',
+                  fontWeight: 700,
+                  fontSize: '14px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center'
+                }}
+              >
+                {user.name?.charAt(0) || 'C'}
               </div>
-              <div className="user-info-text">
-                <p className="user-name">{user.name}</p>
-                <p className="user-roll font-mono">Roll: {user.rollNo}</p>
-              </div>
+              <span
+                title="Online & Synced"
+                style={{
+                  position: 'absolute',
+                  bottom: 0,
+                  right: 0,
+                  width: '9px',
+                  height: '9px',
+                  borderRadius: '50%',
+                  backgroundColor: '#10b981',
+                  border: '1.5px solid #FFFFFF'
+                }}
+              />
             </div>
-            <div className="user-plan-row">
-              <span className="plan-badge">
-                <Crown size={12} className="text-amber" />
-                <span>
-                  {user.role === 'admin'
-                    ? 'Faculty Admin'
-                    : user.subscription?.status === 'Active'
-                      ? (user.subscription?.plan || 'Pro Active')
-                      : 'Free Tier / Expired'}
-                </span>
-              </span>
-              <span className="days-left-badge font-mono">
-                {user.role === 'admin' ? 'Director' : `${user.subscription?.daysRemaining ?? 0}d`}
-              </span>
+
+            <div style={{ minWidth: 0, flex: 1 }}>
+              <div
+                style={{
+                  fontSize: '14px',
+                  fontWeight: 700,
+                  color: '#231418',
+                  lineHeight: 1.3,
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  whiteSpace: 'nowrap'
+                }}
+              >
+                {user.name}
+              </div>
+              <div
+                className="font-mono"
+                style={{
+                  fontSize: '11.5px',
+                  color: '#7A675E',
+                  lineHeight: 1.3,
+                  marginTop: '2px',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  whiteSpace: 'nowrap'
+                }}
+              >
+                Roll: {user.rollNo}
+              </div>
             </div>
           </div>
         )}
@@ -134,9 +166,9 @@ export default function Sidebar({
             style={{
               backgroundColor: '#231418',
               color: '#FAF6F0',
-              borderRadius: '9999px',
-              padding: '9px 16px',
-              fontSize: '12.5px',
+              borderRadius: '10px',
+              padding: '10px 14px',
+              fontSize: '13px',
               fontWeight: 600,
               border: 'none'
             }}
@@ -155,47 +187,41 @@ export default function Sidebar({
             return (
               <button
                 key={item.id}
+                type="button"
                 className={`sidebar-nav-item ${isActive ? 'active' : ''}`}
                 onClick={() => handleNav(item.id)}
               >
-                <Icon size={17} className="nav-icon" />
-                <span style={{ flex: 1, textAlign: 'left' }}>{item.label}</span>
+                <Icon size={16} className="nav-icon" />
+                <span style={{ flex: 1, textAlign: 'left', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  {item.label}
+                </span>
                 {item.badge && (
                   <span className="sidebar-live-pill">{item.badge}</span>
                 )}
-                {isActive && <div className="active-indicator-bar" />}
               </button>
             );
           })}
 
           {user?.role === 'admin' && (
             <button
+              type="button"
               className={`sidebar-nav-item ${currentTab === 'admin' ? 'active' : ''}`}
               onClick={() => handleNav('admin')}
-              style={{ marginTop: '0.5rem', borderTop: '1px solid #EDE5DA' }}
+              style={{ marginTop: '6px' }}
               title="Director & Faculty Admin Console"
             >
-              <ShieldCheck size={17} style={{ color: '#991B1B' }} />
+              <ShieldCheck size={16} style={{ color: '#991B1B', flexShrink: 0 }} />
               <span style={{ flex: 1, textAlign: 'left' }}>Admin Console</span>
-              <span className="sidebar-live-pill" style={{ background: '#FCEEEE', color: '#991B1B', border: '1px solid #EED2D2', fontSize: '0.68rem', padding: '0.15rem 0.5rem' }}>Staff</span>
-              {currentTab === 'admin' && <div className="active-indicator-bar" />}
+              <span className="sidebar-live-pill">Staff</span>
             </button>
           )}
         </nav>
 
         {/* Minimalist Institutional Footer Strip */}
-        <div className="sidebar-footer-box" style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-          <button
-            type="button"
-            className="sidebar-public-switch-link"
-            onClick={() => handleNav('landing')}
-            title="Return to Public Academy Website"
-          >
-            <span>← Public Website</span>
-          </button>
-
+        <div className="sidebar-footer-box">
           {user && onLogout && (
             <button 
+              type="button"
               className="sidebar-logout-link"
               onClick={() => {
                 if (onClose) onClose();
@@ -203,7 +229,7 @@ export default function Sidebar({
               }}
               title="Sign Out to Homepage"
             >
-              <LogOut size={13} />
+              <LogOut size={14} />
               <span>Sign Out</span>
             </button>
           )}

@@ -83,6 +83,17 @@ export default function DashboardView({
     return hasActivePass;
   });
 
+  const nowLocal = new Date(nowTime);
+  const todayIso = `${nowLocal.getFullYear()}-${String(nowLocal.getMonth() + 1).padStart(2, '0')}-${String(nowLocal.getDate()).padStart(2, '0')}`;
+  const todayDisplayDate = nowLocal.toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  const getEffectiveScheduledDate = (item) => {
+    const rawDate = item?.scheduledDate;
+    if (item?.status !== 'completed' && (!rawDate || rawDate < todayIso)) {
+      return todayIso;
+    }
+    return rawDate || todayIso;
+  };
+
   // Calculate countdown string
   const getCountdownText = (item) => {
     if (item.status === 'live' || item.isLive) return '🔴 LIVE NOW';
@@ -90,7 +101,7 @@ export default function DashboardView({
     if (item.status === 'cancelled') return 'Cancelled';
 
     try {
-      const datePart = item.scheduledDate || new Date().toISOString().split('T')[0];
+      const datePart = getEffectiveScheduledDate(item);
       const timePart = item.startTime || item.time || '8:30 AM';
       const cleanTime = timePart.split('(')[0].trim();
       const targetDate = new Date(`${datePart} ${cleanTime}`);
@@ -126,7 +137,7 @@ export default function DashboardView({
   const priorityUpcomingClass = enrolledClasses.find(c => {
     if (c.status === 'completed' || c.status === 'cancelled') return false;
     try {
-      const datePart = c.scheduledDate || new Date().toISOString().split('T')[0];
+      const datePart = getEffectiveScheduledDate(c);
       const timePart = (c.startTime || c.time || '8:30 AM').split('(')[0].trim();
       const target = new Date(`${datePart} ${timePart}`).getTime();
       const diff = target - nowTime;
@@ -205,6 +216,7 @@ export default function DashboardView({
               className="welcome-status-pill"
               style={{
                 backgroundColor: '#FCEEEE',
+                border: '1px solid #F3D1D1',
                 color: '#991B1B',
                 borderRadius: '9999px',
                 padding: '3px 10px',
@@ -912,7 +924,7 @@ export default function DashboardView({
                             <span style={{ display: 'block', fontSize: '0.68rem', textTransform: 'uppercase', color: '#94A3B8', fontWeight: 700 }}>
                               Scheduled Date
                             </span>
-                            <span style={{ color: '#1E293B', fontWeight: 600 }}>{item.scheduledDate || 'Today'}</span>
+                            <span style={{ color: '#1E293B', fontWeight: 600 }}>{getEffectiveScheduledDate(item)}</span>
                           </div>
                           <div>
                             <span style={{ display: 'block', fontSize: '0.68rem', textTransform: 'uppercase', color: '#94A3B8', fontWeight: 700 }}>
@@ -1223,11 +1235,19 @@ export default function DashboardView({
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.25rem', flexWrap: 'wrap', gap: '1rem' }}>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.25rem' }}>
-              <CreditCard size={18} color="#1F6B48" />
+              <CreditCard size={18} color="#231418" />
               <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 700, color: '#231418' }}>
                 {user?.role === 'admin' ? 'Faculty Director Subscription & Billing Ledger' : 'My Subscription & Billing Ledger'}
               </h3>
-              <span style={{ backgroundColor: '#EFE7DC', color: '#594A4D', borderRadius: '9999px', padding: '3px 10px', fontSize: '0.75rem', fontWeight: 600 }}>
+              <span style={{
+                backgroundColor: '#EFE7DC',
+                border: '1px solid #DFD2C3',
+                color: '#231418',
+                borderRadius: '9999px',
+                padding: '3px 10px',
+                fontSize: '0.75rem',
+                fontWeight: 600
+              }}>
                 {user?.role === 'admin' ? 'Faculty Access' : hasRealSubscription ? 'Active Pass' : 'Free Tier'}
               </span>
             </div>
@@ -1279,11 +1299,42 @@ export default function DashboardView({
             </thead>
             <tbody>
               {studentTransactions.length === 0 ? (
-                <tr>
-                  <td colSpan={7} style={{ padding: '1.5rem 1rem', textAlign: 'center', color: '#8A7B7E', fontSize: '0.85rem' }}>
-                    No payment transactions recorded yet. Activate a test pass to view receipts here.
-                  </td>
-                </tr>
+                hasRealSubscription ? (
+                  <tr style={{ borderBottom: '1px solid #EDE5DA' }}>
+                    <td style={{ padding: '0.75rem 1rem', fontFamily: 'monospace', fontWeight: 600, color: '#231418' }}>
+                      PASS-2026-ACTIVE
+                    </td>
+                    <td style={{ padding: '0.75rem 1rem', fontWeight: 600, color: '#231418' }}>
+                      {user?.subscription?.plan || 'Annual Career Master Pass'}
+                    </td>
+                    <td style={{ padding: '0.75rem 1rem', color: '#7A675E' }}>
+                      <span style={{ backgroundColor: '#EFE7DC', border: '1px solid #DFD2C3', color: '#231418', borderRadius: '9999px', padding: '2px 10px', fontSize: '0.7rem', fontWeight: 600 }}>
+                        {enrolledPlan.includes('month') && !enrolledPlan.includes('12') && !enrolledPlan.includes('annual') ? 'Monthly' : 'Annual'}
+                      </span>
+                    </td>
+                    <td style={{ padding: '0.75rem 1rem', color: '#7A675E', fontFamily: 'monospace' }}>
+                      {user?.subscription?.startDate || user?.subscription?.verifiedAt || todayDisplayDate}
+                    </td>
+                    <td style={{ padding: '0.75rem 1rem', fontFamily: 'monospace', fontWeight: 700, color: '#231418' }}>
+                      Included / Active
+                    </td>
+                    <td style={{ padding: '0.75rem 1rem', color: '#7A675E' }}>
+                      Portal Pass
+                    </td>
+                    <td style={{ padding: '0.75rem 1rem' }}>
+                      <span style={{ backgroundColor: '#EFE7DC', border: '1px solid #DFD2C3', color: '#231418', padding: '0.2rem 0.65rem', borderRadius: '9999px', fontSize: '0.75rem', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
+                        <CheckCircle2 size={12} />
+                        <span>Verified</span>
+                      </span>
+                    </td>
+                  </tr>
+                ) : (
+                  <tr>
+                    <td colSpan={7} style={{ padding: '1.5rem 1rem', textAlign: 'center', color: '#8A7B7E', fontSize: '0.85rem' }}>
+                      No payment transactions recorded yet. Activate a test pass to view receipts here.
+                    </td>
+                  </tr>
+                )
               ) : (
                 studentTransactions.map((txn) => (
                   <tr key={txn.id} style={{ borderBottom: '1px solid #EDE5DA' }}>
@@ -1293,22 +1344,22 @@ export default function DashboardView({
                     <td style={{ padding: '0.75rem 1rem', fontWeight: 600, color: '#231418' }}>
                       {txn.planName || txn.plan}
                     </td>
-                    <td style={{ padding: '0.75rem 1rem', color: '#594A4D' }}>
-                      <span className="badge badge-emerald" style={{ fontSize: '0.7rem' }}>
+                    <td style={{ padding: '0.75rem 1rem', color: '#7A675E' }}>
+                      <span style={{ backgroundColor: '#EFE7DC', border: '1px solid #DFD2C3', color: '#231418', borderRadius: '9999px', padding: '2px 10px', fontSize: '0.7rem', fontWeight: 600 }}>
                         {txn.billingCycle || 'Pass'}
                       </span>
                     </td>
-                    <td style={{ padding: '0.75rem 1rem', color: '#594A4D', fontFamily: 'monospace' }}>
+                    <td style={{ padding: '0.75rem 1rem', color: '#7A675E', fontFamily: 'monospace' }}>
                       {txn.dateStr || txn.date}
                     </td>
                     <td style={{ padding: '0.75rem 1rem', fontFamily: 'monospace', fontWeight: 700, color: '#231418' }}>
                       ₹{txn.amount}
                     </td>
-                    <td style={{ padding: '0.75rem 1rem', color: '#594A4D' }}>
+                    <td style={{ padding: '0.75rem 1rem', color: '#7A675E' }}>
                       {txn.mode}
                     </td>
                     <td style={{ padding: '0.75rem 1rem' }}>
-                      <span style={{ background: '#EBF5EF', color: '#1F6B48', border: '1px solid #CBE3D4', padding: '0.2rem 0.6rem', borderRadius: 9999, fontSize: '0.75rem', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
+                      <span style={{ backgroundColor: '#EFE7DC', color: '#231418', border: '1px solid #DFD2C3', padding: '0.2rem 0.65rem', borderRadius: 9999, fontSize: '0.75rem', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
                         <CheckCircle2 size={12} />
                         <span>{txn.status || 'Verified'}</span>
                       </span>
@@ -1345,32 +1396,56 @@ export default function DashboardView({
             <div style={{ padding: '1.5rem', textAlign: 'center', color: '#8A7B7E', fontSize: '0.88rem', background: '#FAF7F2', borderRadius: '12px', border: '1px solid #EDE5DA' }}>
               No practice evaluations recorded yet. Launch an Audio Dictation or Typing Drill above to log your first scorecard.
             </div>
-          ) : recentHistory.map((p) => (
-            <div key={p.id} className="recent-session-row">
-              <div className="session-left">
-                <span className="session-title">{p.name}</span>
-                <div className="session-meta">
-                  <Calendar size={12} className="inline mr-1" />
-                  <span className="font-mono mr-3">{p.date}</span>
-                  <span className="session-words font-mono">{p.typedWords} / {p.totalWords} words</span>
+          ) : recentHistory.map((p) => {
+            const statusLower = String(p.status || '').toLowerCase();
+            const isDisqualified = p.statusType === 'disqualified' || statusLower.includes('disqualified') || statusLower.includes('fail');
+            const normalizedStatus = isDisqualified ? 'Disqualified' : 'Qualified';
+
+            return (
+              <div key={p.id} className="recent-session-row">
+                <div className="session-left">
+                  <span className="session-title">{p.name}</span>
+                  <div className="session-meta" style={{ display: 'inline-flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                      <Calendar size={12} />
+                      <span className="font-mono">{p.date}</span>
+                    </span>
+                    <span className="session-words font-mono">{p.typedWords ?? 0} / {p.totalWords ?? 0} words</span>
+                  </div>
                 </div>
-              </div>
 
-              <div className="session-metrics">
-                <div className="session-speed font-mono">{p.speed}</div>
-                <div className="session-accuracy badge badge-emerald font-mono">{p.marks}</div>
-                <span className="session-status badge badge-blue">{p.status}</span>
-              </div>
+                <div className="session-metrics">
+                  <div className="session-speed font-mono">{p.speed}</div>
+                  <div className="session-accuracy badge badge-emerald font-mono">{p.marks}</div>
+                  <span
+                    className="session-status"
+                    style={{
+                      whiteSpace: 'nowrap',
+                      minWidth: '88px',
+                      textAlign: 'center',
+                      backgroundColor: isDisqualified ? '#FCEEEE' : '#EFE7DC',
+                      border: isDisqualified ? '1px solid #F2D7D5' : '1px solid #DFD2C3',
+                      color: isDisqualified ? '#991B1B' : '#231418',
+                      borderRadius: '9999px',
+                      padding: '3px 10px',
+                      fontSize: '0.74rem',
+                      fontWeight: 600
+                    }}
+                  >
+                    {normalizedStatus}
+                  </span>
+                </div>
 
-              <button 
-                className="btn-session-diff"
-                onClick={() => onViewResult(p.id)}
-              >
-                <span>Inspect Diff</span>
-                <ArrowRight size={12} />
-              </button>
-            </div>
-          ))}
+                <button 
+                  className="btn-session-diff"
+                  onClick={() => onViewResult(p.id)}
+                >
+                  <span>Inspect Diff</span>
+                  <ArrowRight size={12} />
+                </button>
+              </div>
+            );
+          })}
         </div>
       </section>
     </div>

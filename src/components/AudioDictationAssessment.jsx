@@ -1,8 +1,11 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import { showEditorialToast } from './EditorialToast';
 import { 
   Headphones, 
   Keyboard, 
   Play, 
+  Pause,
+  SkipForward,
   Clock, 
   ShieldCheck, 
   AlertTriangle, 
@@ -36,11 +39,24 @@ export default function AudioDictationAssessment({
   
   // Audio playback state
   const [audioStarted, setAudioStarted] = useState(false);
+  const [isPaused, setIsPaused] = useState(false);
+  const [audioFallbackActive, setAudioFallbackActive] = useState(false);
   const [audioCurrentTime, setAudioCurrentTime] = useState(0);
   const [audioDuration, setAudioDuration] = useState(test?.audioDuration || 300);
   const [volume, setVolume] = useState(1.0);
   const [isMuted, setIsMuted] = useState(false);
   const audioRef = useRef(null);
+  const isTransitioningTypingRef = useRef(false);
+  const speechStartedRef = useRef(false);
+  const prevTestIdRef = useRef(test?.id);
+  const handleAudioEndedRef = useRef(null);
+
+  const customAudioUrl = typeof test?.audioUrl === 'string' ? test.audioUrl.trim() : '';
+  const resolvedAudioSrc = customAudioUrl || (
+    test?.language?.toLowerCase().includes('hindi')
+      ? '/assets/sample-dictation-hindi.mp3'
+      : '/assets/sample-dictation.mp3'
+  );
 
   // Typing stage state
   const [typingDurationSecs, setTypingDurationSecs] = useState((test?.typingDurationMins || 10) * 60);
@@ -69,102 +85,212 @@ export default function AudioDictationAssessment({
     return `${m.toString().padStart(2, '0')}:${rem.toString().padStart(2, '0')}`;
   };
 
-  // 1. Check for existing active session on mount (to support accidental page refresh)
+  // 1. Always clear stale session markers on mount & cancel speech synthesis on unmount
   useEffect(() => {
-    const savedSessionId = sessionStorage.getItem(`active_assessment_sess_${test?.id}`);
-    if (savedSessionId) {
-      api.tests.getSessionStatus(savedSessionId).then((res) => {
-        if (res.success) {
-          setSessionId(savedSessionId);
-          if (res.status === 'listening') {
-            setStage('listening');
-            setAudioCurrentTime(res.elapsedSecs || 0);
-            setAudioDuration(res.audioDuration || 300);
-            setAudioStarted(true);
-          } else if (res.status === 'typing') {
-            setStage('typing');
-            setTimeLeft(res.remainingTimeSecs || 0);
-            setTypingExpiresAt(res.typingExpiresAt);
-            const savedDraft = sessionStorage.getItem(`assessment_draft_${savedSessionId}`);
-            if (savedDraft) setTypedText(savedDraft);
-          }
-        }
-      }).catch(() => {
-        sessionStorage.removeItem(`active_assessment_sess_${test?.id}`);
-      });
+    if (test?.id) {
+      sessionStorage.removeItem(`active_assessment_sess_${test.id}`);
     }
-  }, [test?.id]);
+    if (prevTestIdRef.current !== test?.id) {
+      prevTestIdRef.current = test?.id;
+      isTransitioningTypingRef.current = false;
+      speechStartedRef.current = false;
+      setStage('instructions');
+      setSessionId(null);
+      setAudioStarted(false);
+      setIsPaused(false);
+      setAudioFallbackActive(false);
+      setAudioCurrentTime(0);
+      setAudioDuration(test?.audioDuration || 300);
+      setTypingDurationSecs((test?.typingDurationMins || 10) * 60);
+      setTimeLeft((test?.typingDurationMins || 10) * 60);
+      setTypedText('');
+      setEvaluation(null);
+      setShowSubmitModal(false);
+      if (audioRef.current) {
+        audioRef.current.pause();
+        try { audioRef.current.currentTime = 0; } catch {}
+      }
+      if (typeof window !== 'undefined' && window.speechSynthesis) {
+        try { window.speechSynthesis.cancel(); } catch {}
+      }
+    }
 
-  // 2. Start Assessment handler (Stage 0 -> Stage 1)
+    return () => {
+      if (typeof window !== 'undefined' && window.speechSynthesis) {
+        try { window.speechSynthesis.cancel(); } catch {}
+      }
+    };
+  }, [test?.id, test?.audioDuration, test?.typingDurationMins]);
+
+  // 2. Start Assessment handler (Briefing -> Stage 1: Listening, never auto-skips to Typing)
   const handleStartAssessment = async () => {
+    isTransitioningTypingRef.current = false;
+    speechStartedRef.current = false;
+    if (audioRef.current) {
+      try { audioRef.current.currentTime = 0; } catch {}
+    }
+    setAudioCurrentTime(0);
+    setIsPaused(false);
+    setAudioFallbackActive(!resolvedAudioSrc);
+
     try {
       const res = await api.tests.startAssessment(test.id);
       if (res.success) {
         setSessionId(res.sessionId);
         sessionStorage.setItem(`active_assessment_sess_${test.id}`, res.sessionId);
-        
-        if (res.stage === 'typing') {
-          // If server reported typing stage already (e.g. resumed after audio)
-          setStage('typing');
-          setTimeLeft(res.remainingTimeSecs || (test?.typingDurationMins || 10) * 60);
-          setTypingExpiresAt(res.typingExpiresAt);
-        } else {
-          // Stage 1: Audio Listening starts
-          setStage('listening');
-          setAudioDuration(res.audioDuration || 300);
-          setAudioCurrentTime(res.currentTimeOffset || 0);
-          setTypingDurationSecs((res.typingDurationMins || 10) * 60);
-          setAudioStarted(true);
-        }
+        setAudioDuration(res.audioDuration || test?.audioDuration || 300);
+        setTypingDurationSecs((res.typingDurationMins || test?.typingDurationMins || 10) * 60);
       }
     } catch (err) {
       console.error('Failed to start assessment session:', err);
-      // Fallback for offline/local simulation
       const fallbackId = `local_sess_${Date.now()}`;
       setSessionId(fallbackId);
-      setStage('listening');
       setAudioDuration(test?.audioDuration || 300);
-      setAudioStarted(true);
     }
+
+    setStage('listening');
+    setAudioStarted(true);
   };
+
+  // Sync audio element volume without restarting or resuming paused playback
+  useEffect(() => {
+    if (audioRef.current) {
+      audioRef.current.volume = isMuted ? 0 : volume;
+    }
+  }, [volume, isMuted, stage]);
 
   // 3. Audio playback sync for Stage 1
   useEffect(() => {
-    if (stage === 'listening' && audioStarted && audioRef.current) {
-      audioRef.current.volume = isMuted ? 0 : volume;
-      audioRef.current.play().catch((e) => {
-        console.warn('Audio auto-play caught:', e);
-      });
+    if (stage !== 'listening' || !audioStarted) return;
+
+    if (audioFallbackActive) {
+      if (typeof window !== 'undefined' && window.speechSynthesis) {
+        try {
+          if (isPaused) {
+            window.speechSynthesis.pause();
+          } else if (!speechStartedRef.current && test?.passageText) {
+            speechStartedRef.current = true;
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(test.passageText);
+            utterance.lang = test?.language?.toLowerCase().includes('hindi') ? 'hi-IN' : 'en-IN';
+            utterance.rate = 0.9;
+            utterance.volume = isMuted ? 0 : volume;
+            window.speechSynthesis.speak(utterance);
+          } else {
+            window.speechSynthesis.resume();
+          }
+        } catch {}
+      }
+      return;
     }
-  }, [stage, audioStarted, volume, isMuted]);
+
+    if (audioRef.current) {
+      if (isPaused) {
+        audioRef.current.pause();
+        if (typeof window !== 'undefined' && window.speechSynthesis) {
+          try { window.speechSynthesis.pause(); } catch {}
+        }
+      } else {
+        audioRef.current.play().catch((e) => {
+          console.warn('Audio auto-play fallback engaged:', e);
+          if (e?.name !== 'AbortError') {
+            setAudioFallbackActive(true);
+          }
+        });
+        if (typeof window !== 'undefined' && window.speechSynthesis) {
+          try { window.speechSynthesis.resume(); } catch {}
+        }
+      }
+    }
+  }, [stage, audioStarted, isPaused, audioFallbackActive, test?.passageText, test?.language, volume, isMuted]);
+
+  // Fallback Stage 1 timer when audio file is unavailable or blocked, honoring Pause/Resume
+  useEffect(() => {
+    if (stage !== 'listening' || !audioStarted || !audioFallbackActive || isPaused) return;
+    const interval = setInterval(() => {
+      setAudioCurrentTime((prev) => {
+        const next = prev + 1;
+        if (next >= (audioDuration || 300)) {
+          clearInterval(interval);
+          handleAudioEndedRef.current?.();
+          return audioDuration || 300;
+        }
+        return next;
+      });
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [stage, audioStarted, audioFallbackActive, isPaused, audioDuration]);
+
+  const handleTogglePauseAudio = () => {
+    setIsPaused((prev) => {
+      const nextPaused = !prev;
+      if (audioRef.current && !audioFallbackActive) {
+        if (nextPaused) {
+          audioRef.current.pause();
+        } else {
+          audioRef.current.play().catch((e) => {
+            console.warn('Audio resume caught:', e);
+            if (e?.name !== 'AbortError') {
+              setAudioFallbackActive(true);
+            }
+          });
+        }
+      }
+      if (typeof window !== 'undefined' && window.speechSynthesis) {
+        try {
+          if (nextPaused) {
+            window.speechSynthesis.pause();
+          } else {
+            window.speechSynthesis.resume();
+          }
+        } catch {}
+      }
+      return nextPaused;
+    });
+  };
+
+  const handleAudioLoadedMetadata = () => {
+    if (audioRef.current?.duration && Number.isFinite(audioRef.current.duration) && audioRef.current.duration > 0) {
+      setAudioDuration(audioRef.current.duration);
+    }
+  };
+
+  const handleAudioError = () => {
+    if (stage === 'listening') {
+      setAudioFallbackActive(true);
+    }
+  };
 
   // Audio time update: Enforce ONE-TIME playback (No seek/rewind)
   const handleAudioTimeUpdate = () => {
-    if (audioRef.current) {
+    if (audioRef.current && !audioFallbackActive) {
       const cur = audioRef.current.currentTime;
       setAudioCurrentTime(cur);
-      if (audioRef.current.duration && !isNaN(audioRef.current.duration)) {
+      if (audioRef.current.duration && Number.isFinite(audioRef.current.duration) && audioRef.current.duration > 0) {
         setAudioDuration(audioRef.current.duration);
       }
     }
   };
 
-  // Stage 1 -> Stage 2: Automatic transition when audio finishes
+  // Stage 1 -> Stage 2: Transition when audio finishes cleanly or Skip Listening is clicked
   const handleAudioEnded = async () => {
-    if (stage !== 'listening') return;
+    if (stage !== 'listening' || isTransitioningTypingRef.current) return;
+    isTransitioningTypingRef.current = true;
     try {
       if (sessionId && !sessionId.startsWith('local_')) {
         const res = await api.tests.completeListening(sessionId);
         if (res.success) {
           setTypingExpiresAt(res.typingExpiresAt);
-          setTimeLeft(res.remainingTimeSecs || typingDurationSecs);
+          setTimeLeft(res.remainingTimeSecs > 0 ? res.remainingTimeSecs : typingDurationSecs);
+        } else {
+          setTimeLeft((prev) => (prev > 0 ? prev : typingDurationSecs));
         }
       } else {
-        setTimeLeft(typingDurationSecs);
+        setTimeLeft((prev) => (prev > 0 ? prev : typingDurationSecs));
       }
     } catch (e) {
       console.error('Error completing listening:', e);
-      setTimeLeft(typingDurationSecs);
+      setTimeLeft((prev) => (prev > 0 ? prev : typingDurationSecs));
     }
 
     // Play subtle chime to alert student that typing stage is starting
@@ -172,6 +298,52 @@ export default function AudioDictationAssessment({
 
     setStage('typing');
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  useEffect(() => {
+    handleAudioEndedRef.current = handleAudioEnded;
+  });
+
+  const handleAudioElementEnded = () => {
+    if (stage !== 'listening' || !audioStarted || audioFallbackActive) return;
+    const dur = audioRef.current?.duration || 0;
+    const cur = audioRef.current?.currentTime || 0;
+    if (dur <= 0 || cur < dur - 0.5) {
+      setAudioFallbackActive(true);
+      return;
+    }
+    handleAudioEnded();
+  };
+
+  const handleSkipListening = async () => {
+    if (stage !== 'listening' || isTransitioningTypingRef.current) return;
+    if (audioRef.current) {
+      audioRef.current.pause();
+    }
+    if (typeof window !== 'undefined' && window.speechSynthesis) {
+      try { window.speechSynthesis.cancel(); } catch {}
+    }
+    setIsPaused(false);
+    setAudioStarted(false);
+    await handleAudioEnded();
+  };
+
+  // Return from Stage 2 Typing back to Stage 1 Listening to hear audio from the beginning
+  const handleReturnToAudio = () => {
+    isTransitioningTypingRef.current = false;
+    speechStartedRef.current = false;
+    if (typeof window !== 'undefined' && window.speechSynthesis) {
+      try { window.speechSynthesis.cancel(); } catch {}
+    }
+    if (audioRef.current) {
+      audioRef.current.pause();
+      try { audioRef.current.currentTime = 0; } catch {}
+    }
+    setAudioCurrentTime(0);
+    setIsPaused(false);
+    setAudioFallbackActive(!resolvedAudioSrc);
+    setStage('listening');
+    setAudioStarted(true);
   };
 
   // 4. Stage 2 Typing: Countdown timer synchronized with server
@@ -296,7 +468,11 @@ export default function AudioDictationAssessment({
       setStage('results');
     } catch (err) {
       console.error('Assessment submission error:', err);
-      alert('Network issue encountered during submission. Submitting final offline copy.');
+      showEditorialToast({
+        title: 'Offline Fallback Submission',
+        message: 'Network issue encountered during submission. Submitting final offline copy.',
+        variant: 'warning'
+      });
       setStage('results');
     } finally {
       setIsSubmitting(false);
@@ -319,65 +495,73 @@ export default function AudioDictationAssessment({
   // =========================================================================
 
   return (
-    <div style={{
-      minHeight: '100vh',
-      background: '#F5F5F7',
-      color: '#0F172A',
-      fontFamily: "'Plus Jakarta Sans', system-ui, -apple-system, sans-serif",
-      padding: '1.5rem',
-      display: 'flex',
-      flexDirection: 'column',
-      boxSizing: 'border-box'
-    }}>
+    <div
+      className={stage !== 'results' ? 'audio-dictation-shell audio-dictation-shell--locked' : 'audio-dictation-shell'}
+      style={{
+        ...(stage === 'results'
+          ? { minHeight: '100vh' }
+          : { height: '100vh', maxHeight: '100vh', overflow: 'hidden' }),
+        width: '100%',
+        backgroundColor: '#FBF8F3',
+        color: '#231418',
+        fontFamily: "'Plus Jakarta Sans', system-ui, -apple-system, sans-serif",
+        padding: '20px 32px',
+        display: 'flex',
+        flexDirection: 'column',
+        boxSizing: 'border-box'
+      }}
+    >
 
       {/* Hidden audio element strictly controlled by session */}
       <audio
         ref={audioRef}
-        src={test?.audioUrl || (test?.language?.toLowerCase().includes('hindi') ? '/assets/sample-dictation-hindi.mp3' : '/assets/sample-dictation.mp3')}
+        src={resolvedAudioSrc}
+        onLoadedMetadata={handleAudioLoadedMetadata}
         onTimeUpdate={handleAudioTimeUpdate}
-        onEnded={handleAudioEnded}
+        onEnded={handleAudioElementEnded}
+        onError={handleAudioError}
         preload="auto"
         style={{ display: 'none' }}
       />
 
-      {/* TOP HEADER: Assessment Telemetry Command Bar */}
+      {/* TOP HEADER: Warm Editorial Assessment Command Bar */}
       <header style={{
-        background: '#FFFFFF',
-        border: '1px solid rgba(0,0,0,0.08)',
-        borderRadius: '16px',
-        padding: '0.85rem 1.5rem',
+        maxWidth: '1280px',
+        width: '100%',
+        margin: '0 auto 12px',
+        padding: '0 0 14px',
+        borderBottom: '1px solid #E8DFD3',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
         flexWrap: 'wrap',
         gap: '1rem',
-        marginBottom: '1.25rem',
-        boxShadow: '0 2px 8px rgba(0,0,0,0.03)'
+        flexShrink: 0
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
           <div style={{
             width: '40px',
             height: '40px',
             borderRadius: '10px',
-            background: 'linear-gradient(135deg, #0F172A, #334155)',
+            background: '#231418',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            color: '#FFFFFF'
+            color: '#FAF6F0'
           }}>
             {stage === 'listening' ? <Headphones size={20} /> : <Keyboard size={20} />}
           </div>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <span style={{ fontSize: '0.68rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.5px', color: '#2563EB' }}>
+              <span style={{ fontSize: '0.7rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#991B1B' }}>
                 {test?.category || 'Official Dictation'}
               </span>
-              <span style={{ color: '#CBD5E1' }}>•</span>
-              <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#64748B' }}>
+              <span style={{ color: '#DFD2C3' }}>•</span>
+              <span style={{ fontSize: '0.72rem', fontWeight: 600, color: '#7A675E' }}>
                 Ref #{test?.id}
               </span>
             </div>
-            <h2 style={{ fontSize: '1.1rem', fontWeight: 800, color: '#0F172A', margin: 0 }}>
+            <h2 style={{ fontSize: '1.15rem', fontWeight: 700, color: '#231418', margin: 0 }}>
               {test?.title}
             </h2>
           </div>
@@ -390,28 +574,30 @@ export default function AudioDictationAssessment({
             alignItems: 'center',
             gap: '6px',
             padding: '5px 12px',
-            borderRadius: '999px',
+            borderRadius: '9999px',
             fontSize: '0.75rem',
-            fontWeight: 800,
-            background: stage === 'listening' ? '#2563EB' : stage === 'instructions' ? '#F1F5F9' : '#059669',
-            color: stage === 'listening' || stage === 'results' || stage === 'typing' ? '#FFFFFF' : '#64748B'
+            fontWeight: 600,
+            background: stage === 'listening' ? '#231418' : '#EFE7DC',
+            border: '1px solid #DFD2C3',
+            color: stage === 'listening' ? '#FAF6F0' : '#231418'
           }}>
             <span>Stage 1: Listening</span>
             {stage === 'typing' || stage === 'results' ? <Check size={12} /> : null}
           </div>
 
-          <span style={{ color: '#CBD5E1' }}>→</span>
+          <span style={{ color: '#DFD2C3' }}>→</span>
 
           <div style={{
             display: 'inline-flex',
             alignItems: 'center',
             gap: '6px',
             padding: '5px 12px',
-            borderRadius: '999px',
+            borderRadius: '9999px',
             fontSize: '0.75rem',
-            fontWeight: 800,
-            background: stage === 'typing' ? '#0F172A' : '#F1F5F9',
-            color: stage === 'typing' ? '#FFFFFF' : '#64748B'
+            fontWeight: 600,
+            background: stage === 'typing' ? '#231418' : '#FAF7F2',
+            border: stage === 'typing' ? '1px solid #231418' : '1px solid #DFD2C3',
+            color: stage === 'typing' ? '#FAF6F0' : '#7A675E'
           }}>
             <span>Stage 2: Typing</span>
             {stage === 'results' ? <Check size={12} /> : null}
@@ -423,13 +609,13 @@ export default function AudioDictationAssessment({
               onClick={onBackToVault}
               style={{
                 marginLeft: '12px',
-                background: '#FFFFFF',
-                border: '1px solid rgba(0,0,0,0.1)',
-                borderRadius: '8px',
-                padding: '6px 12px',
+                background: '#EFE7DC',
+                border: '1px solid #DFD2C3',
+                borderRadius: '9999px',
+                padding: '6px 14px',
                 fontSize: '0.78rem',
-                fontWeight: 700,
-                color: '#475569',
+                fontWeight: 600,
+                color: '#231418',
                 cursor: 'pointer'
               }}
             >
@@ -444,166 +630,215 @@ export default function AudioDictationAssessment({
       {/* =================================================================== */}
       {stage === 'instructions' && (
         <div style={{
-          maxWidth: '860px',
-          margin: '0 auto',
-          width: '100%',
-          background: '#FFFFFF',
-          borderRadius: '16px',
-          border: '1px solid rgba(0,0,0,0.08)',
-          padding: '2.5rem',
-          boxShadow: '0 4px 20px rgba(0,0,0,0.04)',
-          boxSizing: 'border-box'
+          flex: 1,
+          minHeight: 0,
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'center',
+          width: '100%'
         }}>
-          {/* Header Title */}
-          <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
-            <div style={{
-              width: '56px',
-              height: '56px',
-              borderRadius: '16px',
-              background: '#991B1B',
-              color: '#FFFFFF',
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              marginBottom: '1rem',
-              boxShadow: '0 8px 20px rgba(153, 27, 27, 0.22)'
-            }}>
-              <Headphones size={28} />
-            </div>
-            <h1 style={{ fontSize: '1.65rem', fontWeight: 800, color: '#231418', margin: '0 0 0.5rem', letterSpacing: '-0.02em' }}>
-              Two-Stage Controlled Examination
-            </h1>
-            <p style={{ fontSize: '0.92rem', color: '#594A4D', maxWidth: '580px', margin: '0 auto', lineHeight: 1.5 }}>
-              Strict simulated test adhering to SSC Stenographer, High Court, and Parliament Reporter testing protocol.
-            </p>
-          </div>
-
-          {/* Test Parameter Badges */}
           <div style={{
+            width: '100%',
+            maxWidth: '1280px',
+            margin: '0 auto',
+            padding: '16px 32px',
             display: 'grid',
-            gridTemplateColumns: 'repeat(4, 1fr)',
-            gap: '1rem',
-            background: '#FAF7F2',
-            borderRadius: '12px',
-            border: '1px solid #E8DFD3',
-            padding: '1.25rem',
-            marginBottom: '2rem'
+            gridTemplateColumns: 'repeat(auto-fit, minmax(420px, 1fr))',
+            gap: '32px',
+            alignItems: 'start',
+            boxSizing: 'border-box'
           }}>
+          {/* Left Column: Overview, 2x2 Specs & Actions */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
             <div>
-              <span style={{ display: 'block', fontSize: '0.7rem', fontWeight: 700, color: '#8A7B7E', textTransform: 'uppercase' }}>Target Speed</span>
-              <strong style={{ fontSize: '1.15rem', color: '#991B1B', fontWeight: 800 }}>{test?.speed || '80 WPM'}</strong>
+              <div style={{
+                width: '48px',
+                height: '48px',
+                borderRadius: '14px',
+                backgroundColor: '#FCEEEE',
+                color: '#991B1B',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                marginBottom: '16px',
+                border: '1px solid #F2D7D5'
+              }}>
+                <Headphones size={24} />
+              </div>
+              <h1 style={{ fontSize: '1.85rem', fontWeight: 800, color: '#231418', margin: '0 0 8px', letterSpacing: '-0.025em', lineHeight: 1.2 }}>
+                Two-Stage Controlled Examination
+              </h1>
+              <p style={{ fontSize: '0.95rem', color: '#7A675E', maxWidth: '560px', margin: 0, lineHeight: 1.55 }}>
+                Strict simulated test adhering to SSC Stenographer, High Court, and Parliament Reporter testing protocol.
+              </p>
             </div>
-            <div>
-              <span style={{ display: 'block', fontSize: '0.7rem', fontWeight: 700, color: '#8A7B7E', textTransform: 'uppercase' }}>Total Words</span>
-              <strong style={{ fontSize: '1.15rem', color: '#231418', fontWeight: 800 }}>{test?.totalWords || 450} Words</strong>
+
+            {/* 2x2 Warm Sand Specification Tiles */}
+            <div style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+              gap: '14px'
+            }}>
+              <div style={{
+                backgroundColor: '#FAF7F2',
+                border: '1px solid #E8DFD3',
+                borderRadius: '14px',
+                padding: '16px 20px'
+              }}>
+                <span style={{ display: 'block', fontSize: '0.7rem', fontWeight: 700, color: '#7A675E', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '6px' }}>
+                  TARGET SPEED
+                </span>
+                <strong style={{ fontSize: '1.2rem', color: '#991B1B', fontWeight: 800 }}>
+                  {test?.speed || '80 WPM'}
+                </strong>
+              </div>
+
+              <div style={{
+                backgroundColor: '#FAF7F2',
+                border: '1px solid #E8DFD3',
+                borderRadius: '14px',
+                padding: '16px 20px'
+              }}>
+                <span style={{ display: 'block', fontSize: '0.7rem', fontWeight: 700, color: '#7A675E', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '6px' }}>
+                  TOTAL WORDS
+                </span>
+                <strong style={{ fontSize: '1.2rem', color: '#231418', fontWeight: 800 }}>
+                  {test?.totalWords || 450} Words
+                </strong>
+              </div>
+
+              <div style={{
+                backgroundColor: '#FAF7F2',
+                border: '1px solid #E8DFD3',
+                borderRadius: '14px',
+                padding: '16px 20px'
+              }}>
+                <span style={{ display: 'block', fontSize: '0.7rem', fontWeight: 700, color: '#7A675E', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '6px' }}>
+                  AUDIO DURATION
+                </span>
+                <strong style={{ fontSize: '1.2rem', color: '#231418', fontWeight: 800 }}>
+                  {formatTime(test?.audioDuration || 300)}
+                </strong>
+              </div>
+
+              <div style={{
+                backgroundColor: '#FAF7F2',
+                border: '1px solid #E8DFD3',
+                borderRadius: '14px',
+                padding: '16px 20px'
+              }}>
+                <span style={{ display: 'block', fontSize: '0.7rem', fontWeight: 700, color: '#7A675E', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '6px' }}>
+                  FIXED TYPING TIME
+                </span>
+                <strong style={{ fontSize: '1.2rem', color: '#231418', fontWeight: 800 }}>
+                  {test?.typingDurationMins || 10} Mins
+                </strong>
+              </div>
             </div>
-            <div>
-              <span style={{ display: 'block', fontSize: '0.7rem', fontWeight: 700, color: '#8A7B7E', textTransform: 'uppercase' }}>Audio Duration</span>
-              <strong style={{ fontSize: '1.15rem', color: '#231418', fontWeight: 800 }}>{formatTime(test?.audioDuration || 300)}</strong>
-            </div>
-            <div>
-              <span style={{ display: 'block', fontSize: '0.7rem', fontWeight: 700, color: '#8A7B7E', textTransform: 'uppercase' }}>Fixed Typing Time</span>
-              <strong style={{ fontSize: '1.15rem', color: '#1F6B48', fontWeight: 800 }}>{test?.typingDurationMins || 10} Mins</strong>
+
+            {/* Action Buttons */}
+            <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '12px', paddingTop: '4px' }}>
+              <button
+                type="button"
+                onClick={handleStartAssessment}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                  backgroundColor: '#231418',
+                  border: '1px solid #231418',
+                  color: '#FAF6F0',
+                  padding: '12px 28px',
+                  borderRadius: '9999px',
+                  fontSize: '0.92rem',
+                  fontWeight: 600,
+                  cursor: 'pointer'
+                }}
+              >
+                <Play size={16} fill="#FAF6F0" />
+                <span>Start Assessment</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={onBackToVault}
+                style={{
+                  backgroundColor: '#EFE7DC',
+                  border: '1px solid #DFD2C3',
+                  color: '#231418',
+                  padding: '12px 24px',
+                  borderRadius: '9999px',
+                  fontSize: '0.9rem',
+                  fontWeight: 600,
+                  cursor: 'pointer'
+                }}
+              >
+                Cancel
+              </button>
             </div>
           </div>
 
-          {/* Mandatory Instructions List */}
-          <div style={{ marginBottom: '2.25rem' }}>
-            <h3 style={{ fontSize: '1rem', fontWeight: 800, color: '#231418', marginBottom: '1rem' }}>
+          {/* Right Column: Examination Guidelines & Strict Rules */}
+          <div style={{
+            backgroundColor: '#FAF7F2',
+            border: '1px solid #E8DFD3',
+            borderRadius: '18px',
+            padding: '28px 32px'
+          }}>
+            <h3 style={{ fontSize: '1.05rem', fontWeight: 800, color: '#231418', margin: '0 0 20px' }}>
               Examination Guidelines &amp; Strict Rules:
             </h3>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
-              <div style={{ display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
-                <span style={{ width: '24px', height: '24px', borderRadius: '50%', background: '#FCEEEE', color: '#991B1B', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.75rem', fontWeight: 800, flexShrink: 0 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+              <div style={{ display: 'flex', gap: '14px', alignItems: 'flex-start' }}>
+                <span style={{ width: '26px', height: '26px', borderRadius: '50%', backgroundColor: '#FCEEEE', color: '#991B1B', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.78rem', fontWeight: 800, flexShrink: 0, marginTop: '1px' }}>
                   1
                 </span>
                 <div>
-                  <strong style={{ fontSize: '0.88rem', color: '#231418', display: 'block' }}>Audio Plays Exactly ONE Time:</strong>
-                  <span style={{ fontSize: '0.82rem', color: '#594A4D', lineHeight: 1.45 }}>
+                  <strong style={{ fontSize: '0.92rem', color: '#231418', display: 'block', marginBottom: '3px' }}>Audio Plays Exactly ONE Time:</strong>
+                  <span style={{ fontSize: '0.86rem', color: '#6E5B52', lineHeight: 1.55, display: 'block' }}>
                     Once started, the audio dictation will play automatically. Pause, replay, rewind, and restart controls are strictly disabled to mirror live examination halls.
                   </span>
                 </div>
               </div>
 
-              <div style={{ display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
-                <span style={{ width: '24px', height: '24px', borderRadius: '50%', background: '#FCEEEE', color: '#991B1B', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.75rem', fontWeight: 800, flexShrink: 0 }}>
+              <div style={{ display: 'flex', gap: '14px', alignItems: 'flex-start' }}>
+                <span style={{ width: '26px', height: '26px', borderRadius: '50%', backgroundColor: '#FCEEEE', color: '#991B1B', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.78rem', fontWeight: 800, flexShrink: 0, marginTop: '1px' }}>
                   2
                 </span>
                 <div>
-                  <strong style={{ fontSize: '0.88rem', color: '#231418', display: 'block' }}>Write on Physical Notebook Paper:</strong>
-                  <span style={{ fontSize: '0.82rem', color: '#594A4D', lineHeight: 1.45 }}>
+                  <strong style={{ fontSize: '0.92rem', color: '#231418', display: 'block', marginBottom: '3px' }}>Write on Physical Notebook Paper:</strong>
+                  <span style={{ fontSize: '0.86rem', color: '#6E5B52', lineHeight: 1.55, display: 'block' }}>
                     Keep your shorthand pencil and notepad ready. The typing interface is locked during Stage 1 and will only unlock when audio playback finishes.
                   </span>
                 </div>
               </div>
 
-              <div style={{ display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
-                <span style={{ width: '24px', height: '24px', borderRadius: '50%', background: '#FCEEEE', color: '#991B1B', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.75rem', fontWeight: 800, flexShrink: 0 }}>
+              <div style={{ display: 'flex', gap: '14px', alignItems: 'flex-start' }}>
+                <span style={{ width: '26px', height: '26px', borderRadius: '50%', backgroundColor: '#FCEEEE', color: '#991B1B', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.78rem', fontWeight: 800, flexShrink: 0, marginTop: '1px' }}>
                   3
                 </span>
                 <div>
-                  <strong style={{ fontSize: '0.88rem', color: '#231418', display: 'block' }}>Automatic Transition to Stage 2 (Typing):</strong>
-                  <span style={{ fontSize: '0.82rem', color: '#594A4D', lineHeight: 1.45 }}>
+                  <strong style={{ fontSize: '0.92rem', color: '#231418', display: 'block', marginBottom: '3px' }}>Automatic Transition to Stage 2 (Typing):</strong>
+                  <span style={{ fontSize: '0.86rem', color: '#6E5B52', lineHeight: 1.55, display: 'block' }}>
                     Immediately after dictation finishes, the fixed {test?.typingDurationMins || 10}-minute countdown timer will begin automatically. You must type out the contents of your physical paper.
                   </span>
                 </div>
               </div>
 
-              <div style={{ display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
-                <span style={{ width: '24px', height: '24px', borderRadius: '50%', background: '#FCEEEE', color: '#991B1B', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.75rem', fontWeight: 800, flexShrink: 0 }}>
+              <div style={{ display: 'flex', gap: '14px', alignItems: 'flex-start' }}>
+                <span style={{ width: '26px', height: '26px', borderRadius: '50%', backgroundColor: '#FCEEEE', color: '#991B1B', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.78rem', fontWeight: 800, flexShrink: 0, marginTop: '1px' }}>
                   4
                 </span>
                 <div>
-                  <strong style={{ fontSize: '0.88rem', color: '#231418', display: 'block' }}>Anti-Tamper Server Time Validation:</strong>
-                  <span style={{ fontSize: '0.82rem', color: '#594A4D', lineHeight: 1.45 }}>
+                  <strong style={{ fontSize: '0.92rem', color: '#231418', display: 'block', marginBottom: '3px' }}>Anti-Tamper Server Time Validation:</strong>
+                  <span style={{ fontSize: '0.86rem', color: '#6E5B52', lineHeight: 1.55, display: 'block' }}>
                     The timer is validated on the backend. Refreshing the browser or switching tabs will not reset the audio or grant extra typing time.
                   </span>
                 </div>
               </div>
             </div>
           </div>
-
-          {/* Action Buttons */}
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '1rem', paddingTop: '1.5rem', borderTop: '1px solid rgba(0,0,0,0.06)' }}>
-            <button
-              type="button"
-              onClick={onBackToVault}
-              style={{
-                background: '#FFFFFF',
-                border: '1px solid rgba(0,0,0,0.12)',
-                color: '#475569',
-                padding: '0.75rem 1.5rem',
-                borderRadius: '10px',
-                fontSize: '0.88rem',
-                fontWeight: 700,
-                cursor: 'pointer'
-              }}
-            >
-              Cancel
-            </button>
-
-            <button
-              type="button"
-              onClick={handleStartAssessment}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '8px',
-                background: '#231418',
-                border: '1px solid #231418',
-                color: '#FAF6F0',
-                padding: '0.75rem 2rem',
-                borderRadius: '9999px',
-                fontSize: '0.9rem',
-                fontWeight: 600,
-                cursor: 'pointer',
-                boxShadow: '0 4px 14px rgba(35, 20, 24, 0.18)'
-              }}
-            >
-              <Play size={16} fill="#FFFFFF" />
-              <span>Start Assessment</span>
-            </button>
           </div>
         </div>
       )}
@@ -613,150 +848,382 @@ export default function AudioDictationAssessment({
       {/* =================================================================== */}
       {stage === 'listening' && (
         <div style={{
-          maxWidth: '860px',
-          margin: '0 auto',
-          width: '100%',
-          background: '#FFFFFF',
-          borderRadius: '16px',
-          border: '1px solid rgba(0,0,0,0.08)',
-          padding: '2.5rem',
-          boxShadow: '0 4px 20px rgba(0,0,0,0.04)',
-          boxSizing: 'border-box',
-          textAlign: 'center'
+          flex: 1,
+          minHeight: 0,
+          display: 'flex',
+          alignItems: 'center',
+          width: '100%'
         }}>
-          {/* Live Audio Status Beacon */}
           <div style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '8px',
-            padding: '6px 14px',
-            borderRadius: '999px',
-            background: 'rgba(239, 68, 68, 0.08)',
-            border: '1px solid rgba(239, 68, 68, 0.25)',
-            color: '#DC2626',
-            fontSize: '0.75rem',
-            fontWeight: 800,
-            textTransform: 'uppercase',
-            letterSpacing: '0.5px',
-            marginBottom: '1.5rem'
+            width: '100%',
+            maxWidth: '1280px',
+            margin: '0 auto',
+            display: 'grid',
+            gridTemplateColumns: '1.65fr 1fr',
+            gap: '28px',
+            alignItems: 'stretch',
+            boxSizing: 'border-box'
           }}>
-            <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#EF4444' }} />
-            <span>DICTATION AUDIO PLAYING (EXACTLY ONCE)</span>
-          </div>
-
-          <h2 style={{ fontSize: '1.45rem', fontWeight: 700, color: '#231418', margin: '0 0 0.5rem' }}>
-            Listen Carefully & Write Shorthand Outlines
-          </h2>
-          <p style={{ fontSize: '0.88rem', color: '#594A4D', maxWidth: '520px', margin: '0 auto 2rem', lineHeight: 1.5 }}>
-            Take down outlines in your physical shorthand notepad. Once the recording finishes, the typing stage will activate automatically.
-          </p>
-
-          {/* Animated Audio Equalizer Waveform */}
-          <div style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: '4px',
-            height: '80px',
-            marginBottom: '2rem',
-            padding: '1rem',
-            background: '#FAF7F2',
-            borderRadius: '14px',
-            border: '1px solid #E8DFD3'
-          }}>
-            {Array.from({ length: 48 }).map((_, i) => {
-              const progress = audioCurrentTime / (audioDuration || 1);
-              const barProgress = i / 48;
-              const isPast = barProgress <= progress;
-              const waveHeight = Math.sin(i * 0.4 + audioCurrentTime * 3) * 35 + 45;
-
-              return (
-                <div
-                  key={i}
-                  style={{
-                    width: '6px',
-                    height: `${waveHeight}%`,
-                    borderRadius: '3px',
-                    background: isPast ? '#991B1B' : '#E5DBD0',
-                    transition: 'height 0.1s ease, background 0.2s ease'
-                  }}
-                />
-              );
-            })}
-          </div>
-
-          {/* Progress Bar & Clock */}
-          <div style={{ maxWidth: '480px', margin: '0 auto 2rem' }}>
+            {/* Left Column — Main Dictation Audio Stage */}
             <div style={{
-              width: '100%',
-              height: '8px',
-              borderRadius: '999px',
-              background: '#EFE7DC',
-              overflow: 'hidden',
-              marginBottom: '0.75rem'
+              backgroundColor: '#FAF7F2',
+              border: '1px solid #E8DFD3',
+              borderRadius: '20px',
+              padding: '28px 32px',
+              boxSizing: 'border-box',
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'space-between',
+              gap: '22px'
             }}>
+              {/* Top Status & Instructions */}
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '10px' }}>
+                <div style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                  padding: '6px 14px',
+                  borderRadius: '9999px',
+                  backgroundColor: isPaused ? '#EFE7DC' : '#FCEEEE',
+                  border: isPaused ? '1px solid #DFD2C3' : '1px solid #F2D7D5',
+                  color: isPaused ? '#231418' : '#991B1B',
+                  fontSize: '0.75rem',
+                  fontWeight: 800,
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.06em'
+                }}>
+                  <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: isPaused ? '#231418' : '#991B1B' }} />
+                  <span>{isPaused ? 'DICTATION AUDIO PAUSED' : 'DICTATION AUDIO PLAYING (EXACTLY ONCE)'}</span>
+                </div>
+
+                <h2 style={{ fontSize: '26px', fontWeight: 800, color: '#231418', margin: 0, letterSpacing: '-0.02em', lineHeight: 1.2 }}>
+                  Listen Carefully &amp; Write Shorthand Outlines
+                </h2>
+                <p style={{ fontSize: '0.92rem', color: '#7A675E', margin: 0, lineHeight: 1.5 }}>
+                  Take down outlines in your physical shorthand notepad. Once the recording finishes, the typing stage will activate automatically.
+                </p>
+              </div>
+
+              {/* Wide Waveform & Telemetry Strip */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                <div style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: '4px',
+                  height: '124px',
+                  width: '100%',
+                  padding: '16px 20px',
+                  backgroundColor: '#F3ECE1',
+                  borderRadius: '14px',
+                  border: '1px solid #DFD2C3',
+                  boxSizing: 'border-box'
+                }}>
+                  {Array.from({ length: 72 }).map((_, i) => {
+                    const progress = audioCurrentTime / (audioDuration || 1);
+                    const barProgress = i / 72;
+                    const isPast = barProgress <= progress;
+                    const waveHeight = Math.sin(i * 0.35 + audioCurrentTime * 3) * 32 + 50;
+
+                    return (
+                      <div
+                        key={i}
+                        style={{
+                          flex: 1,
+                          maxWidth: '6px',
+                          height: `${waveHeight}%`,
+                          borderRadius: '9999px',
+                          backgroundColor: isPast ? '#991B1B' : '#CFC2B0',
+                          transition: isPaused ? 'none' : 'height 0.1s ease, background-color 0.2s ease'
+                        }}
+                      />
+                    );
+                  })}
+                </div>
+
+                {/* Progress Bar & Prominent Monospace Clocks */}
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                  <div style={{
+                    width: '100%',
+                    height: '7px',
+                    borderRadius: '9999px',
+                    backgroundColor: '#EFE7DC',
+                    overflow: 'hidden'
+                  }}>
+                    <div style={{
+                      height: '100%',
+                      width: `${Math.min(100, (audioCurrentTime / (audioDuration || 1)) * 100)}%`,
+                      backgroundColor: '#991B1B',
+                      borderRadius: '9999px',
+                      transition: isPaused ? 'none' : 'width 0.2s linear'
+                    }} />
+                  </div>
+
+                  <div style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: '12px'
+                  }}>
+                    <span style={{
+                      fontSize: '1.15rem',
+                      fontWeight: 800,
+                      color: '#231418',
+                      fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+                      fontVariantNumeric: 'tabular-nums'
+                    }}>
+                      {formatTime(audioCurrentTime)}
+                    </span>
+
+                    <span style={{
+                      backgroundColor: '#EFE7DC',
+                      border: '1px solid #DFD2C3',
+                      color: '#231418',
+                      padding: '4px 14px',
+                      borderRadius: '9999px',
+                      fontSize: '0.82rem',
+                      fontWeight: 700,
+                      fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+                      fontVariantNumeric: 'tabular-nums'
+                    }}>
+                      {formatTime(Math.max(0, audioDuration - audioCurrentTime))} remaining
+                    </span>
+
+                    <span style={{
+                      fontSize: '1.15rem',
+                      fontWeight: 700,
+                      color: '#7A675E',
+                      fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+                      fontVariantNumeric: 'tabular-nums'
+                    }}>
+                      {formatTime(audioDuration)}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Bottom Control Row */}
               <div style={{
-                height: '100%',
-                width: `${Math.min(100, (audioCurrentTime / (audioDuration || 1)) * 100)}%`,
-                background: '#991B1B',
-                borderRadius: '999px',
-                transition: 'width 0.2s linear'
-              }} />
+                paddingTop: '18px',
+                borderTop: '1px solid #E8DFD3',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '12px'
+              }}>
+                <div style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  flexWrap: 'wrap',
+                  gap: '12px'
+                }}>
+                  <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
+                    <div style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '12px',
+                      backgroundColor: '#EFE7DC',
+                      border: '1px solid #DFD2C3',
+                      padding: '8px 16px',
+                      borderRadius: '9999px'
+                    }}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (isMuted || volume === 0) {
+                            setIsMuted(false);
+                            if (volume === 0) setVolume(0.8);
+                          } else {
+                            setIsMuted(true);
+                          }
+                        }}
+                        style={{ background: 'transparent', border: 'none', cursor: 'pointer', color: '#231418', display: 'flex', padding: 0 }}
+                        aria-label={!isMuted && volume > 0 ? 'Mute audio' : 'Unmute audio'}
+                      >
+                        {!isMuted && volume > 0 ? <Volume2 size={16} /> : <VolumeX size={16} />}
+                      </button>
+                      <input
+                        type="range"
+                        min="0"
+                        max="1"
+                        step="0.05"
+                        value={isMuted ? 0 : volume}
+                        onChange={(e) => {
+                          const nextVol = parseFloat(e.target.value);
+                          setVolume(nextVol);
+                          setIsMuted(nextVol === 0);
+                        }}
+                        style={{ width: '120px', cursor: 'pointer', accentColor: '#231418' }}
+                        aria-label="Volume Control"
+                      />
+                      <span style={{ fontSize: '0.78rem', color: '#231418', fontWeight: 700 }}>Headphone Volume</span>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={handleTogglePauseAudio}
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '8px',
+                        backgroundColor: '#EFE7DC',
+                        color: '#231418',
+                        border: '1px solid #DFD2C3',
+                        borderRadius: '9999px',
+                        padding: '8px 16px',
+                        fontSize: '0.8rem',
+                        fontWeight: 700,
+                        cursor: 'pointer'
+                      }}
+                    >
+                      {isPaused ? <Play size={15} fill="#231418" /> : <Pause size={15} />}
+                      <span>{isPaused ? 'Resume Audio' : 'Pause Audio'}</span>
+                    </button>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={handleSkipListening}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '8px',
+                      backgroundColor: '#231418',
+                      color: '#FAF6F0',
+                      border: '1px solid #231418',
+                      borderRadius: '9999px',
+                      padding: '8px 18px',
+                      fontSize: '0.82rem',
+                      fontWeight: 700,
+                      cursor: 'pointer'
+                    }}
+                  >
+                    <SkipForward size={15} />
+                    <span>Skip Listening</span>
+                  </button>
+                </div>
+
+                <div style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                  fontSize: '0.82rem',
+                  color: '#7A675E',
+                  fontWeight: 500
+                }}>
+                  <ShieldCheck size={16} style={{ color: '#991B1B', flexShrink: 0 }} />
+                  <span>Typing stage will activate automatically when audio completes</span>
+                </div>
+              </div>
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.85rem', fontWeight: 700, color: '#475569', fontFamily: 'monospace' }}>
-              <span>{formatTime(audioCurrentTime)}</span>
-              <span>{formatTime(audioDuration)}</span>
+            {/* Right Column — Session Telemetry & Shorthand Protocol */}
+            <div style={{
+              backgroundColor: '#FAF7F2',
+              border: '1px solid #E8DFD3',
+              borderRadius: '20px',
+              padding: '28px',
+              boxSizing: 'border-box',
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'space-between',
+              gap: '20px'
+            }}>
+              {/* Session Metrics */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                <span style={{ fontSize: '0.72rem', fontWeight: 800, color: '#7A675E', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: '2px' }}>
+                  Session Telemetry
+                </span>
+
+                <div style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  backgroundColor: '#FBF8F3',
+                  border: '1px solid #E8DFD3',
+                  borderRadius: '12px',
+                  padding: '12px 16px'
+                }}>
+                  <span style={{ fontSize: '0.82rem', fontWeight: 600, color: '#7A675E' }}>Target WPM</span>
+                  <strong style={{ fontSize: '1.05rem', fontWeight: 800, color: '#991B1B' }}>
+                    {test?.speed || '80 WPM'}
+                  </strong>
+                </div>
+
+                <div style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  backgroundColor: '#EFE7DC',
+                  border: '1px solid #DFD2C3',
+                  borderRadius: '12px',
+                  padding: '12px 16px'
+                }}>
+                  <span style={{ fontSize: '0.82rem', fontWeight: 600, color: '#7A675E' }}>Passage Word Count</span>
+                  <strong style={{ fontSize: '1.05rem', fontWeight: 800, color: '#231418' }}>
+                    {test?.totalWords || 450} Words
+                  </strong>
+                </div>
+
+                <div style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  backgroundColor: '#FBF8F3',
+                  border: '1px solid #E8DFD3',
+                  borderRadius: '12px',
+                  padding: '12px 16px'
+                }}>
+                  <span style={{ fontSize: '0.82rem', fontWeight: 600, color: '#7A675E' }}>Stage 2 Typing Duration</span>
+                  <strong style={{ fontSize: '1.05rem', fontWeight: 800, color: '#231418' }}>
+                    {test?.typingDurationMins || 10} Mins
+                  </strong>
+                </div>
+              </div>
+
+              {/* Active Examination Protocol */}
+              <div style={{ borderTop: '1px solid #E8DFD3', paddingTop: '18px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                <h3 style={{ fontSize: '0.78rem', fontWeight: 800, color: '#231418', textTransform: 'uppercase', letterSpacing: '0.07em', margin: 0 }}>
+                  Active Examination Protocol
+                </h3>
+
+                <div style={{ display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
+                  <span style={{ width: '24px', height: '24px', borderRadius: '50%', backgroundColor: '#FCEEEE', color: '#991B1B', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.74rem', fontWeight: 800, flexShrink: 0, marginTop: '1px' }}>
+                    1
+                  </span>
+                  <div>
+                    <strong style={{ fontSize: '0.86rem', color: '#231418', display: 'block', marginBottom: '2px' }}>Controlled Dictation Playback</strong>
+                    <span style={{ fontSize: '0.8rem', color: '#6E5B52', lineHeight: 1.45, display: 'block' }}>
+                      Pause or resume audio playback anytime, or skip straight to Stage 2 Typing when ready.
+                    </span>
+                  </div>
+                </div>
+
+                <div style={{ display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
+                  <span style={{ width: '24px', height: '24px', borderRadius: '50%', backgroundColor: '#FCEEEE', color: '#991B1B', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.74rem', fontWeight: 800, flexShrink: 0, marginTop: '1px' }}>
+                    2
+                  </span>
+                  <div>
+                    <strong style={{ fontSize: '0.86rem', color: '#231418', display: 'block', marginBottom: '2px' }}>Physical Shorthand Pad Only</strong>
+                    <span style={{ fontSize: '0.8rem', color: '#6E5B52', lineHeight: 1.45, display: 'block' }}>
+                      Record outlines on physical paper; the digital typing canvas unlocks afterward.
+                    </span>
+                  </div>
+                </div>
+
+                <div style={{ display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
+                  <span style={{ width: '24px', height: '24px', borderRadius: '50%', backgroundColor: '#FCEEEE', color: '#991B1B', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.74rem', fontWeight: 800, flexShrink: 0, marginTop: '1px' }}>
+                    3
+                  </span>
+                  <div>
+                    <strong style={{ fontSize: '0.86rem', color: '#231418', display: 'block', marginBottom: '2px' }}>Automatic Unlock at 00:00</strong>
+                    <span style={{ fontSize: '0.8rem', color: '#6E5B52', lineHeight: 1.45, display: 'block' }}>
+                      Stage 2 transcription and its countdown timer begin automatically once audio ends.
+                    </span>
+                  </div>
+                </div>
+              </div>
             </div>
-          </div>
-
-          {/* Headphone Volume Control */}
-          <div style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '12px',
-            background: '#F8FAFC',
-            border: '1px solid rgba(0,0,0,0.06)',
-            padding: '8px 16px',
-            borderRadius: '10px'
-          }}>
-            <button
-              type="button"
-              onClick={() => setIsMuted(!isMuted)}
-              style={{ background: 'transparent', border: 'none', cursor: 'pointer', color: '#64748B', display: 'flex', padding: 0 }}
-            >
-              {isMuted || volume === 0 ? <VolumeX size={16} /> : <Volume2 size={16} />}
-            </button>
-            <input
-              type="range"
-              min="0"
-              max="1"
-              step="0.05"
-              value={isMuted ? 0 : volume}
-              onChange={(e) => {
-                setVolume(parseFloat(e.target.value));
-                if (isMuted) setIsMuted(false);
-              }}
-              style={{ width: '100px', cursor: 'pointer' }}
-              aria-label="Volume Control"
-            />
-            <span style={{ fontSize: '0.72rem', color: '#64748B', fontWeight: 600 }}>Headphone Volume</span>
-          </div>
-
-          {/* Stage Lock Notice */}
-          <div style={{
-            marginTop: '2.5rem',
-            paddingTop: '1.25rem',
-            borderTop: '1px solid rgba(0,0,0,0.06)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: '6px',
-            fontSize: '0.8rem',
-            color: '#64748B'
-          }}>
-            <ShieldCheck size={15} className="text-emerald-600" />
-            <span>Typing stage will activate automatically when audio completes ({formatTime(Math.max(0, audioDuration - audioCurrentTime))} remaining).</span>
           </div>
         </div>
       )}
@@ -769,20 +1236,17 @@ export default function AudioDictationAssessment({
           display: 'flex',
           flexDirection: 'column',
           flex: 1,
-          maxWidth: '1100px',
+          minHeight: 0,
+          maxWidth: '1280px',
           width: '100%',
           margin: '0 auto',
-          background: '#FFFFFF',
-          borderRadius: '16px',
-          border: '1px solid rgba(0,0,0,0.08)',
-          boxShadow: '0 4px 20px rgba(0,0,0,0.04)',
-          overflow: 'hidden'
+          background: 'transparent'
         }}>
           {/* Top Control Strip */}
           <div style={{
-            padding: '1rem 1.5rem',
-            background: '#F8FAFC',
-            borderBottom: '1px solid rgba(0,0,0,0.06)',
+            padding: '12px 0 18px',
+            background: 'transparent',
+            borderBottom: '1px solid #E8DFD3',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
@@ -795,19 +1259,19 @@ export default function AudioDictationAssessment({
               alignItems: 'center',
               gap: '10px',
               padding: '6px 14px',
-              borderRadius: '10px',
-              background: timeLeft < 120 ? '#FEF2F2' : '#FFFFFF',
-              border: timeLeft < 120 ? '1px solid rgba(220, 38, 38, 0.3)' : '1px solid rgba(0,0,0,0.08)'
+              borderRadius: '12px',
+              background: timeLeft < 120 ? '#FCEEEE' : '#FAF7F2',
+              border: timeLeft < 120 ? '1px solid #EED2D2' : '1px solid #DFD2C3'
             }}>
-              <Clock size={18} color={timeLeft < 120 ? '#DC2626' : '#0F172A'} />
+              <Clock size={18} color={timeLeft < 120 ? '#991B1B' : '#231418'} />
               <div>
-                <span style={{ display: 'block', fontSize: '0.65rem', fontWeight: 700, textTransform: 'uppercase', color: timeLeft < 120 ? '#DC2626' : '#64748B' }}>
+                <span style={{ display: 'block', fontSize: '0.65rem', fontWeight: 700, textTransform: 'uppercase', color: timeLeft < 120 ? '#991B1B' : '#7A675E' }}>
                   Remaining Time
                 </span>
                 <strong style={{
-                  fontSize: '1.25rem',
+                  fontSize: '1.2rem',
                   fontWeight: 800,
-                  color: timeLeft < 120 ? '#DC2626' : '#0F172A',
+                  color: timeLeft < 120 ? '#991B1B' : '#231418',
                   fontFamily: 'monospace'
                 }}>
                   {formatTime(timeLeft)}
@@ -816,49 +1280,71 @@ export default function AudioDictationAssessment({
             </div>
 
             {/* Live Metrics: Words Typed & Characters */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '1.25rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '1.5rem' }}>
               <div>
-                <span style={{ display: 'block', fontSize: '0.68rem', color: '#64748B', fontWeight: 700, textTransform: 'uppercase' }}>Words Typed</span>
-                <strong style={{ fontSize: '1.1rem', color: '#0F172A', fontWeight: 800 }}>{wordCount}</strong>
+                <span style={{ display: 'block', fontSize: '0.68rem', color: '#7A675E', fontWeight: 700, textTransform: 'uppercase' }}>Words Typed</span>
+                <strong style={{ fontSize: '1.15rem', color: '#231418', fontWeight: 800 }}>{wordCount}</strong>
               </div>
-              <div style={{ height: '24px', width: '1px', background: 'rgba(0,0,0,0.08)' }} />
+              <div style={{ height: '24px', width: '1px', background: '#E2D5C5' }} />
               <div>
-                <span style={{ display: 'block', fontSize: '0.68rem', color: '#64748B', fontWeight: 700, textTransform: 'uppercase' }}>Characters</span>
-                <strong style={{ fontSize: '1.1rem', color: '#0F172A', fontWeight: 800 }}>{charCount}</strong>
+                <span style={{ display: 'block', fontSize: '0.68rem', color: '#7A675E', fontWeight: 700, textTransform: 'uppercase' }}>Characters</span>
+                <strong style={{ fontSize: '1.15rem', color: '#231418', fontWeight: 800 }}>{charCount}</strong>
               </div>
             </div>
 
-            {/* Submit Action */}
-            <button
-              type="button"
-              onClick={() => setShowSubmitModal(true)}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '8px',
-                background: '#0F172A',
-                border: '1px solid #0F172A',
-                color: '#FFFFFF',
-                padding: '0.65rem 1.5rem',
-                borderRadius: '10px',
-                fontSize: '0.85rem',
-                fontWeight: 800,
-                cursor: 'pointer',
-                boxShadow: '0 2px 8px rgba(15,23,42,0.15)'
-              }}
-            >
-              <Send size={14} />
-              <span>Submit Assessment</span>
-            </button>
+            {/* Stage 2 Actions: Listen Audio & Submit Assessment */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                onClick={handleReturnToAudio}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                  backgroundColor: '#EFE7DC',
+                  color: '#231418',
+                  border: '1px solid #DFD2C3',
+                  borderRadius: '9999px',
+                  padding: '8px 16px',
+                  fontSize: '0.85rem',
+                  fontWeight: 700,
+                  cursor: 'pointer'
+                }}
+              >
+                <Headphones size={15} />
+                <span>Listen Audio</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setShowSubmitModal(true)}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                  background: '#231418',
+                  border: 'none',
+                  color: '#FAF6F0',
+                  padding: '0.7rem 1.65rem',
+                  borderRadius: '9999px',
+                  fontSize: '0.85rem',
+                  fontWeight: 700,
+                  cursor: 'pointer'
+                }}
+              >
+                <Send size={14} />
+                <span>Submit Assessment</span>
+              </button>
+            </div>
           </div>
 
           {/* Clean Distraction-Free Typing Canvas */}
-          <div style={{ padding: '1.5rem', flex: 1, display: 'flex', flexDirection: 'column' }}>
+          <div style={{ padding: '16px 0', flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.75rem' }}>
-              <span style={{ fontSize: '0.78rem', color: '#64748B', fontWeight: 600 }}>
+              <span style={{ fontSize: '0.82rem', color: '#7A675E', fontWeight: 600 }}>
                 Transcribe your physical shorthand notepad into the field below:
               </span>
-              <span style={{ fontSize: '0.72rem', color: '#10B981', fontWeight: 700 }}>
+              <span style={{ fontSize: '0.75rem', color: '#7A675E', fontWeight: 600 }}>
                 ✓ Auto-saving draft
               </span>
             </div>
@@ -875,40 +1361,40 @@ export default function AudioDictationAssessment({
               autoCapitalize="off"
               style={{
                 flex: 1,
-                minHeight: '380px',
+                minHeight: 0,
                 width: '100%',
-                padding: '1.25rem',
-                fontSize: '1.05rem',
-                lineHeight: 1.65,
-                color: '#0F172A',
-                background: '#FFFFFF',
-                border: '1.5px solid rgba(0,0,0,0.1)',
-                borderRadius: '12px',
+                padding: '24px 28px',
+                fontSize: '18px',
+                lineHeight: 1.75,
+                color: '#231418',
+                background: '#FAF7F2',
+                border: '1px solid #DFD2C3',
+                borderRadius: '16px',
                 outline: 'none',
-                resize: 'vertical',
+                resize: 'none',
                 boxSizing: 'border-box',
-                fontFamily: selectedFont === 'kruti' ? "'Kruti Dev 010', monospace" : 'monospace'
+                fontFamily: selectedFont === 'kruti' ? "'Kruti Dev 010', monospace" : "'JetBrains Mono', ui-monospace, monospace"
               }}
             />
           </div>
 
           {/* Anti-cheat & Security Footer */}
           <div style={{
-            padding: '0.75rem 1.5rem',
-            background: '#F8FAFC',
-            borderTop: '1px solid rgba(0,0,0,0.06)',
+            padding: '12px 0 0',
+            background: '#FBF8F3',
+            borderTop: '1px solid #E8DFD3',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            fontSize: '0.74rem',
-            color: '#64748B'
+            fontSize: '0.76rem',
+            color: '#7A675E'
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <ShieldCheck size={14} className="text-emerald-600" />
+              <ShieldCheck size={14} style={{ color: '#991B1B' }} />
               <span>Assessment session protected. Assessment auto-submits when timer hits 00:00.</span>
             </div>
             {tabSwitchWarnings > 0 && (
-              <span style={{ color: '#DC2626', fontWeight: 700 }}>
+              <span style={{ background: '#FCEEEE', color: '#991B1B', padding: '3px 10px', borderRadius: '9999px', fontWeight: 700 }}>
                 ⚠ Tab switches detected: {tabSwitchWarnings}
               </span>
             )}

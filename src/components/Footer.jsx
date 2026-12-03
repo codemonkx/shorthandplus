@@ -151,7 +151,7 @@ export default function Footer({ onOpenCheckout, setCurrentTab, onOpenLegal }) {
               <li>
                 <button 
                   type="button" 
-                  onClick={() => handleNav('dashboard')}
+                  onClick={() => handleNav('online-classes')}
                   className="sp-footer-link-btn"
                   style={{ color: '#B8A5AA' }}
                 >

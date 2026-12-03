@@ -9,6 +9,8 @@ import AdmissionModal from './components/AdmissionModal';
 import FloatingContactDock from './components/FloatingContactDock';
 import ProfileSettingsModal from './components/ProfileSettingsModal';
 import LegalPolicyModal from './components/LegalPolicyModal';
+import EditorialToast from './components/EditorialToast';
+import EditorialConfirmModal from './components/EditorialConfirmModal';
 import LandingPage from './views/LandingPage';
 import { ScrollProgressBar } from './components/MotionPrimitives';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -19,7 +21,6 @@ const ExamEngine = lazy(() => import('./components/ExamEngine'));
 const EvaluationResult = lazy(() => import('./components/EvaluationResult'));
 const AudioDictationAssessment = lazy(() => import('./components/AudioDictationAssessment'));
 
-import DashboardView from './views/DashboardView';
 import StenoTestsPage from './views/StenoTestsPage';
 import TypingTestsPage from './views/TypingTestsPage';
 import ResultsHistoryPage from './views/ResultsHistoryPage';
@@ -65,7 +66,7 @@ const tabToPath = (tab) => {
   if (!tab || tab === 'landing') return '/';
   if (tab === 'tests' || tab === 'steno-vault') return '/tests';
   if (tab === 'typing-studio') return '/typing';
-  if (tab === 'online-classes') return '/online-classes';
+  if (tab === 'online-classes' || tab === 'dashboard') return '/online-classes';
   return `/${tab}`;
 };
 
@@ -74,8 +75,7 @@ const pathToTab = (pathname) => {
   if (!clean || clean === 'landing') return 'landing';
   if (clean === 'tests' || clean === 'dictation' || clean === 'steno-vault') return 'tests';
   if (clean === 'typing' || clean === 'typing-studio') return 'typing-studio';
-  if (clean === 'leaderboard') return 'dashboard';
-  if (clean === 'bulletin') return 'dashboard';
+  if (clean === 'dashboard' || clean === 'leaderboard' || clean === 'bulletin') return 'online-classes';
   if (clean === 'online-class' || clean === 'online-classes') return 'online-classes';
   const validTabs = [
     'courses', 
@@ -83,7 +83,6 @@ const pathToTab = (pathname) => {
     'online-classes',
     'about', 
     'admin', 
-    'dashboard', 
     'tests',
     'steno-vault', 
     'typing-studio', 
@@ -453,27 +452,29 @@ export default function App() {
 
   // Sync tab changes with browser URL and browser history (HTML5 History API)
   const setCurrentTab = (newTab, replace = false) => {
-    _setCurrentTab(newTab);
-    const targetPath = tabToPath(newTab);
+    const normalizedTab = newTab === 'dashboard' ? 'online-classes' : newTab;
+    _setCurrentTab(normalizedTab);
+    const targetPath = tabToPath(normalizedTab);
     if (window.location.pathname !== targetPath) {
       if (replace) {
-        window.history.replaceState({ tab: newTab }, '', targetPath);
+        window.history.replaceState({ tab: normalizedTab }, '', targetPath);
       } else {
-        window.history.pushState({ tab: newTab }, '', targetPath);
+        window.history.pushState({ tab: normalizedTab }, '', targetPath);
       }
     }
   };
 
   // Listen for browser Back and Forward navigation buttons (popstate)
   useEffect(() => {
-    // Record initial history state if not present
-    if (!window.history.state) {
-      window.history.replaceState({ tab: currentTab }, '', tabToPath(currentTab));
+    // Normalize initial history state and redirect aliases (e.g. /dashboard -> /online-classes)
+    const targetInitialPath = tabToPath(currentTab);
+    if (!window.history.state || window.location.pathname !== targetInitialPath) {
+      window.history.replaceState({ tab: currentTab }, '', targetInitialPath);
     }
 
     const handlePopState = (event) => {
       if (event.state && event.state.tab) {
-        _setCurrentTab(event.state.tab);
+        _setCurrentTab(event.state.tab === 'dashboard' ? 'online-classes' : event.state.tab);
       } else {
         _setCurrentTab(pathToTab(window.location.pathname));
       }
@@ -493,7 +494,7 @@ export default function App() {
       }
     } catch {}
     setUser(u);
-    setCurrentTab(u?.role === 'admin' ? 'admin' : 'dashboard');
+    setCurrentTab(u?.role === 'admin' ? 'admin' : 'online-classes');
     setAuthModalOpen(false);
   };
 
@@ -611,7 +612,7 @@ export default function App() {
   const handleExitExam = (toDashboard = false) => {
     setExamStage(null);
     if (toDashboard) {
-      setCurrentTab('dashboard');
+      setCurrentTab('online-classes');
     } else {
       setCurrentTab(returnTab || 'tests');
     }
@@ -670,6 +671,7 @@ export default function App() {
     }));
   };
 
+  const renderAppMode = () => {
   // Full-Screen Exam Modes
   if (examStage === 'dictation') {
     return (
@@ -865,7 +867,7 @@ export default function App() {
   // MODE C: Director & Institute Administration Console
   if (currentTab === 'admin') {
     if (user && user.role === 'student') {
-      setCurrentTab('dashboard');
+      setCurrentTab('online-classes');
       return null;
     }
 
@@ -938,21 +940,7 @@ export default function App() {
 
         <main className="saas-content-area" style={{ backgroundColor: '#FBF8F3' }}>
           <Suspense fallback={<LoadingFallback />}>
-            {currentTab === 'dashboard' && (
-              <DashboardView
-                user={user}
-                onStartTest={handleStartStenoTest}
-                onViewResult={handleViewResult}
-                onNavigate={(tab) => setCurrentTab(tab)}
-                stenoTests={stenoTests}
-                typingTests={typingTests}
-                transactions={transactions}
-                onOpenCheckout={handleOpenCheckoutWithPlan}
-                onlineClasses={onlineClasses}
-              />
-            )}
-
-            {currentTab === 'online-classes' && (
+            {(currentTab === 'online-classes' || currentTab === 'dashboard') && (
               <OnlineClassView
                 user={user}
                 onStartTest={handleStartStenoTest}
@@ -991,6 +979,7 @@ export default function App() {
 
             {(currentTab === 'pricing' || currentTab === 'courses') && (
               <PricingPassesView
+                user={user}
                 courses={academyCourses}
                 onSelectPlan={handleOpenCheckoutWithPlan}
                 onOpenCheckout={() => handleOpenCheckoutWithPlan()}
@@ -1045,5 +1034,14 @@ export default function App() {
         onClose={() => setLegalModalOpen(false)}
       />
     </div>
+  );
+  };
+
+  return (
+    <>
+      {renderAppMode()}
+      <EditorialToast />
+      <EditorialConfirmModal />
+    </>
   );
 }

@@ -6,8 +6,7 @@ import {
   FileText, 
   ShieldCheck, 
   Plus, 
-  Search, 
-  Filter, 
+  Search,
   ArrowUpRight, 
   CheckCircle2, 
   Clock, 
@@ -65,6 +64,9 @@ import {
   ChevronRight
 } from 'lucide-react';
 import CustomSelect from '../components/CustomSelect';
+import EditorialSelect from '../components/EditorialSelect';
+import { showEditorialToast } from '../components/EditorialToast';
+import { showEditorialConfirm } from '../components/EditorialConfirmModal';
 import { STENO_TESTS, TYPING_TESTS, PRICING_PLANS, INITIAL_ACADEMY_COURSES } from '../data/mockData';
 import api, { setToken } from '../services/api';
 import confetti from 'canvas-confetti';
@@ -360,8 +362,37 @@ export default function AdminPortalView({
   const [newClassStartTime, setNewClassStartTime] = useState('8:30 AM');
   const [newClassDurationMins, setNewClassDurationMins] = useState(60);
   const [newClassShift, setNewClassShift] = useState('Morning Core Batch');
-  const [newClassTime, setNewClassTime] = useState('8:30 AM – 10:30 AM');
   const [newClassSpeed, setNewClassSpeed] = useState('80 WPM Standard');
+
+  const formatComputedScheduleRange = (startTimeStr, durationMinsVal) => {
+    const mins = Math.max(15, Number(durationMinsVal) || 60);
+    const match = String(startTimeStr || '').trim().match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+    if (!match) {
+      return `${startTimeStr || '8:30 AM'} (${mins}m)`;
+    }
+    let hours = parseInt(match[1], 10);
+    const minutes = parseInt(match[2], 10);
+    const period = match[3].toUpperCase();
+    if (period === 'PM' && hours !== 12) hours += 12;
+    if (period === 'AM' && hours === 12) hours = 0;
+    const totalStart = hours * 60 + minutes;
+    const totalEnd = (totalStart + mins) % (24 * 60);
+    const endH24 = Math.floor(totalEnd / 60);
+    const endM = totalEnd % 60;
+    const endPeriod = endH24 >= 12 ? 'PM' : 'AM';
+    const endH12 = endH24 % 12 === 0 ? 12 : endH24 % 12;
+    return `${match[1]}:${match[2]} ${period} – ${endH12}:${String(endM).padStart(2, '0')} ${endPeriod}`;
+  };
+
+  const formatDurationLabel = (durationMinsVal) => {
+    const mins = Math.max(15, Number(durationMinsVal) || 60);
+    if (mins >= 60) {
+      return mins % 60 === 0
+        ? `${mins / 60} ${mins === 60 ? 'hr' : 'hrs'}`
+        : `${(mins / 60).toFixed(1)} hrs`;
+    }
+    return `${mins} mins`;
+  };
   const [newClassInstructor, setNewClassInstructor] = useState('Shadab Sir');
   const [newClassMeetingId, setNewClassMeetingId] = useState('');
   const [newClassPasscode, setNewClassPasscode] = useState('');
@@ -378,33 +409,63 @@ export default function AdminPortalView({
       const targetUrl = item.meetUrl || item.googleMeetUrl || (item.meetCode ? `https://meet.google.com/${item.meetCode}` : 'https://meet.google.com/new');
       window.open(targetUrl, '_blank');
     } catch (err) {
-      alert(`Failed to start class: ${err.message}`);
+      showEditorialToast({
+        title: 'Failed to Start Class',
+        message: err.message || 'Unable to start this live class session.',
+        variant: 'warning'
+      });
     }
   };
 
   const handleCompleteClassAction = async (classId) => {
-    if (!window.confirm('Mark this live class as Completed? The session will end and move to completed archives.')) return;
+    const confirmed = await showEditorialConfirm({
+      title: 'Complete Live Class',
+      subtitle: 'End active session & archive',
+      message: 'Mark this live class as Completed? The session will end and move to completed archives.',
+      confirmLabel: 'Mark Completed',
+      cancelLabel: 'Keep Active',
+      variant: 'primary'
+    });
+    if (!confirmed) return;
     try {
       if (onCompleteOnlineClass) {
         await onCompleteOnlineClass(classId);
       }
-      alert('Class marked as completed!');
+      showEditorialToast({
+        title: 'Class Completed',
+        message: 'Class has been marked as completed and archived.',
+        variant: 'success'
+      });
     } catch (err) {
-      alert(`Failed to complete class: ${err.message}`);
+      showEditorialToast({
+        title: 'Failed to Complete Class',
+        message: err.message || 'Could not update class status.',
+        variant: 'warning'
+      });
     }
   };
 
   const handleConfirmCancelClass = async () => {
     if (!cancelModalClass) return;
+    const targetClass = cancelModalClass;
+    const reason = cancelReasonText || 'Class cancelled by teacher due to schedule adjustment.';
+    setCancelModalClass(null);
+    setCancelReasonText('');
     try {
       if (onCancelOnlineClass) {
-        await onCancelOnlineClass(cancelModalClass.id, cancelReasonText || 'Class cancelled by teacher due to schedule adjustment.');
+        await onCancelOnlineClass(targetClass.id, reason);
       }
-      setCancelModalClass(null);
-      setCancelReasonText('');
-      alert('Class has been cancelled and enrolled students notified.');
+      showEditorialToast({
+        title: 'Live Class Cancelled',
+        message: 'Class has been cancelled and enrolled students have been notified.',
+        variant: 'warning'
+      });
     } catch (err) {
-      alert(`Failed to cancel class: ${err.message}`);
+      showEditorialToast({
+        title: 'Cancellation Failed',
+        message: err.message || 'Failed to cancel class.',
+        variant: 'warning'
+      });
     }
   };
 
@@ -417,7 +478,6 @@ export default function AdminPortalView({
       setNewClassStartTime('8:30 AM');
       setNewClassDurationMins(120);
       setNewClassShift('Morning Core Batch');
-      setNewClassTime('8:30 AM – 10:30 AM');
       setNewClassSpeed('80 WPM Standard');
       setNewClassInstructor('Shadab Sir');
       setNewClassMeetingId('https://meet.google.com/new');
@@ -434,7 +494,6 @@ export default function AdminPortalView({
       setNewClassStartTime('3:00 PM');
       setNewClassDurationMins(90);
       setNewClassShift('Afternoon Judicial Series');
-      setNewClassTime('3:00 PM – 4:30 PM');
       setNewClassSpeed('100 WPM Judicial');
       setNewClassInstructor('Shadab Sir');
       setNewClassMeetingId('https://meet.google.com/new');
@@ -451,7 +510,6 @@ export default function AdminPortalView({
       setNewClassStartTime('5:30 PM');
       setNewClassDurationMins(60);
       setNewClassShift('Evening Executive Bench');
-      setNewClassTime('5:30 PM – 6:30 PM');
       setNewClassSpeed('120 - 140 WPM Elite');
       setNewClassInstructor('Senior Court Master');
       setNewClassMeetingId('https://meet.google.com/new');
@@ -466,7 +524,11 @@ export default function AdminPortalView({
   const handlePublishOnlineClass = async (e) => {
     e.preventDefault();
     if (!newClassTitle.trim()) {
-      alert('Please fill in Class Title.');
+      showEditorialToast({
+        title: 'Missing Class Title',
+        message: 'Please fill in Class Title before publishing.',
+        variant: 'warning'
+      });
       return;
     }
 
@@ -482,7 +544,7 @@ export default function AdminPortalView({
       startTime: newClassStartTime,
       durationMins: Number(newClassDurationMins) || 60,
       shift: newClassShift,
-      time: `${newClassStartTime} (${newClassDurationMins}m)`,
+      time: formatComputedScheduleRange(newClassStartTime, newClassDurationMins),
       instructor: newClassInstructor,
       instructorRole: 'Faculty Director • stenoplus.in@gmail.com',
       speed: newClassSpeed,
@@ -504,9 +566,19 @@ export default function AdminPortalView({
         await onCreateOnlineClass(payload);
       }
       setNewClassModalOpen(false);
-      alert(newClassIsLive ? '🚀 Class created and broadcasted LIVE on Google Meet!' : '📅 Live class batch successfully scheduled!');
+      showEditorialToast({
+        title: newClassIsLive ? 'Class Broadcasted Live' : 'Live Class Scheduled',
+        message: newClassIsLive
+          ? 'Class created and broadcasted LIVE on Google Meet.'
+          : 'Live class batch successfully scheduled.',
+        variant: 'success'
+      });
     } catch (err) {
-      alert(`Failed to schedule class: ${err.message}`);
+      showEditorialToast({
+        title: 'Scheduling Failed',
+        message: `Failed to schedule class: ${err.message}`,
+        variant: 'warning'
+      });
     }
   };
 
@@ -641,9 +713,22 @@ export default function AdminPortalView({
     } : a));
   };
 
-  const handleDeleteAlert = (id) => {
-    if (window.confirm('Are you sure you want to remove this recruitment alert?')) {
+  const handleDeleteAlert = async (id) => {
+    const confirmed = await showEditorialConfirm({
+      title: 'Remove Recruitment Alert',
+      subtitle: 'Bulletin board update',
+      message: 'Are you sure you want to remove this recruitment alert?',
+      confirmLabel: 'Remove Alert',
+      cancelLabel: 'Cancel',
+      variant: 'danger'
+    });
+    if (confirmed) {
       setExamAlerts(examAlerts.filter(a => a.id !== id));
+      showEditorialToast({
+        title: 'Alert Removed',
+        message: 'Recruitment alert has been removed.',
+        variant: 'success'
+      });
     }
   };
 
@@ -673,14 +758,31 @@ export default function AdminPortalView({
     });
   };
 
-  const handleDeleteDiploma = (id) => {
-    if (window.confirm('Are you sure you want to delete this diploma certificate record?')) {
+  const handleDeleteDiploma = async (id) => {
+    const confirmed = await showEditorialConfirm({
+      title: 'Delete Diploma Record',
+      subtitle: 'Permanent certificate record action',
+      message: 'Are you sure you want to delete this diploma certificate record?',
+      confirmLabel: 'Delete Record',
+      cancelLabel: 'Cancel',
+      variant: 'danger'
+    });
+    if (confirmed) {
       setDiplomas(diplomas.filter(d => d.id !== id));
+      showEditorialToast({
+        title: 'Diploma Deleted',
+        message: 'Diploma certificate record has been removed.',
+        variant: 'success'
+      });
     }
   };
 
   const handleDownloadDiploma = (dip) => {
-    alert(`Official Certificate generated for ${dip.studentName} (${dip.rollNo}) - ${dip.program}. Certificate ID: ${dip.id}`);
+    showEditorialToast({
+      title: 'Certificate Generated',
+      message: `${dip.studentName} (${dip.rollNo}) • ${dip.program} (ID: ${dip.id})`,
+      variant: 'success'
+    });
   };
 
   const filteredAlerts = examAlerts.filter(a => {
@@ -812,13 +914,26 @@ export default function AdminPortalView({
     setEditingCourse(null);
   };
 
-  const handleDeleteCourseClick = (courseId, courseTitle) => {
-    if (window.confirm(`Are you sure you want to delete the course "${courseTitle}" from the public catalog?`)) {
+  const handleDeleteCourseClick = async (courseId, courseTitle) => {
+    const confirmed = await showEditorialConfirm({
+      title: 'Delete Course Batch',
+      subtitle: 'Catalog visibility update',
+      message: `Are you sure you want to delete the course "${courseTitle}" from the public catalog?`,
+      confirmLabel: 'Delete Course',
+      cancelLabel: 'Cancel',
+      variant: 'danger'
+    });
+    if (confirmed) {
       if (onDeleteCourse) {
         onDeleteCourse(courseId);
       } else {
         setLocalCourses(prev => prev.filter(c => c.id !== courseId));
       }
+      showEditorialToast({
+        title: 'Course Removed',
+        message: `"${courseTitle}" removed from the catalog.`,
+        variant: 'success'
+      });
     }
   };
 
@@ -857,7 +972,11 @@ export default function AdminPortalView({
     setActiveBroadcastNotice(broadcastNoticeText.trim());
     setBroadcastNoticeText('');
     setIsBroadcastingNotice(false);
-    alert('Notice broadcasted! All online students will see this banner immediately.');
+    showEditorialToast({
+      title: 'Notice Broadcasted',
+      message: 'All online students will see this banner immediately.',
+      variant: 'success'
+    });
   };
 
   const handleClearNotice = () => {
@@ -888,7 +1007,11 @@ export default function AdminPortalView({
       if (onToggleLiveOnlineClass && !existing.isLive) {
         onToggleLiveOnlineClass(existing.id);
       }
-      alert(`Live broadcast session "${existing.title}" is already on air!`);
+      showEditorialToast({
+        title: 'Broadcast Already Active',
+        message: `Live broadcast session "${existing.title}" is already on air.`,
+        variant: 'warning'
+      });
       return;
     }
     const timeNow = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -919,7 +1042,11 @@ export default function AdminPortalView({
       roomNo: 'Google Meet Room #01 (Studio Live)'
     };
     if (onCreateOnlineClass) onCreateOnlineClass(quickBatch);
-    alert('Impromptu Live Class created and launched on air! Students can join right now.');
+    showEditorialToast({
+      title: 'Live Broadcast Started',
+      message: 'Impromptu Live Class created and launched on air. Students can join right now.',
+      variant: 'success'
+    });
   };
 
   const handleSaveEditClass = (e) => {
@@ -929,7 +1056,11 @@ export default function AdminPortalView({
       onUpdateOnlineClass(editingClass);
     }
     setEditingClass(null);
-    alert('Class details successfully updated and synced with students!');
+    showEditorialToast({
+      title: 'Class Updated',
+      message: 'Class details successfully updated and synced with students.',
+      variant: 'success'
+    });
   };
 
   const filteredOnlineClasses = (onlineClasses || []).filter((batch) => {
@@ -1119,7 +1250,11 @@ export default function AdminPortalView({
         });
       }, 1000);
     } catch (err) {
-      alert("Microphone permission was not granted or microphone not detected. You can use 'Upload Audio' or 'Pre-Recorded Sample' instead.");
+      showEditorialToast({
+        title: 'Microphone Unavailable',
+        message: "Microphone permission was not granted or microphone not detected. You can use 'Upload Audio' or 'Pre-Recorded Sample' instead.",
+        variant: 'warning'
+      });
     }
   };
 
@@ -1138,7 +1273,11 @@ export default function AdminPortalView({
   const handleCreateTest = async (e) => {
     e.preventDefault();
     if (!testTitle.trim() || !testPassage.trim()) {
-      alert("Please provide both a Dictation Title and Master Benchmark Passage.");
+      showEditorialToast({
+        title: 'Missing Test Details',
+        message: 'Please provide both a Dictation Title and Master Benchmark Passage.',
+        variant: 'warning'
+      });
       return;
     }
 
@@ -1191,7 +1330,11 @@ export default function AdminPortalView({
     setRecordedBlob(null);
     setIsPlayingPreview(false);
     setTranscriptFileName('');
-    alert(`Success! Test "${newTest.title}" with audio track & master transcript has been configured in the Audio Dictation Vault!`);
+    showEditorialToast({
+      title: 'Dictation Test Configured',
+      message: `Test "${newTest.title}" with audio track and master transcript is now live in the Audio Dictation Vault.`,
+      variant: 'success'
+    });
   };
 
   const handleOpenEditTest = (testItem) => {
@@ -1246,7 +1389,11 @@ export default function AdminPortalView({
     }
 
     setEditingTest(null);
-    alert(`Dictation test "${payload.title}" updated successfully!`);
+    showEditorialToast({
+      title: 'Dictation Test Updated',
+      message: `Dictation test "${payload.title}" updated successfully.`,
+      variant: 'success'
+    });
   };
 
   const handleTogglePublish = async (testItem) => {
@@ -1269,7 +1416,15 @@ export default function AdminPortalView({
   };
 
   const handleDeleteTest = async (id, title) => {
-    if (confirm(`Are you sure you want to permanently delete dictation test "${title}" and all its attempt records?`)) {
+    const confirmed = await showEditorialConfirm({
+      title: 'Delete Dictation Test',
+      subtitle: 'Permanent vault removal',
+      message: `Are you sure you want to permanently delete dictation test "${title}" and all its attempt records?`,
+      confirmLabel: 'Delete Test',
+      cancelLabel: 'Cancel',
+      variant: 'danger'
+    });
+    if (confirmed) {
       try {
         await api.tests.delete(id);
       } catch (err) {
@@ -1280,6 +1435,11 @@ export default function AdminPortalView({
       } else {
         setLocalTests(prev => prev.filter(t => t.id !== id));
       }
+      showEditorialToast({
+        title: 'Dictation Test Deleted',
+        message: `"${title}" has been removed from the vault.`,
+        variant: 'success'
+      });
     }
   };
 
@@ -1322,7 +1482,11 @@ export default function AdminPortalView({
     setNewStudentModalOpen(false);
     setStudentName('');
     setStudentEmail('');
-    alert(`Candidate "${newStudent.name}" enrolled successfully with Roll No ${newStudent.rollNo}!`);
+    showEditorialToast({
+      title: 'Candidate Enrolled',
+      message: `Candidate "${newStudent.name}" enrolled successfully with Roll No ${newStudent.rollNo}.`,
+      variant: 'success'
+    });
   };
 
   const toggleStudentStatus = async (id) => {
@@ -1343,9 +1507,17 @@ export default function AdminPortalView({
         }
         return s;
       }));
-      alert(res.message || "Candidate subscription extended by +30 Days!");
+      showEditorialToast({
+        title: 'Validity Extended',
+        message: res.message || 'Candidate subscription extended by +30 Days.',
+        variant: 'success'
+      });
     } catch (e) {
-      alert(`Failed to extend plan: ${e.message}`);
+      showEditorialToast({
+        title: 'Extension Failed',
+        message: `Failed to extend plan: ${e.message}`,
+        variant: 'warning'
+      });
     }
   };
 
@@ -1354,14 +1526,30 @@ export default function AdminPortalView({
     if (customPass === null) return;
     try {
       const res = await api.admin.resetStudentPassword(id, customPass.trim() || undefined);
-      alert(`Success! Password for ${name} reset to:\n\n${res.tempPassword || customPass}\n\nPlease share this directly with the student.`);
+      showEditorialToast({
+        title: 'Password Reset',
+        message: `Password for ${name} set to ${res.tempPassword || customPass}. Share this directly with the candidate.`,
+        variant: 'success'
+      });
     } catch (e) {
-      alert(`Failed to reset password: ${e.message}`);
+      showEditorialToast({
+        title: 'Password Reset Failed',
+        message: `Failed to reset password: ${e.message}`,
+        variant: 'warning'
+      });
     }
   };
 
   const deleteStudent = async (id, name) => {
-    if (!window.confirm(`Are you sure you want to permanently remove candidate "${name}"?\n\nThis will delete all their records, test attempts, and enrollment history. This action cannot be undone.`)) {
+    const confirmed = await showEditorialConfirm({
+      title: 'Remove Candidate',
+      subtitle: 'Permanent account & history deletion',
+      message: `Are you sure you want to permanently remove candidate "${name}"?\n\nThis will delete all their records, test attempts, and enrollment history. This action cannot be undone.`,
+      confirmLabel: 'Remove Candidate',
+      cancelLabel: 'Keep Candidate',
+      variant: 'danger'
+    });
+    if (!confirmed) {
       return;
     }
     try {
@@ -1372,24 +1560,45 @@ export default function AdminPortalView({
         totalStudents: Math.max(0, (prev.totalStudents || 0) - 1),
         activeSubscriptions: Math.max(0, (prev.activeSubscriptions || 0) - 1)
       } : null);
-      alert(res?.message || `Candidate "${name}" removed successfully.`);
+      showEditorialToast({
+        title: 'Candidate Removed',
+        message: res?.message || `Candidate "${name}" removed successfully.`,
+        variant: 'success'
+      });
     } catch (e) {
       setStudents(prev => prev.filter(s => s.id !== id));
       setBackendStats(prev => prev ? {
         ...prev,
         totalStudents: Math.max(0, (prev.totalStudents || 0) - 1)
       } : null);
-      alert(`Candidate "${name}" removed from candidate roster.`);
+      showEditorialToast({
+        title: 'Candidate Removed',
+        message: `Candidate "${name}" removed from candidate roster.`,
+        variant: 'warning'
+      });
     }
   };
 
-  const deleteTest = (id) => {
-    if (confirm("Are you sure you want to remove this dictation test from the active vault?")) {
+  const deleteTest = async (id) => {
+    const confirmed = await showEditorialConfirm({
+      title: 'Remove Dictation Test',
+      subtitle: 'Active vault update',
+      message: 'Are you sure you want to remove this dictation test from the active vault?',
+      confirmLabel: 'Remove Test',
+      cancelLabel: 'Cancel',
+      variant: 'danger'
+    });
+    if (confirmed) {
       if (onDeleteStenoTest) {
         onDeleteStenoTest(id);
       } else {
         setLocalTests((prev) => prev.filter(t => t.id !== id));
       }
+      showEditorialToast({
+        title: 'Test Removed',
+        message: 'Dictation test removed from the active vault.',
+        variant: 'success'
+      });
     }
   };
 
@@ -1421,7 +1630,11 @@ export default function AdminPortalView({
   const handleCreateTypingTest = (e) => {
     e.preventDefault();
     if (!typingTitle.trim() || !typingPassage.trim()) {
-      alert("Please provide both an Exercise Title and Master Benchmark Passage text.");
+      showEditorialToast({
+        title: 'Missing Exercise Details',
+        message: 'Please provide both an Exercise Title and Master Benchmark Passage text.',
+        variant: 'warning'
+      });
       return;
     }
 
@@ -1458,16 +1671,33 @@ export default function AdminPortalView({
     setTypingFileName('');
     setVaultViewMode('typing');
 
-    alert(`Success! Text-Only Typing Exercise "${newExercise.name}" has been uploaded and published to the Typing Studio!`);
+    showEditorialToast({
+      title: 'Typing Exercise Published',
+      message: `Text-Only Typing Exercise "${newExercise.name}" has been published to the Typing Studio.`,
+      variant: 'success'
+    });
   };
 
-  const deleteTypingTest = (id) => {
-    if (confirm("Are you sure you want to delete this text typing exercise?")) {
+  const deleteTypingTest = async (id) => {
+    const confirmed = await showEditorialConfirm({
+      title: 'Delete Typing Exercise',
+      subtitle: 'Typing Studio vault update',
+      message: 'Are you sure you want to delete this text typing exercise?',
+      confirmLabel: 'Delete Exercise',
+      cancelLabel: 'Cancel',
+      variant: 'danger'
+    });
+    if (confirmed) {
       if (onDeleteTypingTest) {
         onDeleteTypingTest(id);
       } else {
         setLocalTypingTests((prev) => prev.filter(t => t.id !== id));
       }
+      showEditorialToast({
+        title: 'Exercise Deleted',
+        message: 'Text typing exercise has been deleted.',
+        variant: 'success'
+      });
     }
   };
 
@@ -1880,10 +2110,9 @@ export default function AdminPortalView({
 
           {/* Right Action Controls (Clean, Compact & Aligned) */}
           <div className="flex items-center gap-2 shrink-0" style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
-            {/* 1. View Site Link (SPA navigation) */}
             <button 
               type="button"
-              onClick={() => setCurrentTab('landing')}
+              onClick={() => setCurrentTab('online-classes')}
               className="text-xs font-medium text-[#594A4D] hover:text-[#231418] px-3 py-1.5 rounded-full hover:bg-[#EFE7DC]/70 transition-colors inline-flex items-center gap-1.5 whitespace-nowrap font-sans"
               style={{
                 fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
@@ -1908,32 +2137,6 @@ export default function AdminPortalView({
               onMouseLeave={(e) => {
                 e.currentTarget.style.backgroundColor = 'transparent';
                 e.currentTarget.style.color = '#594A4D';
-              }}
-              title="Return to Public Website"
-            >
-              <ArrowLeft size={14} />
-              <span>View Site</span>
-            </button>
-
-            <button 
-              type="button"
-              onClick={() => setCurrentTab('dashboard')}
-              className="text-xs font-medium text-[#594A4D] hover:text-[#231418] px-3 py-1.5 rounded-full hover:bg-[#EFE7DC]/70 transition-colors inline-flex items-center gap-1.5 whitespace-nowrap font-sans"
-              style={{
-                fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
-                fontSize: '12px',
-                fontWeight: 500,
-                color: '#594A4D',
-                backgroundColor: 'transparent',
-                border: 'none',
-                padding: '6px 12px',
-                borderRadius: '9999px',
-                cursor: 'pointer',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                whiteSpace: 'nowrap',
-                transition: 'all 0.15s ease'
               }}
               title="Open Candidate Portal"
             >
@@ -2250,8 +2453,8 @@ export default function AdminPortalView({
             className={`admin-nav-tab ${activeTab === 'overview' ? 'active' : ''}`}
             onClick={() => setActiveTab('overview')}
           >
-            <LayoutDashboard size={16} />
-            <span>Candidate Registry</span>
+            <LayoutDashboard size={15} />
+            <span>Candidates</span>
             <span className="admin-tab-count-pill">{students.length}</span>
           </button>
           <button 
@@ -2259,8 +2462,8 @@ export default function AdminPortalView({
             className={`admin-nav-tab ${activeTab === 'classes' ? 'active' : ''}`}
             onClick={() => setActiveTab('classes')}
           >
-            <Video size={16} />
-            <span>Live Google Meet Classes</span>
+            <Video size={15} />
+            <span>Live Classes</span>
             <span className="admin-tab-count-pill font-mono">
               {onlineClasses.filter(c => c.isLive).length > 0 ? `${onlineClasses.filter(c => c.isLive).length} Live` : onlineClasses.length}
             </span>
@@ -2270,8 +2473,8 @@ export default function AdminPortalView({
             className={`admin-nav-tab ${activeTab === 'courses' ? 'active' : ''}`}
             onClick={() => setActiveTab('courses')}
           >
-            <GraduationCap size={16} />
-            <span>Course Catalog</span>
+            <GraduationCap size={15} />
+            <span>Courses</span>
             <span className="admin-tab-count-pill font-mono">{coursesList.length}</span>
           </button>
           <button 
@@ -2279,8 +2482,8 @@ export default function AdminPortalView({
             className={`admin-nav-tab ${activeTab === 'tests' ? 'active' : ''}`}
             onClick={() => setActiveTab('tests')}
           >
-            <Headphones size={16} />
-            <span>Dictation & Test Vault</span>
+            <Headphones size={15} />
+            <span>Test Vault</span>
             <span className="admin-tab-count-pill">{tests.length + typingTests.length}</span>
           </button>
           <button 
@@ -2288,8 +2491,8 @@ export default function AdminPortalView({
             className={`admin-nav-tab ${activeTab === 'finance' ? 'active' : ''}`}
             onClick={() => setActiveTab('finance')}
           >
-            <CreditCard size={16} />
-            <span>Pass Transactions</span>
+            <CreditCard size={15} />
+            <span>Transactions</span>
             <span className="admin-tab-count-pill">UPI</span>
           </button>
           <button 
@@ -2297,8 +2500,8 @@ export default function AdminPortalView({
             className={`admin-nav-tab ${activeTab === 'announcements' ? 'active' : ''}`}
             onClick={() => setActiveTab('announcements')}
           >
-            <Bell size={16} />
-            <span>Notices & Diplomas</span>
+            <Bell size={15} />
+            <span>Notices &amp; Diplomas</span>
             <span className="admin-tab-count-pill">Govt</span>
           </button>
         </div>
@@ -2308,8 +2511,8 @@ export default function AdminPortalView({
           <div className="saas-card admin-content-card">
             <div className="table-header-control-row">
               <div className="search-filter-pair">
-                <div className="admin-search-box">
-                  <Search size={16} className="text-muted" />
+                <div className="admin-search-box" style={{ borderRadius: '10px' }}>
+                  <Search size={15} style={{ color: '#7A675E', flexShrink: 0 }} />
                   <input 
                     type="text"
                     placeholder="Search candidate by name, roll no, email, exam..."
@@ -2318,21 +2521,17 @@ export default function AdminPortalView({
                   />
                   {searchQuery && <button onClick={() => setSearchQuery('')} className="clear-btn">×</button>}
                 </div>
-                <div className="admin-filter-dropdown">
-                  <CustomSelect
-                    className="filter-custom-select"
-                    value={filterPlan}
-                    onChange={(val) => setFilterPlan(val)}
-                    prefixIcon={<Filter size={15} className="text-muted" />}
-                    options={[
-                      { value: 'All', label: 'All Subscription Plans' },
-                      { value: '12-Month', label: '12-Month Annual' },
-                      { value: '6-Month', label: '6-Month Scholar' },
-                      { value: 'Monthly', label: 'Monthly Pass' },
-                      { value: '1-Day', label: '1-Day Sprint' }
-                    ]}
-                  />
-                </div>
+                <EditorialSelect
+                  value={filterPlan}
+                  onChange={(val) => setFilterPlan(val)}
+                  options={[
+                    { value: 'All', label: 'All Subscription Plans' },
+                    { value: '12-Month', label: '12-Month Annual' },
+                    { value: '6-Month', label: '6-Month Scholar' },
+                    { value: 'Monthly', label: 'Monthly Pass' },
+                    { value: '1-Day', label: '1-Day Sprint' }
+                  ]}
+                />
               </div>
 
               <div className="admin-header-actions-right" style={{ display: 'flex', gap: '0.65rem' }}>
@@ -2340,7 +2539,11 @@ export default function AdminPortalView({
                   type="button"
                   onClick={() => {
                     api.admin.downloadResultsCsv().catch((err) => {
-                      alert(err.message || 'Please log in as Director to export CSV.');
+                      showEditorialToast({
+                        title: 'CSV Export Failed',
+                        message: err.message || 'Please log in as Director to export CSV.',
+                        variant: 'warning'
+                      });
                     });
                   }}
                   className="btn-add-candidate-glow"
@@ -2556,12 +2759,13 @@ export default function AdminPortalView({
                               onClick={() => extendStudentPlan(s.id)}
                               title="Extend validity +30 days (Saved to Database)"
                               style={{ 
-                                padding: '0.28rem 0.65rem', 
-                                fontSize: '0.72rem', 
+                                padding: '5px 10px', 
+                                fontSize: '11.5px', 
                                 borderRadius: '9999px',
                                 backgroundColor: '#F4EFE7',
                                 color: '#594A4D',
-                                border: '1px solid #E5DBD0'
+                                border: '1px solid #E5DBD0',
+                                whiteSpace: 'nowrap'
                               }}
                             >
                               <Clock size={11} />
@@ -2576,8 +2780,9 @@ export default function AdminPortalView({
                                 color: '#594A4D', 
                                 border: '1px solid #DFD4C6', 
                                 borderRadius: '9999px',
-                                padding: '0.28rem 0.65rem', 
-                                fontSize: '0.72rem' 
+                                padding: '5px 10px', 
+                                fontSize: '11.5px',
+                                whiteSpace: 'nowrap'
                               }}
                             >
                               <Key size={11} />
@@ -2588,12 +2793,13 @@ export default function AdminPortalView({
                               onClick={() => toggleStudentStatus(s.id)}
                               title={s.status === 'Active' ? 'Suspend candidate account' : 'Activate candidate account'}
                               style={{ 
-                                padding: '0.28rem 0.65rem', 
-                                fontSize: '0.72rem', 
+                                padding: '5px 10px', 
+                                fontSize: '11.5px', 
                                 borderRadius: '9999px',
                                 backgroundColor: s.status === 'Active' && s.daysRemaining > 0 ? '#FCEEEE' : '#EBF5EF',
                                 color: s.status === 'Active' && s.daysRemaining > 0 ? '#991B1B' : '#1F6B48',
-                                border: `1px solid ${s.status === 'Active' && s.daysRemaining > 0 ? '#EED2D2' : '#CBE3D4'}`
+                                border: `1px solid ${s.status === 'Active' && s.daysRemaining > 0 ? '#EED2D2' : '#CBE3D4'}`,
+                                whiteSpace: 'nowrap'
                               }}
                             >
                               {s.status === 'Active' && s.daysRemaining > 0 ? 'Suspend' : 'Activate'}
@@ -2603,7 +2809,7 @@ export default function AdminPortalView({
                               className="admin-btn-action btn-delete"
                               onClick={() => deleteStudent(s.id, s.name)}
                               title={`Permanently remove ${s.name} from portal`}
-                              style={{ borderRadius: '9999px' }}
+                              style={{ borderRadius: '9999px', padding: '5px 7px' }}
                             >
                               <Trash2 size={11} />
                             </button>
@@ -2626,40 +2832,34 @@ export default function AdminPortalView({
                   justifyContent: 'space-between',
                   flexWrap: 'wrap',
                   gap: '1rem',
-                  padding: '1rem 1.25rem',
-                  marginTop: '0.85rem',
-                  background: '#FAF7F2',
-                  borderRadius: '14px',
-                  border: '1px solid #EDE5DA'
+                  padding: '14px 24px',
+                  marginTop: 0,
+                  background: '#FFFFFF',
+                  borderRadius: '0 0 16px 16px',
+                  border: 'none',
+                  borderTop: '1px solid #EFEAE2'
                 }}
               >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', fontSize: '0.84rem', color: '#594A4D' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', fontSize: '12.5px', color: '#7A675E' }}>
                   <span>
                     Showing <strong style={{ color: '#231418' }}>{candidateStartIndex + 1}–{candidateEndIndex}</strong> of <strong style={{ color: '#231418' }}>{filteredStudents.length}</strong> candidates
                   </span>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                    <span style={{ fontSize: '0.8rem', color: '#8A7B7E' }}>Rows per page:</span>
-                    <select 
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <span style={{ fontSize: '12px', color: '#7A675E' }}>Rows per page:</span>
+                    <EditorialSelect
                       value={candidatePageSize}
-                      onChange={(e) => {
-                        setCandidatePageSize(Number(e.target.value));
+                      onChange={(val) => {
+                        setCandidatePageSize(Number(val));
                         setCandidatePage(1);
                       }}
-                      style={{
-                        padding: '0.3rem 0.65rem',
-                        borderRadius: '9999px',
-                        border: '1px solid #DFD4C6',
-                        background: '#FFFFFF',
-                        fontSize: '0.82rem',
-                        fontWeight: 600,
-                        color: '#231418',
-                        cursor: 'pointer'
-                      }}
-                    >
-                      <option value={10}>10</option>
-                      <option value={20}>20</option>
-                      <option value={50}>50</option>
-                    </select>
+                      menuMinWidth="84px"
+                      placement="up"
+                      options={[
+                        { value: 10, label: '10' },
+                        { value: 20, label: '20' },
+                        { value: 50, label: '50' }
+                      ]}
+                    />
                   </div>
                 </div>
 
@@ -2995,7 +3195,11 @@ export default function AdminPortalView({
                                   if (onStartTypingTest) {
                                     onStartTypingTest(t);
                                   } else {
-                                    alert("Previewing test in typing view");
+                                    showEditorialToast({
+                                      title: 'Typing Preview',
+                                      message: 'Previewing test in typing view.',
+                                      variant: 'success'
+                                    });
                                   }
                                 }}
                                 title="Launch test in Typing Studio"
@@ -3106,40 +3310,34 @@ export default function AdminPortalView({
                   justifyContent: 'space-between',
                   flexWrap: 'wrap',
                   gap: '1rem',
-                  padding: '0.95rem 1.25rem',
-                  marginTop: '0.85rem',
-                  background: '#FAF7F2',
-                  borderRadius: '14px',
-                  border: '1px solid #EDE5DA'
+                  padding: '14px 24px',
+                  marginTop: 0,
+                  background: '#FFFFFF',
+                  borderRadius: '0 0 16px 16px',
+                  border: 'none',
+                  borderTop: '1px solid #EFEAE2'
                 }}
               >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', fontSize: '0.84rem', color: '#594A4D' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', fontSize: '12.5px', color: '#7A675E' }}>
                   <span>
                     Showing <strong style={{ color: '#231418' }}>{txnStartIndex + 1}–{txnEndIndex}</strong> of <strong style={{ color: '#231418' }}>{transactions.length}</strong> transactions
                   </span>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                    <span style={{ fontSize: '0.8rem', color: '#8A7B7E' }}>Rows per page:</span>
-                    <select 
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <span style={{ fontSize: '12px', color: '#7A675E' }}>Rows per page:</span>
+                    <EditorialSelect
                       value={txnPageSize}
-                      onChange={(e) => {
-                        setTxnPageSize(Number(e.target.value));
+                      onChange={(val) => {
+                        setTxnPageSize(Number(val));
                         setTxnPage(1);
                       }}
-                      style={{
-                        padding: '0.3rem 0.65rem',
-                        borderRadius: '9999px',
-                        border: '1px solid #DFD4C6',
-                        background: '#FFFFFF',
-                        fontSize: '0.82rem',
-                        fontWeight: 600,
-                        color: '#231418',
-                        cursor: 'pointer'
-                      }}
-                    >
-                      <option value={10}>10</option>
-                      <option value={20}>20</option>
-                      <option value={50}>50</option>
-                    </select>
+                      menuMinWidth="84px"
+                      placement="up"
+                      options={[
+                        { value: 10, label: '10' },
+                        { value: 20, label: '20' },
+                        { value: 50, label: '50' }
+                      ]}
+                    />
                   </div>
                 </div>
 
@@ -4068,9 +4266,22 @@ export default function AdminPortalView({
                               <button
                                 type="button"
                                 style={{ background: 'transparent', border: 'none', color: '#8A7B7E', cursor: 'pointer', padding: '4px', borderRadius: '9999px' }}
-                                onClick={() => {
-                                  if (confirm(`Delete cancelled class "${item.title}"?`)) {
+                                onClick={async () => {
+                                  const confirmed = await showEditorialConfirm({
+                                    title: 'Delete Cancelled Class',
+                                    subtitle: 'Schedule history cleanup',
+                                    message: `Delete cancelled class "${item.title}"?`,
+                                    confirmLabel: 'Delete Class',
+                                    cancelLabel: 'Cancel',
+                                    variant: 'danger'
+                                  });
+                                  if (confirmed) {
                                     if (onDeleteOnlineClass) onDeleteOnlineClass(item.id);
+                                    showEditorialToast({
+                                      title: 'Class Deleted',
+                                      message: `"${item.title}" removed from schedule history.`,
+                                      variant: 'success'
+                                    });
                                   }
                                 }}
                                 title="Delete Class"
@@ -5304,15 +5515,15 @@ export default function AdminPortalView({
               </div>
 
               {/* Scrollable Body */}
-              <div className="modal-body admin-modal-scrollable-body" style={{ padding: '20px 24px', backgroundColor: '#FBF8F3', overflowY: 'auto', flex: 1, display: 'flex', flexDirection: 'column', gap: '16px' }}>
+              <div className="modal-body admin-modal-scrollable-body" style={{ padding: '18px 24px', backgroundColor: '#FFFFFF', overflowY: 'auto', flex: 1, display: 'flex', flexDirection: 'column', gap: '14px' }}>
                 {/* Row 1: Class Title */}
                 <div>
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#594A4D', marginBottom: '6px' }}>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#7A675E', marginBottom: '5px' }}>
                     Official Live Class Title *
                   </label>
                   <input 
                     type="text" 
-                    style={{ width: '100%', backgroundColor: '#FFFFFF', color: '#231418', border: '1px solid #DFD4C6', borderRadius: '12px', padding: '10px 14px', fontSize: '13.5px', fontWeight: 500, outline: 'none', boxSizing: 'border-box' }}
+                    style={{ width: '100%', backgroundColor: '#FFFFFF', color: '#231418', border: '1px solid #E5E0D8', borderRadius: '10px', padding: '9px 14px', fontSize: '13.5px', fontWeight: 500, outline: 'none', boxSizing: 'border-box' }}
                     placeholder="e.g. SSC Stenographer Grade C & D — 80 WPM Live Speed Dictation & Transcription Lab"
                     value={newClassTitle}
                     onChange={(e) => setNewClassTitle(e.target.value)}
@@ -5322,11 +5533,11 @@ export default function AdminPortalView({
 
                 {/* Course Selection */}
                 <div>
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#594A4D', marginBottom: '6px' }}>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#7A675E', marginBottom: '5px' }}>
                     Target Course (Enrolled candidates will see this class) *
                   </label>
-                  <CustomSelect 
-                    className="admin-editorial-select"
+                  <EditorialSelect
+                    className="editorial-select-full"
                     value={newClassCourseId}
                     onChange={(val) => {
                       setNewClassCourseId(val);
@@ -5341,26 +5552,26 @@ export default function AdminPortalView({
                 </div>
 
                 {/* Date, Start Time & Duration */}
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '14px' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px' }}>
                   <div>
-                    <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#594A4D', marginBottom: '6px' }}>
+                    <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#7A675E', marginBottom: '5px' }}>
                       Scheduled Date *
                     </label>
                     <input 
                       type="date" 
-                      style={{ width: '100%', backgroundColor: '#FFFFFF', color: '#231418', border: '1px solid #DFD4C6', borderRadius: '12px', padding: '10px 14px', fontSize: '13.5px', fontWeight: 500, outline: 'none', boxSizing: 'border-box', fontFamily: "'JetBrains Mono', monospace" }}
+                      style={{ width: '100%', backgroundColor: '#FFFFFF', color: '#231418', border: '1px solid #E5E0D8', borderRadius: '10px', padding: '8px 12px', fontSize: '13px', fontWeight: 500, outline: 'none', boxSizing: 'border-box', fontFamily: "'JetBrains Mono', monospace" }}
                       value={newClassScheduledDate}
                       onChange={(e) => setNewClassScheduledDate(e.target.value)}
                       required
                     />
                   </div>
                   <div>
-                    <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#594A4D', marginBottom: '6px' }}>
+                    <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#7A675E', marginBottom: '5px' }}>
                       Starting Time *
                     </label>
                     <input 
                       type="text" 
-                      style={{ width: '100%', backgroundColor: '#FFFFFF', color: '#231418', border: '1px solid #DFD4C6', borderRadius: '12px', padding: '10px 14px', fontSize: '13.5px', fontWeight: 500, outline: 'none', boxSizing: 'border-box', fontFamily: "'JetBrains Mono', monospace" }}
+                      style={{ width: '100%', backgroundColor: '#FFFFFF', color: '#231418', border: '1px solid #E5E0D8', borderRadius: '10px', padding: '8px 12px', fontSize: '13px', fontWeight: 500, outline: 'none', boxSizing: 'border-box', fontFamily: "'JetBrains Mono', monospace" }}
                       placeholder="e.g. 8:30 AM"
                       value={newClassStartTime}
                       onChange={(e) => setNewClassStartTime(e.target.value)}
@@ -5368,14 +5579,31 @@ export default function AdminPortalView({
                     />
                   </div>
                   <div>
-                    <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#594A4D', marginBottom: '6px' }}>
-                      Duration (Minutes) *
-                    </label>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px', marginBottom: '5px' }}>
+                      <label style={{ fontSize: '12px', fontWeight: 600, color: '#7A675E', margin: 0 }}>
+                        Duration (Minutes) *
+                      </label>
+                      <span
+                        className="font-mono"
+                        style={{
+                          fontSize: '10.5px',
+                          fontWeight: 600,
+                          color: '#7A675E',
+                          backgroundColor: '#F5EFE6',
+                          border: '1px solid #E2DCD3',
+                          borderRadius: '9999px',
+                          padding: '1px 8px',
+                          whiteSpace: 'nowrap'
+                        }}
+                      >
+                        {formatComputedScheduleRange(newClassStartTime, newClassDurationMins)} • {formatDurationLabel(newClassDurationMins)}
+                      </span>
+                    </div>
                     <input 
                       type="number" 
                       min="15"
                       step="15"
-                      style={{ width: '100%', backgroundColor: '#FFFFFF', color: '#231418', border: '1px solid #DFD4C6', borderRadius: '12px', padding: '10px 14px', fontSize: '13.5px', fontWeight: 500, outline: 'none', boxSizing: 'border-box', fontFamily: "'JetBrains Mono', monospace" }}
+                      style={{ width: '100%', backgroundColor: '#FFFFFF', color: '#231418', border: '1px solid #E5E0D8', borderRadius: '10px', padding: '8px 12px', fontSize: '13px', fontWeight: 500, outline: 'none', boxSizing: 'border-box', fontFamily: "'JetBrains Mono', monospace" }}
                       value={newClassDurationMins}
                       onChange={(e) => setNewClassDurationMins(e.target.value)}
                       required
@@ -5383,14 +5611,14 @@ export default function AdminPortalView({
                   </div>
                 </div>
 
-                {/* Row 2: Shift, Time, Speed Tier, Instructor */}
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '14px' }}>
+                {/* Row 2: Batch Shift & Target Speed Tier */}
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '12px' }}>
                   <div>
-                    <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#594A4D', marginBottom: '6px' }}>
+                    <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#7A675E', marginBottom: '5px' }}>
                       Batch Shift & Category
                     </label>
-                    <CustomSelect 
-                      className="admin-editorial-select"
+                    <EditorialSelect
+                      className="editorial-select-full"
                       value={newClassShift}
                       onChange={(val) => setNewClassShift(val)}
                       options={[
@@ -5404,28 +5632,11 @@ export default function AdminPortalView({
                   </div>
 
                   <div>
-                    <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#594A4D', marginBottom: '6px' }}>
-                      Schedule Timing
-                    </label>
-                    <input 
-                      type="text" 
-                      style={{ width: '100%', backgroundColor: '#FFFFFF', color: '#231418', border: '1px solid #DFD4C6', borderRadius: '12px', padding: '10px 14px', fontSize: '13.5px', fontWeight: 500, outline: 'none', boxSizing: 'border-box', fontFamily: "'JetBrains Mono', monospace" }}
-                      placeholder="e.g. 8:30 AM – 10:30 AM"
-                      value={newClassTime}
-                      onChange={(e) => setNewClassTime(e.target.value)}
-                      required
-                    />
-                  </div>
-                </div>
-
-                {/* Row 3: Target Speed Tier & Faculty Instructor */}
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '14px' }}>
-                  <div>
-                    <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#594A4D', marginBottom: '6px' }}>
+                    <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#7A675E', marginBottom: '5px' }}>
                       Target Speed Tier
                     </label>
-                    <CustomSelect 
-                      className="admin-editorial-select"
+                    <EditorialSelect
+                      className="editorial-select-full"
                       value={newClassSpeed}
                       onChange={(val) => setNewClassSpeed(val)}
                       options={[
@@ -5436,63 +5647,64 @@ export default function AdminPortalView({
                       ]}
                     />
                   </div>
-
-                  <div>
-                    <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#594A4D', marginBottom: '6px' }}>
-                      Faculty / Master In-Charge
-                    </label>
-                    <CustomSelect 
-                      className="admin-editorial-select"
-                      value={newClassInstructor}
-                      onChange={(val) => setNewClassInstructor(val)}
-                      options={[
-                        { value: 'Shadab Sir', label: 'Shadab Sir (Director & Head Faculty • 12 Yrs Exp)' },
-                        { value: 'Senior Court Master', label: 'Senior Court Master (Ex-Parliament Reporter)' },
-                        { value: 'Judicial Bench Master', label: 'Judicial Bench Master (Patna High Court)' },
-                        { value: 'Anjali Mam', label: 'Anjali Mam (Theory & Hindi Steno Master)' }
-                      ]}
-                    />
-                  </div>
                 </div>
 
-                {/* Row 4: Warm Editorial Google Meet Box */}
-                <div style={{ backgroundColor: '#F5EFE6', border: '1px solid #E0D5C7', borderRadius: '16px', padding: '16px 18px', marginTop: '8px' }}>
-                  <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                      <span style={{ backgroundColor: '#231418', color: '#FAF6F0', borderRadius: '9999px', padding: '5px 13px', fontSize: '10.5px', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', whiteSpace: 'nowrap' }}>
-                        Google Meet
-                      </span>
-                      <div>
-                        <h4 style={{ fontSize: '13.5px', fontWeight: 700, color: '#231418', margin: 0 }}>
-                          Google Meet Link & Live Broadcast Status *
-                        </h4>
-                        <p style={{ fontSize: '12px', color: '#594A4D', marginTop: '2px', margin: '2px 0 0' }}>
-                          Enter your Google Meet URL or 10-letter meeting code. Candidates can join with 1-click.
-                        </p>
-                      </div>
+                {/* Row 3: Faculty Instructor */}
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#7A675E', marginBottom: '5px' }}>
+                    Faculty / Master In-Charge
+                  </label>
+                  <EditorialSelect
+                    className="editorial-select-full"
+                    value={newClassInstructor}
+                    onChange={(val) => setNewClassInstructor(val)}
+                    options={[
+                      { value: 'Shadab Sir', label: 'Shadab Sir (Director & Head Faculty • 12 Yrs Exp)' },
+                      { value: 'Senior Court Master', label: 'Senior Court Master (Ex-Parliament Reporter)' },
+                      { value: 'Judicial Bench Master', label: 'Judicial Bench Master (Patna High Court)' },
+                      { value: 'Anjali Mam', label: 'Anjali Mam (Theory & Hindi Steno Master)' }
+                    ]}
+                  />
+                </div>
+
+                {/* Row 4: Clean Warm Editorial Google Meet Section */}
+                <div style={{ backgroundColor: '#FAF8F5', border: '1px solid #EAE4DC', borderRadius: '12px', padding: '14px 16px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                    <span style={{ backgroundColor: '#231418', color: '#FAF6F0', borderRadius: '9999px', padding: '4px 12px', fontSize: '10.5px', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', whiteSpace: 'nowrap' }}>
+                      Google Meet
+                    </span>
+                    <div>
+                      <h4 style={{ fontSize: '13.5px', fontWeight: 700, color: '#231418', margin: 0 }}>
+                        Google Meet Link & Live Broadcast Status *
+                      </h4>
+                      <p style={{ fontSize: '12px', color: '#7A675E', margin: '2px 0 0' }}>
+                        Enter your Google Meet URL or 10-letter meeting code. Candidates can join with 1-click.
+                      </p>
                     </div>
                   </div>
 
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '14px', marginTop: '12px' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '12px', marginTop: '12px' }}>
                     <div>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-                        <label style={{ fontSize: '12px', fontWeight: 600, color: '#594A4D', margin: 0 }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '5px' }}>
+                        <label style={{ fontSize: '12px', fontWeight: 600, color: '#7A675E', margin: 0 }}>
                           Google Meet URL or Meeting Code *
                         </label>
                         <a 
                           href="https://meet.google.com/new" 
                           target="_blank" 
                           rel="noreferrer" 
-                          style={{ fontSize: '11px', color: '#991B1B', fontWeight: 600, textDecoration: 'underline', display: 'inline-flex', alignItems: 'center', gap: '3px' }}
+                          style={{ fontSize: '12px', color: '#231418', fontWeight: 600, textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+                          onMouseEnter={(e) => { e.currentTarget.style.textDecoration = 'underline'; }}
+                          onMouseLeave={(e) => { e.currentTarget.style.textDecoration = 'none'; }}
                           title="Open Google Meet to start room with stenoplus.in@gmail.com"
                         >
-                          <ExternalLink size={10} />
+                          <ExternalLink size={11} />
                           <span>Generate on Meet</span>
                         </a>
                       </div>
                       <input 
                         type="text" 
-                        style={{ width: '100%', backgroundColor: '#FFFFFF', color: '#231418', border: '1px solid #DFD4C6', borderRadius: '12px', padding: '10px 14px', fontSize: '13.5px', fontWeight: 600, outline: 'none', boxSizing: 'border-box', fontFamily: "'JetBrains Mono', monospace" }}
+                        style={{ width: '100%', backgroundColor: '#FFFFFF', color: '#231418', border: '1px solid #E5E0D8', borderRadius: '10px', padding: '9px 12px', fontSize: '13px', fontWeight: 600, outline: 'none', boxSizing: 'border-box', fontFamily: "'JetBrains Mono', monospace" }}
                         placeholder="https://meet.google.com/xxx-yyyy-zzz or xxx-yyyy-zzz"
                         value={newClassMeetingId}
                         onChange={(e) => setNewClassMeetingId(e.target.value)}
@@ -5501,12 +5713,12 @@ export default function AdminPortalView({
                     </div>
 
                     <div>
-                      <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#594A4D', marginBottom: '6px' }}>
+                      <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#7A675E', marginBottom: '5px' }}>
                         Google Meet Room
                       </label>
                       <input 
                         type="text" 
-                        style={{ width: '100%', backgroundColor: '#FFFFFF', color: '#231418', border: '1px solid #DFD4C6', borderRadius: '12px', padding: '10px 14px', fontSize: '13.5px', fontWeight: 500, outline: 'none', boxSizing: 'border-box' }}
+                        style={{ width: '100%', backgroundColor: '#FFFFFF', color: '#231418', border: '1px solid #E5E0D8', borderRadius: '10px', padding: '9px 12px', fontSize: '13px', fontWeight: 500, outline: 'none', boxSizing: 'border-box' }}
                         placeholder="Google Meet Room #01 (Studio Live)"
                         value={newClassRoom}
                         onChange={(e) => setNewClassRoom(e.target.value)}
@@ -5515,55 +5727,57 @@ export default function AdminPortalView({
                   </div>
 
                   {/* Immediate Go-Live Status Selector */}
-                  <div style={{ marginTop: '14px', padding: '12px 16px', backgroundColor: '#FFFFFF', borderRadius: '12px', border: '1px solid #DFD4C6', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '14px', flexWrap: 'wrap' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                      <Radio size={18} color={newClassIsLive ? '#991B1B' : '#8A7B7E'} />
-                      <div>
+                  <div style={{ marginTop: '12px', padding: '10px 14px', backgroundColor: '#FFFFFF', borderRadius: '10px', border: '1px solid #EAE4DC', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', flexWrap: 'wrap' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0, flex: '1 1 240px' }}>
+                      <Radio size={17} color={newClassIsLive ? '#991B1B' : '#7A675E'} style={{ flexShrink: 0 }} />
+                      <div style={{ minWidth: 0 }}>
                         <div style={{ fontWeight: 700, fontSize: '13px', color: '#231418' }}>
-                          Broadcast Status for Students:
+                          Broadcast Status for Students
                         </div>
-                        <div style={{ fontSize: '11.5px', color: '#594A4D', marginTop: '2px' }}>
+                        <div style={{ fontSize: '12px', color: '#7A675E', marginTop: '2px' }}>
                           {newClassIsLive 
-                            ? 'Marked LIVE NOW — displays pulsing red badge and enables 1-click Google Meet launch.' 
-                            : 'Scheduled for Upcoming — candidates see start time and can bookmark.'}
+                            ? 'Marked LIVE NOW — displays pulsing red badge on candidate portals' 
+                            : 'Scheduled as UPCOMING — appears in candidate daily timetable'}
                         </div>
                       </div>
                     </div>
 
-                    <div style={{ display: 'flex', gap: '8px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
                       <button 
                         type="button"
                         onClick={() => setNewClassIsLive(true)}
                         style={{
-                          padding: '6px 14px',
+                          padding: '6px 13px',
                           borderRadius: '9999px',
-                          border: newClassIsLive ? '1px solid #991B1B' : '1px solid #DFD4C6',
+                          border: newClassIsLive ? '1px solid #991B1B' : '1px solid #E5E0D8',
                           fontSize: '12px',
-                          fontWeight: 700,
+                          fontWeight: 600,
                           cursor: 'pointer',
                           backgroundColor: newClassIsLive ? '#991B1B' : '#FFFFFF',
-                          color: newClassIsLive ? '#FFFFFF' : '#594A4D',
+                          color: newClassIsLive ? '#FAF6F0' : '#231418',
+                          whiteSpace: 'nowrap',
                           transition: 'all 0.15s ease'
                         }}
                       >
-                        ● Go Live Now
+                        ● Live Now
                       </button>
                       <button 
                         type="button"
                         onClick={() => setNewClassIsLive(false)}
                         style={{
-                          padding: '6px 14px',
+                          padding: '6px 13px',
                           borderRadius: '9999px',
-                          border: !newClassIsLive ? '1px solid #231418' : '1px solid #DFD4C6',
+                          border: !newClassIsLive ? '1px solid #231418' : '1px solid #E5E0D8',
                           fontSize: '12px',
-                          fontWeight: 700,
+                          fontWeight: 600,
                           cursor: 'pointer',
                           backgroundColor: !newClassIsLive ? '#231418' : '#FFFFFF',
-                          color: !newClassIsLive ? '#FAF6F0' : '#594A4D',
+                          color: !newClassIsLive ? '#FAF6F0' : '#231418',
+                          whiteSpace: 'nowrap',
                           transition: 'all 0.15s ease'
                         }}
                       >
-                        ⏳ Schedule Upcoming
+                        Upcoming
                       </button>
                     </div>
                   </div>
@@ -5655,10 +5869,23 @@ export default function AdminPortalView({
                   </button>
                   <button 
                     type="submit" 
-                    style={{ display: 'inline-flex', alignItems: 'center', gap: '7px', backgroundColor: '#991B1B', color: '#FFFFFF', border: 'none', borderRadius: '9999px', padding: '9px 22px', fontSize: '12.5px', fontWeight: 600, cursor: 'pointer', boxShadow: '0 6px 18px rgba(153, 27, 27, 0.22)' }}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '7px',
+                      backgroundColor: newClassIsLive ? '#991B1B' : '#231418',
+                      color: '#FAF6F0',
+                      border: 'none',
+                      borderRadius: '9999px',
+                      padding: '9px 22px',
+                      fontSize: '12.5px',
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                      boxShadow: 'none'
+                    }}
                   >
-                    <Video size={15} color="#FFFFFF" />
-                    <span>{newClassIsLive ? 'Launch Class & Go Live Now' : 'Schedule Class for Students'}</span>
+                    <Video size={15} color="#FAF6F0" />
+                    <span>{newClassIsLive ? 'Launch Class & Go Live Now' : 'Schedule Live Class'}</span>
                   </button>
                 </div>
               </div>

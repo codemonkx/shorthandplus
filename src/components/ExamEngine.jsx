@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import { showEditorialToast } from './EditorialToast';
 import { 
   Clock, 
   Send, 
@@ -72,7 +73,7 @@ export default function ExamEngine({ test, onSubmitExam, onCancel }) {
     test.language?.toLowerCase().includes('hindi') ? 'kruti' : 'latin'
   );
   const [layoutMode, setLayoutMode] = useState(() => (isStenoDictation ? 'notebook' : 'split'));
-  const [fontSize, setFontSize] = useState(16); // px
+  const [fontSize, setFontSize] = useState(24); // px
   const [showKeyboardMap, setShowKeyboardMap] = useState(false);
   const [tabSwitchWarnings, setTabSwitchWarnings] = useState(0);
   const [showSubmitConfirm, setShowSubmitConfirm] = useState(false);
@@ -218,7 +219,11 @@ export default function ExamEngine({ test, onSubmitExam, onCancel }) {
 
   const handleCopyCutPaste = (e) => {
     e.preventDefault();
-    alert("Cheating Prevention: Cut, Copy, and Paste are disabled during examination.");
+    showEditorialToast({
+      title: 'Clipboard Disabled',
+      message: 'Cheating Prevention: Cut, Copy, and Paste are disabled during examination.',
+      variant: 'warning'
+    });
     return false;
   };
 
@@ -248,7 +253,11 @@ export default function ExamEngine({ test, onSubmitExam, onCancel }) {
       style={{
         backgroundColor: '#FBF8F3',
         color: '#231418',
-        minHeight: '100vh'
+        minHeight: '100vh',
+        width: '100%',
+        maxWidth: '1380px',
+        margin: '0 auto',
+        padding: '20px 32px'
       }}
     >
       
@@ -256,33 +265,46 @@ export default function ExamEngine({ test, onSubmitExam, onCancel }) {
       <header
         className="exam-studio-hud"
         style={{
-          maxWidth: '1120px',
+          maxWidth: '100%',
           width: '100%',
           margin: '0 auto',
-          padding: '8px 0 12px',
+          padding: '8px 0 14px',
           backgroundColor: 'transparent',
           border: 'none',
           borderBottom: '1px solid #E8DFD3',
           borderRadius: 0,
-          boxShadow: 'none'
+          boxShadow: 'none',
+          display: 'flex',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: '16px'
         }}
       >
         {/* Left: Test Identification */}
-        <div className="hud-identity-cluster">
-          <div className="hud-badge-tag-row">
-            <span className={`hud-exam-pill ${isStenoDictation ? 'hud-pill-steno' : ''}`}>
-              <ShieldCheck size={13} className={isStenoDictation ? "text-burgundy" : "text-amber-600"} />
-              <span>{isStenoDictation ? 'STENO DICTATION TRANSCRIPTION' : 'SSC SKILL ENGINE'}</span>
-            </span>
-            <span className="hud-lang-pill font-mono">
-              {test.language || 'English'}
-            </span>
-          </div>
-          <h2 className="hud-test-title">{test.title}</h2>
+        <div className="hud-identity-cluster" style={{ flex: '1 1 260px', minWidth: 0, gap: '2px' }}>
+          <span style={{ fontSize: '11px', fontWeight: 600, color: '#7A675E', letterSpacing: '0.04em' }}>
+            {test.language || 'English'} &bull; {isStenoDictation ? 'Steno Dictation' : 'SSC Skill Engine'}
+          </span>
+          <h2 className="hud-test-title" style={{ fontSize: '16px', fontWeight: 700, color: '#231418', margin: 0, lineHeight: 1.25 }}>{test.title}</h2>
         </div>
 
-        {/* Center: Real-Time Telemetry Counters */}
-        <div className="hud-telemetry-strip">
+        {/* Center: Real-Time Telemetry Counters (Flat Inline Strip) */}
+        <div
+          className="hud-telemetry-strip"
+          style={{
+            background: 'transparent',
+            backgroundColor: 'transparent',
+            border: 'none',
+            boxShadow: 'none',
+            padding: 0,
+            display: 'flex',
+            alignItems: 'center',
+            gap: '10px',
+            flexWrap: 'wrap',
+            flexShrink: 0
+          }}
+        >
           {/* Digital Timer */}
           <div className={`hud-telemetry-item item-timer ${timeLeft < 120 ? 'timer-critical' : ''}`}>
             <div className={`telemetry-icon-box ${timeLeft < 120 ? 'icon-timer-critical' : 'icon-timer'}`}>
@@ -367,7 +389,7 @@ export default function ExamEngine({ test, onSubmitExam, onCancel }) {
         </div>
 
         {/* Right: Actions */}
-        <div className="hud-actions-cluster">
+        <div className="hud-actions-cluster" style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
           {/* Mechanical Clicks Toggle */}
           <button 
             type="button"
@@ -378,9 +400,9 @@ export default function ExamEngine({ test, onSubmitExam, onCancel }) {
               display: 'flex',
               alignItems: 'center',
               gap: '0.35rem',
-              background: soundEnabled ? '#EFE7DC' : '#FAF7F2',
+              background: '#EFE7DC',
               color: '#231418',
-              border: '1px solid #DFD4C6',
+              border: '1px solid #DFD2C3',
               borderRadius: '9999px',
               padding: '0.4rem 0.75rem',
               fontSize: '0.78rem',
@@ -398,7 +420,7 @@ export default function ExamEngine({ test, onSubmitExam, onCancel }) {
               onClick={onCancel}
               title="Exit Session"
               style={{
-                backgroundColor: '#FFFFFF',
+                backgroundColor: '#EFE7DC',
                 color: '#231418',
                 border: '1px solid #DFD4C6',
                 borderRadius: '9999px'
@@ -483,18 +505,20 @@ export default function ExamEngine({ test, onSubmitExam, onCancel }) {
       <div
         className="studio-control-toolbar"
         style={{
-          maxWidth: '1120px',
+          maxWidth: '100%',
           width: '100%',
           margin: '0 auto',
-          padding: '8px 14px',
-          borderRadius: '12px',
-          backgroundColor: '#FAF7F2',
-          border: '1px solid #E8DFD3',
+          padding: '8px 0 12px',
+          borderRadius: 0,
+          backgroundColor: 'transparent',
+          border: 'none',
+          borderBottom: '1px solid #E8DFD3',
+          boxShadow: 'none',
           display: 'flex',
           flexWrap: 'wrap',
           alignItems: 'center',
           justifyContent: 'space-between',
-          gap: '8px'
+          gap: '12px'
         }}
       >
         {/* Workspace View Mode Selector */}
@@ -602,8 +626,8 @@ export default function ExamEngine({ test, onSubmitExam, onCancel }) {
 
         {/* Font Size Adjuster */}
         <div className="toolbar-control-group font-size-group" style={{ gap: '6px' }}>
-          <span className="control-label" style={{ fontSize: '10.5px', color: '#8A7B7E' }}>Size:</span>
-          <div className="toolbar-pill-selector">
+          <span className="control-label" style={{ fontSize: '11px', letterSpacing: '0.06em', color: '#8A7B7E' }}>Size:</span>
+          <div className="toolbar-pill-selector" style={{ background: 'transparent', gap: '4px' }}>
             <button 
               className="toolbar-pill"
               onClick={() => setFontSize(prev => Math.max(13, prev - 1))}
@@ -659,87 +683,43 @@ export default function ExamEngine({ test, onSubmitExam, onCancel }) {
         {/* Pane A: Master Reference Passage (ONLY for typing exercises, NEVER for Stenography Dictation) */}
         {!isStenoDictation && layoutMode !== 'notebook' && (
           <div
-            className={`workspace-pane master-passage-pane ${streamMode ? 'stream-unboxed' : ''}`}
+            className="workspace-pane master-passage-pane stream-unboxed"
             onClick={() => textareaRef.current?.focus()}
             style={{
-              backgroundColor: streamMode ? 'transparent' : '#FAF7F2',
-              border: streamMode ? 'none' : '1px solid #E8DFD3',
-              borderRadius: '18px',
-              boxShadow: streamMode ? 'none' : '0 6px 20px rgba(35, 20, 24, 0.035)',
-              padding: streamMode ? '0' : undefined,
-              maxWidth: '1040px',
-              margin: streamMode ? '24px auto' : '0 auto',
+              backgroundColor: 'transparent',
+              border: 'none',
+              borderRadius: 0,
+              boxShadow: 'none',
+              padding: 0,
+              maxWidth: '100%',
+              margin: 0,
+              marginTop: '48px',
               width: '100%',
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'flex-start',
               cursor: 'text'
             }}
           >
-            <div
-              className="pane-header-bar"
-              style={{
-                borderBottom: streamMode ? 'none' : '1px solid #E8DFD3',
-                backgroundColor: streamMode ? 'transparent' : '#FBF8F3',
-                padding: streamMode ? '0 24px 8px' : undefined,
-                borderRadius: streamMode ? 0 : '18px 18px 0 0'
-              }}
-            >
-              <div className="pane-title-with-badge">
-                <BookOpen size={15} style={{ color: '#991B1B' }} />
-                <strong className="pane-heading" style={{ color: '#231418' }}>Master Examination Reference Passage</strong>
-              </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <button
-                  type="button"
-                  onClick={() => setStreamMode(!streamMode)}
-                  style={{
-                    backgroundColor: '#EFE7DC',
-                    color: '#231418',
-                    border: '1px solid #DFD4C6',
-                    borderRadius: '9999px',
-                    padding: '3px 11px',
-                    fontSize: '11px',
-                    fontWeight: 600,
-                    cursor: 'pointer'
-                  }}
-                >
-                  {streamMode ? 'Stream Mode (3 Lines)' : 'Full Passage'}
-                </button>
-                <span className="pane-counter-tag font-mono" style={{ backgroundColor: '#EFE7DC', color: '#594A4D', borderRadius: '9999px' }}>
-                  {masterWords.length} Words Total
-                </span>
-              </div>
-            </div>
-
             <div 
               ref={passageRef}
               className="master-passage-viewport custom-scroll"
               style={{
-                fontSize: `${streamMode ? Math.max(22, fontSize) : fontSize}px`,
-                minHeight: streamMode ? '360px' : '420px',
-                maxHeight: streamMode ? '360px' : '560px',
-                overflowY: streamMode ? 'hidden' : 'auto',
+                fontSize: `${fontSize}px`,
+                fontFamily: fontFamily === 'latin' ? "'JetBrains Mono', 'Roboto Mono', ui-monospace, SFMono-Regular, monospace" : undefined,
+                minHeight: `${Math.round(fontSize * 2.05 * 3 + 16)}px`,
+                maxHeight: `${Math.round(fontSize * 2.05 * 3 + 16)}px`,
+                overflowY: 'hidden',
                 whiteSpace: 'normal',
-                lineHeight: 1.95,
+                lineHeight: 2.05,
                 letterSpacing: '0.01em',
-                padding: streamMode ? '16px 24px' : '24px 32px',
-                backgroundColor: streamMode ? '#FBF8F3' : '#FAF7F2',
+                padding: '8px 0',
+                backgroundColor: '#FBF8F3',
+                border: 'none',
+                boxShadow: 'none',
                 position: 'relative'
               }}
             >
-              {!isEditorFocused && (
-                <div style={{
-                  position: 'absolute',
-                  top: '8px',
-                  right: '16px',
-                  fontSize: '11px',
-                  fontWeight: 600,
-                  color: '#8A7B7E',
-                  backgroundColor: '#EFE7DC',
-                  padding: '2px 10px',
-                  borderRadius: '9999px'
-                }}>
-                  Click here or start typing to focus
-                </div>
-              )}
               <p
                 className={`passage-reading-content ${fontFamily === 'kruti' ? 'font-kruti' : fontFamily === 'mangal' ? 'font-devanagari' : ''}`}
                 style={{
@@ -768,24 +748,22 @@ export default function ExamEngine({ test, onSubmitExam, onCancel }) {
                         display: 'inline-block',
                         marginRight: '0.42em',
                         borderRadius: '4px',
-                        backgroundColor: isCurrent
-                          ? 'rgba(239, 231, 220, 0.55)'
-                          : hasWordError
-                            ? '#FCEEEE'
-                            : 'transparent',
+                        backgroundColor: hasWordError ? '#FCEEEE' : 'transparent',
                         borderBottom: hasWordError ? '2px solid #991B1B' : 'none',
                         padding: hasWordError ? '0 3px' : 0
                       }}
                     >
                       {chars.map((ch, cIdx) => {
-                        let chColor = '#6E5F58';
+                        let chColor = '#7A675E';
                         let chBg = 'transparent';
+                        let isMismatch = false;
                         if (isTyped || (isCurrent && cIdx < typedWord.length)) {
                           if (typedWord[cIdx] === ch) {
                             chColor = '#231418';
                           } else {
                             chColor = '#991B1B';
                             chBg = '#FCEEEE';
+                            isMismatch = true;
                           }
                         }
                         const showCaretBefore = isCurrent && cIdx === typedWord.length;
@@ -795,7 +773,11 @@ export default function ExamEngine({ test, onSubmitExam, onCancel }) {
                             style={{
                               color: chColor,
                               backgroundColor: chBg,
-                              borderLeft: showCaretBefore ? '2px solid #991B1B' : 'none',
+                              fontWeight: isMismatch ? 700 : undefined,
+                              borderBottom: isMismatch ? '2px solid #991B1B' : 'none',
+                              borderLeft: showCaretBefore ? '2px solid #8B3A2B' : 'none',
+                              paddingLeft: showCaretBefore ? '2px' : undefined,
+                              marginLeft: showCaretBefore ? '-2px' : undefined,
                               borderRadius: chBg !== 'transparent' ? '2px' : 0
                             }}
                           >
@@ -804,38 +786,17 @@ export default function ExamEngine({ test, onSubmitExam, onCancel }) {
                         );
                       })}
                       {extraChars.map((ech, eIdx) => (
-                        <span key={`e-${eIdx}`} style={{ color: '#991B1B', backgroundColor: '#FCEEEE', textDecoration: 'underline' }}>
+                        <span key={`e-${eIdx}`} style={{ color: '#991B1B', backgroundColor: '#FCEEEE', fontWeight: 700, borderBottom: '2px solid #991B1B' }}>
                           {ech}
                         </span>
                       ))}
                       {isCurrent && typedWord.length >= chars.length && (
-                        <span style={{ borderLeft: '2px solid #991B1B', display: 'inline-block', height: '1em', verticalAlign: 'text-bottom' }} />
+                        <span style={{ borderLeft: '2px solid #8B3A2B', marginLeft: '1px', display: 'inline-block', height: '1em', verticalAlign: 'text-bottom' }} />
                       )}
                     </span>
                   );
                 })}
               </p>
-            </div>
-            
-            <div
-              className="pane-footer-legend"
-              style={{
-                borderTop: streamMode ? '1px solid #EAE1D5' : '1px solid #E8DFD3',
-                backgroundColor: streamMode ? 'transparent' : '#FBF8F3',
-                padding: streamMode ? '12px 24px 0' : undefined,
-                borderRadius: streamMode ? 0 : '0 0 18px 18px',
-                display: 'flex',
-                justifyContent: 'space-between',
-                flexWrap: 'wrap',
-                gap: '8px'
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-                <div className="legend-item"><span className="legend-dot" style={{ backgroundColor: '#8A7B7E' }} /><span>Completed</span></div>
-                <div className="legend-item"><span className="legend-dot" style={{ backgroundColor: '#991B1B' }} /><span>Active Caret</span></div>
-                <div className="legend-item"><span className="legend-dot" style={{ backgroundColor: '#5C4F4A' }} /><span>Upcoming</span></div>
-              </div>
-              <span className="font-mono" style={{ fontSize: '11px', color: '#8A7B7E' }}>Ctrl + Enter to Submit</span>
             </div>
           </div>
         )}
@@ -843,7 +804,7 @@ export default function ExamEngine({ test, onSubmitExam, onCancel }) {
         {/* Pane B: Candidate Active Typing Workstation */}
         <div
           className={`workspace-pane candidate-editor-pane ${isStenoDictation ? 'steno-candidate-pane' : ''}`}
-          style={!isStenoDictation && layoutMode !== 'notebook' && streamMode ? {
+          style={!isStenoDictation && layoutMode !== 'notebook' ? {
             position: 'absolute',
             opacity: 0,
             pointerEvents: 'none',

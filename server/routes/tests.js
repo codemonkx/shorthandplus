@@ -119,13 +119,45 @@ router.get('/my-history', verifyToken, async (req, res) => {
       ORDER BY id DESC
     `, req.user.id);
 
-    const formatted = results.map(r => ({
-      ...r,
-      speed: `${r.speedNum || r.speednum} WPM`,
-      marks: `${r.marksNum || r.marksnum}%`,
-      date: new Date(r.createdAt || r.createdat).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' }),
-      statusType: (r.status || '').toLowerCase().includes('qualified') ? 'qualified' : 'disqualified'
-    }));
+    const formatted = results.map((r) => {
+      const wpmVal = Number(r.speedNum ?? r.speednum ?? r.wpm ?? 0) || 0;
+      const accVal = Number(r.marksNum ?? r.marksnum ?? r.accuracy ?? 0) || 0;
+      const wpmRounded = Math.round(wpmVal);
+      const accStr = accVal % 1 === 0 ? String(accVal) : Number(accVal.toFixed(1)).toString();
+      const totalWordsVal = Number(r.totalWords ?? r.totalwords ?? 0) || 0;
+      const typedWordsVal = Number(r.typedWords ?? r.typedwords ?? 0) || 0;
+      const fullMistakesVal = Number(r.fullMistakes ?? r.fullmistakes ?? 0) || 0;
+      const halfMistakesVal = Number(r.halfMistakes ?? r.halfmistakes ?? 0) || 0;
+      const effectiveErrorsVal = Number(r.effectiveErrors ?? r.effectiveerrors ?? 0) || 0;
+      const timeTakenVal = Number(r.timeTakenSecs ?? r.timetakensecs ?? 0) || 0;
+      const statusStr = r.status || 'Recorded';
+      const statusLower = statusStr.toLowerCase();
+      const createdRaw = r.createdAt || r.createdat;
+
+      return {
+        ...r,
+        testId: r.testId ?? r.testid ?? 0,
+        speedNum: wpmVal,
+        wpm: wpmVal,
+        marksNum: accVal,
+        accuracy: accVal,
+        totalWords: totalWordsVal,
+        typedWords: typedWordsVal,
+        fullMistakes: fullMistakesVal,
+        halfMistakes: halfMistakesVal,
+        effectiveErrors: effectiveErrorsVal,
+        timeTakenSecs: timeTakenVal,
+        speed: `${wpmRounded} WPM`,
+        marks: `${accStr}%`,
+        date: createdRaw
+          ? new Date(createdRaw).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' })
+          : 'Today',
+        status: statusStr,
+        statusType: statusLower.includes('qualified') && !statusLower.includes('disqualified')
+          ? 'qualified'
+          : 'disqualified'
+      };
+    });
 
     return res.json({ success: true, history: formatted, results: formatted });
   } catch (error) {

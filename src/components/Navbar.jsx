@@ -5,7 +5,6 @@ import {
   Menu, 
   X,
   Crown,
-  LayoutDashboard,
   ShieldCheck,
   ChevronDown,
   LogOut,
@@ -251,7 +250,7 @@ export default function Navbar({
               whileHover={{ scale: 1.03 }}
               whileTap={{ scale: 0.97 }}
               type="button"
-              onClick={() => onOpenAuth ? onOpenAuth('student') : handleNavClick('dashboard')}
+              onClick={() => onOpenAuth ? onOpenAuth('student') : handleNavClick('online-classes')}
               title="Student Login Panel"
               style={{
                 background: '#231418',
@@ -291,8 +290,8 @@ export default function Navbar({
                 gap: '6px',
                 cursor: 'pointer'
               }}
-              onClick={() => handleNavClick(user?.role === 'admin' ? 'admin' : 'dashboard')}
-              title={user?.role === 'admin' ? "Go to Director Admin Console" : "Go to Candidate Practice Dashboard"}
+              onClick={() => handleNavClick(user?.role === 'admin' ? 'admin' : 'online-classes')}
+              title={user?.role === 'admin' ? "Go to Director Admin Console" : "Go to Candidate Online Class Hub"}
             >
               {user?.role === 'admin' ? (
                 <>
@@ -301,18 +300,19 @@ export default function Navbar({
                 </>
               ) : (
                 <>
-                  <LayoutDashboard size={13} color="#594A4D" />
-                  <span>Dashboard</span>
+                  <Video size={13} color="#594A4D" />
+                  <span>Candidate Portal</span>
                 </>
               )}
             </motion.button>
 
             <motion.button 
+              className={`sp-nav-user-trigger ${userDropdownOpen ? 'is-open' : ''}`}
               whileHover={{ scale: 1.03 }}
               whileTap={{ scale: 0.97 }}
               style={{
                 background: '#FFFFFF',
-                border: '1px solid #E5DBD0',
+                border: '1px solid #E5E0D8',
                 color: '#231418',
                 borderRadius: '9999px',
                 padding: '4px 12px 4px 6px',
@@ -385,46 +385,42 @@ export default function Navbar({
 
                   <div style={{ padding: '4px 0' }}>
                     <button 
-                      style={{ width: '100%', textAlign: 'left', padding: '8px 12px', borderRadius: '8px', fontSize: '12px', fontWeight: 500, color: '#594A4D', background: 'transparent', border: 'none', display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}
-                      onClick={() => handleNavClick('dashboard')}
-                    >
-                      <LayoutDashboard size={14} color="#8A7B7E" />
-                      <span>Candidate Dashboard</span>
-                    </button>
-
-                    <button 
-                      style={{ width: '100%', textAlign: 'left', padding: '8px 12px', borderRadius: '8px', fontSize: '12px', fontWeight: 500, color: '#594A4D', background: 'transparent', border: 'none', display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}
+                      className="sp-nav-popover-link"
+                      style={{ width: '100%', textAlign: 'left', padding: '8px 12px', borderRadius: '9px', fontSize: '13px', fontWeight: 500, color: '#231418', background: 'transparent', border: 'none', display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}
                       onClick={() => handleNavClick('online-classes')}
                     >
                       <Video size={14} color="#991B1B" />
-                      <span>Live Google Meet Class</span>
+                      <span>Online Class &amp; Google Meet Hub</span>
                     </button>
 
                     <button 
-                      style={{ width: '100%', textAlign: 'left', padding: '8px 12px', borderRadius: '8px', fontSize: '12px', fontWeight: 500, color: '#594A4D', background: 'transparent', border: 'none', display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}
+                      className="sp-nav-popover-link"
+                      style={{ width: '100%', textAlign: 'left', padding: '8px 12px', borderRadius: '9px', fontSize: '13px', fontWeight: 500, color: '#231418', background: 'transparent', border: 'none', display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}
                       onClick={() => handleNavClick('tests')}
                     >
-                      <Headphones size={14} color="#8A7B7E" />
+                      <Headphones size={14} color="#7A675E" />
                       <span>Audio Dictation Vault</span>
                     </button>
 
                     <button 
-                      style={{ width: '100%', textAlign: 'left', padding: '8px 12px', borderRadius: '8px', fontSize: '12px', fontWeight: 500, color: '#594A4D', background: 'transparent', border: 'none', display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}
+                      className="sp-nav-popover-link"
+                      style={{ width: '100%', textAlign: 'left', padding: '8px 12px', borderRadius: '9px', fontSize: '13px', fontWeight: 500, color: '#231418', background: 'transparent', border: 'none', display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}
                       onClick={() => {
                         setUserDropdownOpen(false);
                         if (onOpenCheckout) onOpenCheckout();
                       }}
                     >
-                      <CreditCard size={14} color="#047857" />
+                      <CreditCard size={14} color="#7A675E" />
                       <span>Monthly Subscription Passes</span>
                     </button>
 
                     {user?.role === 'admin' && (
                       <button 
-                        style={{ width: '100%', textAlign: 'left', padding: '8px 12px', borderRadius: '8px', fontSize: '12px', fontWeight: 500, color: '#594A4D', background: 'transparent', border: 'none', display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}
+                        className="sp-nav-popover-link"
+                        style={{ width: '100%', textAlign: 'left', padding: '8px 12px', borderRadius: '9px', fontSize: '13px', fontWeight: 500, color: '#231418', background: 'transparent', border: 'none', display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}
                         onClick={() => handleNavClick('admin')}
                       >
-                        <ShieldCheck size={14} color="#D97706" />
+                        <ShieldCheck size={14} color="#991B1B" />
                         <span>Director Admin Console</span>
                       </button>
                     )}
@@ -432,7 +428,8 @@ export default function Navbar({
 
                   <div style={{ paddingTop: '4px', borderTop: '1px solid #EFE7DC' }}>
                     <button 
-                      style={{ width: '100%', textAlign: 'left', padding: '8px 12px', borderRadius: '8px', fontSize: '12px', fontWeight: 500, color: '#991B1B', background: 'transparent', border: 'none', display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}
+                      className="sp-nav-popover-link"
+                      style={{ width: '100%', textAlign: 'left', padding: '8px 12px', borderRadius: '9px', fontSize: '13px', fontWeight: 500, color: '#991B1B', background: 'transparent', border: 'none', display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}
                       onClick={() => {
                         setUserDropdownOpen(false);
                         if (onLogout) onLogout();

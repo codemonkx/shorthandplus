@@ -1,16 +1,10 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { 
-  Menu, 
-  Crown, 
-  ChevronDown, 
-  CreditCard, 
-  LogOut, 
+import {
+  Menu,
+  Crown,
+  ChevronDown,
+  LogOut,
   ShieldCheck,
-  Bell,
-  LayoutDashboard,
-  Award,
-  Sparkles,
-  ChevronRight,
   UserCheck
 } from 'lucide-react';
 
@@ -27,18 +21,25 @@ export default function TopBar({
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
 
-  // Close dropdown when clicking outside
+  // Close dropdown when clicking outside or pressing Escape
   useEffect(() => {
     function handleClickOutside(event) {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
         setDropdownOpen(false);
       }
     }
+    function handleKeyDown(event) {
+      if (event.key === 'Escape') {
+        setDropdownOpen(false);
+      }
+    }
     if (dropdownOpen) {
       document.addEventListener('mousedown', handleClickOutside);
+      document.addEventListener('keydown', handleKeyDown);
     }
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
     };
   }, [dropdownOpen]);
 
@@ -147,151 +148,163 @@ export default function TopBar({
             </button>
 
             {dropdownOpen && (
-              <div className="topbar-dropdown-menu luxury-user-popover">
-                {/* Header User Card */}
-                <div className="popover-user-card-header">
-                  <div className="popover-avatar-row">
-                    <div className="popover-avatar-lg">
-                      <span>{user.name.charAt(0)}</span>
-                      <span className="popover-online-badge" />
+              <div
+                className="topbar-dropdown-menu luxury-user-popover"
+                style={{
+                  width: '260px',
+                  backgroundColor: '#FFFFFF',
+                  border: '1px solid #EAE4DC',
+                  borderRadius: '14px',
+                  boxShadow: '0 10px 28px rgba(35, 20, 24, 0.09)',
+                  overflow: 'hidden',
+                  padding: 0
+                }}
+              >
+                {/* Top Identity Header */}
+                <div
+                  style={{
+                    padding: '14px 16px',
+                    backgroundColor: '#FAF8F5',
+                    borderBottom: '1px solid #EAE4DC',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '12px'
+                  }}
+                >
+                  <div style={{ position: 'relative', flexShrink: 0 }}>
+                    <div
+                      style={{
+                        width: '38px',
+                        height: '38px',
+                        borderRadius: '50%',
+                        backgroundColor: '#231418',
+                        color: '#FAF6F0',
+                        fontSize: '15px',
+                        fontWeight: 700,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center'
+                      }}
+                    >
+                      {user.name.charAt(0)}
                     </div>
-                    <div className="popover-user-identity">
-                      <strong className="popover-display-name">{user.name}</strong>
-                      <span className="popover-display-email">{user.email}</span>
-                    </div>
+                    <span
+                      style={{
+                        position: 'absolute',
+                        bottom: 0,
+                        right: 0,
+                        width: '10px',
+                        height: '10px',
+                        borderRadius: '50%',
+                        backgroundColor: '#10b981',
+                        border: '1.5px solid #FAF8F5'
+                      }}
+                    />
                   </div>
 
-                  <div className="popover-tags-row">
-                    <span className="popover-roll-pill font-mono">
+                  <div style={{ minWidth: 0, flex: 1 }}>
+                    <div
+                      style={{
+                        fontSize: '14px',
+                        fontWeight: 700,
+                        color: '#231418',
+                        lineHeight: 1.3,
+                        whiteSpace: 'nowrap',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis'
+                      }}
+                    >
+                      {user.name}
+                    </div>
+                    <div
+                      style={{
+                        fontSize: '12px',
+                        color: '#7A675E',
+                        lineHeight: 1.35,
+                        whiteSpace: 'nowrap',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis'
+                      }}
+                    >
+                      {user.email}
+                    </div>
+                    <div
+                      className="font-mono"
+                      style={{
+                        fontSize: '11px',
+                        color: '#7A675E',
+                        marginTop: '4px',
+                        lineHeight: 1.2
+                      }}
+                    >
                       Roll: {user.rollNo || 'SP-2026-084'}
-                    </span>
-                    <span className="popover-tier-pill">
-                      <Crown size={11} className="text-amber-500 mr-1" />
-                      Pro Active
-                    </span>
-                  </div>
-
-                  {/* Micro Telemetry Bar */}
-                  <div className="popover-quick-stats-strip">
-                    <div className="popover-stat-item">
-                      <span className="popover-stat-num font-mono">{user?.stats?.currentStreak || 14}d</span>
-                      <span className="popover-stat-label">Streak</span>
-                    </div>
-                    <div className="popover-stat-divider" />
-                    <div className="popover-stat-item">
-                      <span className="popover-stat-num font-mono">80 WPM</span>
-                      <span className="popover-stat-label">Target</span>
-                    </div>
-                    <div className="popover-stat-divider" />
-                    <div className="popover-stat-item">
-                      <span className="popover-stat-num font-mono">Tier-II</span>
-                      <span className="popover-stat-label">Ready</span>
                     </div>
                   </div>
                 </div>
 
-                {/* Navigation Sections */}
-                <div className="popover-links-container">
-                  <div className="popover-menu-section-label">COMMAND CENTER</div>
-
-                  <button 
-                    className="popover-menu-link" 
+                {/* Menu Actions */}
+                <div style={{ padding: '6px' }}>
+                  <button
+                    type="button"
+                    className="popover-menu-link"
                     onClick={() => { setDropdownOpen(false); if (onOpenProfileSettings) onOpenProfileSettings(); }}
+                    style={{ padding: '10px 12px', borderRadius: '9px' }}
                   >
-                    <div className="popover-icon-box" style={{ background: '#FAF7F2', color: '#231418' }}>
-                      <UserCheck size={14} />
+                    <div
+                      style={{
+                        width: '32px',
+                        height: '32px',
+                        borderRadius: '8px',
+                        backgroundColor: '#F5EFE6',
+                        color: '#7A675E',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        flexShrink: 0
+                      }}
+                    >
+                      <UserCheck size={15} />
                     </div>
                     <div className="popover-link-text">
-                      <span className="popover-link-title">Profile & Settings</span>
-                      <span className="popover-link-desc">Candidate profile & password</span>
+                      <span className="popover-link-title" style={{ fontSize: '13px', fontWeight: 600, color: '#231418' }}>
+                        Profile &amp; Settings
+                      </span>
+                      <span className="popover-link-desc" style={{ fontSize: '11.5px', color: '#7A675E' }}>
+                        Candidate profile &amp; password
+                      </span>
                     </div>
                   </button>
 
-                  <button 
-                    className="popover-menu-link" 
-                    onClick={() => { setDropdownOpen(false); setCurrentTab('dashboard'); }}
-                  >
-                    <div className="popover-icon-box" style={{ background: '#FAF7F2', color: '#231418' }}>
-                      <LayoutDashboard size={14} />
-                    </div>
-                    <div className="popover-link-text">
-                      <span className="popover-link-title">Candidate Dashboard</span>
-                      <span className="popover-link-desc">Speed radar & practice stats</span>
-                    </div>
-                  </button>
+                  <div style={{ borderTop: '1px solid #EFEAE2', margin: '4px 6px' }} />
 
-                  <button 
-                    className="popover-menu-link" 
-                    onClick={() => { setDropdownOpen(false); setCurrentTab('results'); }}
-                  >
-                    <div className="popover-icon-box" style={{ background: '#FAF7F2', color: '#231418' }}>
-                      <Award size={14} />
-                    </div>
-                    <div className="popover-link-text">
-                      <span className="popover-link-title">My Scorecards & History</span>
-                      <span className="popover-link-desc">Detailed error evaluations</span>
-                    </div>
-                  </button>
-
-                  <button 
-                    className="popover-menu-link" 
-                    onClick={() => { setDropdownOpen(false); onOpenCheckout(); }}
-                  >
-                    <div className="popover-icon-box" style={{ background: '#FDF5E7', color: '#9A5B13' }}>
-                      <CreditCard size={14} />
-                    </div>
-                    <div className="popover-link-text">
-                      <span className="popover-link-title">Subscription Passes</span>
-                      <span className="popover-link-desc">Manage Pro access</span>
-                    </div>
-                    <span className="popover-active-badge">Active</span>
-                  </button>
-
-                  {user?.role === 'admin' && (
-                    <>
-                      <div className="popover-menu-divider" />
-                      <div className="popover-menu-section-label">STAFF CONSOLE</div>
-                      <button 
-                        className="popover-menu-link" 
-                        onClick={() => { setDropdownOpen(false); setCurrentTab('admin'); }}
-                      >
-                        <div className="popover-icon-box" style={{ background: '#FCEEEE', color: '#991B1B' }}>
-                          <ShieldCheck size={14} />
-                        </div>
-                        <div className="popover-link-text">
-                          <span className="popover-link-title">Admin Management</span>
-                          <span className="popover-link-desc">Batch & audio moderation</span>
-                        </div>
-                        <span className="popover-admin-badge">Staff</span>
-                      </button>
-                    </>
-                  )}
-
-                  <div className="popover-menu-divider" />
-
-                  <button 
-                    className="popover-menu-link" 
-                    onClick={() => { setDropdownOpen(false); setCurrentTab('landing'); }}
-                  >
-                    <div className="popover-icon-box" style={{ background: '#FAF7F2', color: '#594A4D' }}>
-                      <ChevronRight size={14} />
-                    </div>
-                    <div className="popover-link-text">
-                      <span className="popover-link-title">Public Website</span>
-                      <span className="popover-link-desc">Home, courses & batches</span>
-                    </div>
-                  </button>
-
-                  <button 
-                    className="popover-menu-link popover-signout-btn" 
+                  <button
+                    type="button"
+                    className="popover-menu-link popover-signout-btn"
                     onClick={() => { setDropdownOpen(false); if (onLogout) onLogout(); }}
+                    style={{ padding: '10px 12px', borderRadius: '9px' }}
                   >
-                    <div className="popover-icon-box" style={{ background: '#FCEEEE', color: '#991B1B' }}>
-                      <LogOut size={14} />
+                    <div
+                      style={{
+                        width: '32px',
+                        height: '32px',
+                        borderRadius: '8px',
+                        backgroundColor: '#FCEEEE',
+                        color: '#991B1B',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        flexShrink: 0
+                      }}
+                    >
+                      <LogOut size={15} />
                     </div>
                     <div className="popover-link-text">
-                      <span className="popover-link-title">Sign Out</span>
-                      <span className="popover-link-desc">End candidate session</span>
+                      <span className="popover-link-title" style={{ fontSize: '13px', fontWeight: 600, color: '#231418' }}>
+                        Sign Out
+                      </span>
+                      <span className="popover-link-desc" style={{ fontSize: '11.5px', color: '#7A675E' }}>
+                        End candidate session
+                      </span>
                     </div>
                   </button>
                 </div>
