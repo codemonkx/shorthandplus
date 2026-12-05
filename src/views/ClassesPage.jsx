@@ -391,6 +391,8 @@ export default function ClassesPage({ onOpenCheckout, setCurrentTab, onlineClass
             margin: '0 auto',
             paddingLeft: '24px',
             paddingRight: '24px',
+            paddingTop: '4px',
+            paddingBottom: '4px',
             display: 'flex',
             alignItems: 'center',
             gap: '8px',
@@ -414,62 +416,11 @@ export default function ClassesPage({ onOpenCheckout, setCurrentTab, onlineClass
               <button
                 key={tab.id}
                 type="button"
+                className={`classes-subnav-tab ${active ? 'is-active' : ''}`}
                 onClick={() => setActiveTab(tab.id)}
-                style={active ? {
-                  backgroundColor: '#FFFFFF',
-                  color: '#231418',
-                  fontWeight: 600,
-                  border: '1px solid #E0D5C7',
-                  borderRadius: '9999px',
-                  padding: '7px 16px',
-                  fontSize: '12px',
-                  boxShadow: '0 1px 3px rgba(35, 20, 24, 0.06)',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  whiteSpace: 'nowrap',
-                  cursor: 'pointer',
-                  flexShrink: 0
-                } : {
-                  background: 'transparent',
-                  color: '#594A4D',
-                  fontWeight: 500,
-                  border: '1px solid transparent',
-                  borderRadius: '9999px',
-                  padding: '7px 16px',
-                  fontSize: '12px',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  whiteSpace: 'nowrap',
-                  cursor: 'pointer',
-                  flexShrink: 0,
-                  transition: 'all 0.15s ease'
-                }}
-                onMouseEnter={(e) => {
-                  if (!active) {
-                    e.currentTarget.style.color = '#231418';
-                    e.currentTarget.style.backgroundColor = 'rgba(251, 248, 243, 0.7)';
-                  }
-                }}
-                onMouseLeave={(e) => {
-                  if (!active) {
-                    e.currentTarget.style.color = '#594A4D';
-                    e.currentTarget.style.backgroundColor = 'transparent';
-                  }
-                }}
               >
-                {tab.hasDot && (
-                  <span style={{
-                    width: '5px',
-                    height: '5px',
-                    borderRadius: '50%',
-                    backgroundColor: '#991B1B',
-                    display: 'inline-block',
-                    flexShrink: 0
-                  }} />
-                )}
-                {IconComponent && <IconComponent size={13} style={{ color: active ? '#991B1B' : '#8A7B7E' }} />}
+                {tab.hasDot && <span className="classes-subnav-dot" />}
+                {IconComponent && <IconComponent size={13} className="classes-subnav-icon" />}
                 <span>{tab.label}</span>
               </button>
             );
