@@ -1712,22 +1712,7 @@ export default function CoursesPage({
                         return (
                           <div
                             key={course.id}
-                            style={{
-                              backgroundColor: '#FFFFFF',
-                              border: '1px solid #EAE4DC',
-                              borderRadius: '16px',
-                              boxShadow: '0 2px 10px rgba(35, 20, 24, 0.03)',
-                              overflow: 'hidden',
-                              transition: 'all 160ms ease'
-                            }}
-                            onMouseEnter={(e) => {
-                              e.currentTarget.style.borderColor = '#231418';
-                              e.currentTarget.style.boxShadow = '0 8px 24px rgba(35, 20, 24, 0.06)';
-                            }}
-                            onMouseLeave={(e) => {
-                              e.currentTarget.style.borderColor = '#EAE4DC';
-                              e.currentTarget.style.boxShadow = '0 2px 10px rgba(35, 20, 24, 0.03)';
-                            }}
+                            className={`editorial-course-card ${isSyllabusOpen ? 'is-expanded' : ''}`}
                           >
                             {/* Main 4-Column Row */}
                             <div
@@ -1782,12 +1767,11 @@ export default function CoursesPage({
                                 }}
                               >
                                 <span
+                                  className="editorial-spec-pill"
                                   style={{
                                     display: 'inline-flex',
                                     alignItems: 'center',
                                     gap: '6px',
-                                    backgroundColor: '#F5EFE6',
-                                    border: '1px solid #E2DCD3',
                                     color: '#231418',
                                     borderRadius: '9999px',
                                     padding: '4px 11px',
@@ -1800,12 +1784,11 @@ export default function CoursesPage({
                                   <span>{course.speedTarget}</span>
                                 </span>
                                 <span
+                                  className="editorial-spec-pill"
                                   style={{
                                     display: 'inline-flex',
                                     alignItems: 'center',
                                     gap: '6px',
-                                    backgroundColor: '#FAF8F5',
-                                    border: '1px solid #E5E0D8',
                                     color: '#7A675E',
                                     borderRadius: '9999px',
                                     padding: '4px 11px',
@@ -1852,28 +1835,8 @@ export default function CoursesPage({
                               >
                                 <button
                                   type="button"
+                                  className="editorial-syllabus-btn"
                                   onClick={() => toggleSyllabus(course.id)}
-                                  style={{
-                                    backgroundColor: '#FAF8F5',
-                                    border: '1px solid #E5E0D8',
-                                    borderRadius: '10px',
-                                    padding: '9px 14px',
-                                    fontSize: '13px',
-                                    fontWeight: 600,
-                                    color: '#231418',
-                                    whiteSpace: 'nowrap',
-                                    display: 'inline-flex',
-                                    alignItems: 'center',
-                                    gap: '6px',
-                                    cursor: 'pointer',
-                                    transition: 'border-color 150ms ease'
-                                  }}
-                                  onMouseEnter={(e) => {
-                                    e.currentTarget.style.borderColor = '#231418';
-                                  }}
-                                  onMouseLeave={(e) => {
-                                    e.currentTarget.style.borderColor = '#E5E0D8';
-                                  }}
                                 >
                                   <span>View Syllabus</span>
                                   <ChevronDown
@@ -1887,25 +1850,8 @@ export default function CoursesPage({
 
                                 <button
                                   type="button"
+                                  className="editorial-enroll-btn"
                                   onClick={() => handleEnroll(course)}
-                                  style={{
-                                    backgroundColor: '#231418',
-                                    color: '#FAF6F0',
-                                    borderRadius: '10px',
-                                    padding: '9px 18px',
-                                    fontSize: '13px',
-                                    fontWeight: 600,
-                                    whiteSpace: 'nowrap',
-                                    border: 'none',
-                                    cursor: 'pointer',
-                                    transition: 'opacity 150ms ease'
-                                  }}
-                                  onMouseEnter={(e) => {
-                                    e.currentTarget.style.opacity = '0.92';
-                                  }}
-                                  onMouseLeave={(e) => {
-                                    e.currentTarget.style.opacity = '1';
-                                  }}
                                 >
                                   <span>Enroll Now</span>
                                 </button>
