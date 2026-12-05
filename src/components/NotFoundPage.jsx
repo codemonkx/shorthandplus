@@ -83,7 +83,6 @@ export default function NotFoundPage() {
   const [stampPulse, setStampPulse] = useState(false);
   const [stampCount, setStampCount] = useState(0);
   const [isRetrying, setIsRetrying] = useState(false);
-  const [countdown, setCountdown] = useState(30);
   const stampTimerRef = useRef(null);
 
   const handleRetry = useCallback(() => {
@@ -93,19 +92,6 @@ export default function NotFoundPage() {
       window.location.reload();
     }, 450);
   }, [isRetrying]);
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setCountdown((prev) => {
-        if (prev <= 1) {
-          handleRetry();
-          return 30;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-    return () => clearInterval(timer);
-  }, [handleRetry]);
 
   const triggerStamp = useCallback(() => {
     setStampCount((c) => c + 1);
@@ -364,95 +350,32 @@ export default function NotFoundPage() {
             The server is currently down or unreachable. Your active pass and saved progress are safe—please wait a moment and try again later.
           </p>
 
-          {/* Live Status & Retry Card */}
-          <div
-            style={{
-              marginTop: '22px',
-              padding: '16px 18px',
-              backgroundColor: '#FFFFFF',
-              border: '1px solid #EAE4DC',
-              borderRadius: '14px',
-              maxWidth: '480px',
-              boxSizing: 'border-box',
-              boxShadow: '0 4px 16px rgba(35, 20, 24, 0.04)'
-            }}
-          >
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: '10px',
-                marginBottom: '14px',
-                flexWrap: 'wrap'
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span
-                  style={{
-                    width: '8px',
-                    height: '8px',
-                    borderRadius: '50%',
-                    backgroundColor: '#991B1B',
-                    display: 'inline-block',
-                    animation: 'editorialPulse 1.5s ease-in-out infinite'
-                  }}
-                />
-                <span
-                  className="font-mono"
-                  style={{
-                    fontSize: '11px',
-                    fontWeight: 700,
-                    color: '#231418',
-                    letterSpacing: '0.03em'
-                  }}
-                >
-                  ERROR 404 • SERVER DOWN
-                </span>
-              </div>
-
-              <span
-                className="font-mono"
-                style={{
-                  backgroundColor: '#F5EFE6',
-                  border: '1px solid #E2DCD3',
-                  color: '#7A675E',
-                  fontSize: '10.5px',
-                  fontWeight: 700,
-                  padding: '3px 9px',
-                  borderRadius: '9999px'
-                }}
-              >
-                NEXT CHECK • {countdown}s
-              </span>
-            </div>
-
+          {/* Standalone Retry Button */}
+          <div style={{ marginTop: '24px' }}>
             <button
               type="button"
               onClick={handleRetry}
               disabled={isRetrying}
               style={{
-                width: '100%',
                 display: 'inline-flex',
                 alignItems: 'center',
-                justifyContent: 'center',
                 gap: '8px',
                 backgroundColor: '#231418',
                 color: '#FAF6F0',
                 border: 'none',
                 borderRadius: '10px',
-                padding: '11px 18px',
+                padding: '12px 24px',
                 fontSize: '13.5px',
                 fontWeight: 600,
                 cursor: isRetrying ? 'wait' : 'pointer',
                 opacity: isRetrying ? 0.85 : 1,
-                transition: 'background-color 150ms ease'
+                transition: 'opacity 150ms ease'
               }}
               onMouseEnter={(e) => {
-                if (!isRetrying) e.currentTarget.style.backgroundColor = '#362026';
+                if (!isRetrying) e.currentTarget.style.opacity = '0.92';
               }}
               onMouseLeave={(e) => {
-                e.currentTarget.style.backgroundColor = '#231418';
+                if (!isRetrying) e.currentTarget.style.opacity = '1';
               }}
             >
               <RotateCw size={14} />
