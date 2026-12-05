@@ -10,7 +10,6 @@ import {
   LogOut,
   LayoutGrid,
   LogIn,
-  Video,
   Sparkles,
   Keyboard,
   FileText
@@ -272,39 +271,6 @@ export default function Navbar({
           </div>
         ) : (
           <div style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: '8px' }} ref={userMenuRef}>
-            <motion.button 
-              className="sp-nav-desktop-role-btn"
-              whileHover={{ scale: 1.03 }}
-              whileTap={{ scale: 0.97 }}
-              style={{
-                background: '#FFFFFF',
-                border: '1px solid #E5DBD0',
-                color: '#594A4D',
-                borderRadius: '9999px',
-                padding: '6px 12px',
-                fontSize: '12px',
-                fontWeight: 500,
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                cursor: 'pointer'
-              }}
-              onClick={() => handleNavClick(user?.role === 'admin' ? 'admin' : 'online-classes')}
-              title={user?.role === 'admin' ? "Go to Director Admin Console" : "Go to Candidate Online Class Hub"}
-            >
-              {user?.role === 'admin' ? (
-                <>
-                  <ShieldCheck size={13} color="#D97706" />
-                  <span>Admin</span>
-                </>
-              ) : (
-                <>
-                  <Video size={13} color="#594A4D" />
-                  <span>Candidate Portal</span>
-                </>
-              )}
-            </motion.button>
-
             <motion.button 
               className={`sp-nav-user-trigger ${userDropdownOpen ? 'is-open' : ''}`}
               whileHover={{ scale: 1.03 }}
