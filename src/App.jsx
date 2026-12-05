@@ -849,9 +849,73 @@ export default function App() {
 
   // MODE C: Director & Institute Administration Console
   if (currentTab === 'admin') {
-    if (user && user.role === 'student') {
-      setCurrentTab('online-classes');
-      return null;
+    if (user && user.role !== 'admin') {
+      return (
+        <div
+          style={{
+            minHeight: '100vh',
+            backgroundColor: '#FBF8F3',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '24px',
+            boxSizing: 'border-box',
+            fontFamily: "'Plus Jakarta Sans', system-ui, -apple-system, sans-serif"
+          }}
+        >
+          <div
+            style={{
+              width: '100%',
+              maxWidth: '440px',
+              backgroundColor: '#FFFFFF',
+              border: '1px solid #EAE4DC',
+              borderRadius: '16px',
+              padding: '32px',
+              textAlign: 'center',
+              boxShadow: '0 4px 20px rgba(35, 20, 24, 0.04)'
+            }}
+          >
+            <span
+              className="font-mono"
+              style={{
+                display: 'inline-block',
+                backgroundColor: '#FCEEEE',
+                color: '#991B1B',
+                fontSize: '11px',
+                fontWeight: 700,
+                letterSpacing: '0.05em',
+                padding: '4px 12px',
+                borderRadius: '9999px',
+                marginBottom: '14px'
+              }}
+            >
+              RESTRICTED • DIRECTOR CONSOLE
+            </span>
+            <h1 style={{ fontSize: '21px', fontWeight: 700, color: '#231418', margin: '0 0 8px 0' }}>
+              Director Access Required
+            </h1>
+            <p style={{ fontSize: '13.5px', color: '#7A675E', lineHeight: 1.55, margin: '0 0 22px 0' }}>
+              This console is restricted to faculty and institute administrators. Return to your active Candidate Portal to continue practicing.
+            </p>
+            <button
+              type="button"
+              onClick={() => setCurrentTab('online-classes')}
+              style={{
+                backgroundColor: '#231418',
+                color: '#FAF6F0',
+                border: 'none',
+                borderRadius: '10px',
+                padding: '10px 20px',
+                fontSize: '13px',
+                fontWeight: 600,
+                cursor: 'pointer'
+              }}
+            >
+              Return to Candidate Portal
+            </button>
+          </div>
+        </div>
+      );
     }
 
     return (
@@ -908,6 +972,102 @@ export default function App() {
         onNavigateHome={() => setCurrentTab('landing')}
         onNavigateTab={(tabId) => setCurrentTab(tabId)}
       />
+    );
+  }
+
+  // MODE B: Candidate Portal Guard for Unauthenticated Visitors
+  if (!user) {
+    return (
+      <div
+        style={{
+          minHeight: '100vh',
+          backgroundColor: '#FBF8F3',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          padding: '24px',
+          boxSizing: 'border-box',
+          fontFamily: "'Plus Jakarta Sans', system-ui, -apple-system, sans-serif"
+        }}
+      >
+        <div
+          style={{
+            width: '100%',
+            maxWidth: '440px',
+            backgroundColor: '#FFFFFF',
+            border: '1px solid #EAE4DC',
+            borderRadius: '16px',
+            padding: '32px',
+            textAlign: 'center',
+            boxShadow: '0 4px 20px rgba(35, 20, 24, 0.04)'
+          }}
+        >
+          <span
+            className="font-mono"
+            style={{
+              display: 'inline-block',
+              backgroundColor: '#F5EFE6',
+              border: '1px solid #E2DCD3',
+              color: '#231418',
+              fontSize: '11px',
+              fontWeight: 700,
+              letterSpacing: '0.05em',
+              padding: '4px 12px',
+              borderRadius: '9999px',
+              marginBottom: '14px'
+            }}
+          >
+            CANDIDATE PORTAL • SIGN IN REQUIRED
+          </span>
+          <h1 style={{ fontSize: '21px', fontWeight: 700, color: '#231418', margin: '0 0 8px 0' }}>
+            Sign in to access your workspace
+          </h1>
+          <p style={{ fontSize: '13.5px', color: '#7A675E', lineHeight: 1.55, margin: '0 0 22px 0' }}>
+            Please sign in with your candidate credentials to view live classes, audio dictations, typing drills, and scorecards.
+          </p>
+          <div style={{ display: 'flex', gap: '10px', justifyContent: 'center', flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              onClick={() => setCurrentTab('landing')}
+              style={{
+                backgroundColor: '#FFFFFF',
+                border: '1px solid #E5E0D8',
+                color: '#231418',
+                borderRadius: '10px',
+                padding: '10px 16px',
+                fontSize: '13px',
+                fontWeight: 600,
+                cursor: 'pointer'
+              }}
+            >
+              &larr; Back to Home
+            </button>
+            <button
+              type="button"
+              onClick={() => handleOpenAuth('student')}
+              style={{
+                backgroundColor: '#231418',
+                color: '#FAF6F0',
+                border: 'none',
+                borderRadius: '10px',
+                padding: '10px 20px',
+                fontSize: '13px',
+                fontWeight: 600,
+                cursor: 'pointer'
+              }}
+            >
+              Sign In to Continue
+            </button>
+          </div>
+        </div>
+
+        <AuthModal
+          isOpen={authModalOpen}
+          initialTab={authModalTab}
+          onClose={() => setAuthModalOpen(false)}
+          onLoginSuccess={handleLoginSuccess}
+        />
+      </div>
     );
   }
 
