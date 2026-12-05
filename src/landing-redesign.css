@@ -6866,7 +6866,8 @@
   padding: 8px 18px;
   border-radius: 9999px;
   background-color: transparent;
-  border: 1.5px solid transparent;
+  border: 1px solid transparent;
+  outline: none;
   color: #7A675E;
   font-size: 13.5px;
   font-weight: 500;
@@ -6880,6 +6881,12 @@
     box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+.classes-subnav-tab:focus,
+.classes-subnav-tab:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(226, 220, 211, 0.5);
+}
+
 .classes-subnav-tab:not(.is-active):hover {
   background-color: #F5EFE6;
   border-color: #E2DCD3;
@@ -6890,15 +6897,16 @@
 
 .classes-subnav-tab.is-active {
   background-color: #FFFFFF;
-  border-color: #231418;
+  border: 1px solid #E5DFD6;
   color: #231418;
   font-weight: 700;
-  box-shadow: 0 2px 8px rgba(35, 20, 24, 0.05);
+  box-shadow: 0 2px 8px rgba(35, 20, 24, 0.06);
 }
 
 .classes-subnav-tab.is-active:hover {
+  border-color: #D6CEC3;
   transform: translateY(-1.5px);
-  box-shadow: 0 6px 16px rgba(35, 20, 24, 0.09);
+  box-shadow: 0 6px 16px rgba(35, 20, 24, 0.08);
 }
 
 .classes-subnav-tab:active {
