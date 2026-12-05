@@ -4,7 +4,6 @@ import {
   Keyboard, 
   BarChart3, 
   CreditCard, 
-  Play, 
   X,
   ShieldCheck,
   Video,
@@ -15,7 +14,6 @@ export default function Sidebar({
   currentTab, 
   setCurrentTab, 
   user, 
-  onStartQuickTest,
   isOpen, 
   onClose,
   onLogout,
@@ -158,28 +156,8 @@ export default function Sidebar({
           </div>
         )}
 
-        {/* Quick Launch CTA Button */}
-        <div className="sidebar-quick-cta">
-          <button
-            className="quick-test-btn"
-            onClick={onStartQuickTest}
-            style={{
-              backgroundColor: '#231418',
-              color: '#FAF6F0',
-              borderRadius: '10px',
-              padding: '10px 14px',
-              fontSize: '13px',
-              fontWeight: 600,
-              border: 'none'
-            }}
-          >
-            <Play size={14} fill="currentColor" />
-            <span>Daily 80 WPM Bench</span>
-          </button>
-        </div>
-
         {/* Navigation Section */}
-        <nav className="sidebar-nav-menu">
+        <nav className="sidebar-nav-menu" style={{ paddingTop: '16px' }}>
           <div className="nav-group-title">COMMAND CENTER</div>
           {menuItems.map((item) => {
             const Icon = item.icon;
