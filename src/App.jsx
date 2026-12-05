@@ -906,6 +906,7 @@ export default function App() {
         }}
         onNavigateDashboard={() => setCurrentTab('online-classes')}
         onNavigateHome={() => setCurrentTab('landing')}
+        onNavigateTab={(tabId) => setCurrentTab(tabId)}
       />
     );
   }

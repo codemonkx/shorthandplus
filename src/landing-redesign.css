@@ -6680,3 +6680,20 @@
     opacity: 0.45;
   }
 }
+
+@keyframes pitmanDraw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes pitmanDotPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
