@@ -259,6 +259,7 @@ export default function OnlineClassView({
                   ? batch.zoomDirectUrl
                   : `https://meet.google.com/${batchMeetCode}`;
             const shortRoomLabel = batch.roomNo?.match(/Room\s*#\d+/i)?.[0] || batch.roomNo?.split('(')[0]?.trim() || 'Room #01';
+            const isCompleted = !batch.isLive && String(batch.tag || batch.status || '').toUpperCase() === 'COMPLETED';
 
             return (
               <div 
@@ -354,22 +355,47 @@ export default function OnlineClassView({
                   </div>
 
                   <div className="action-buttons-group" style={{ flexShrink: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <a 
-                      href={batchDirectUrl}
-                      target="_blank" 
-                      rel="noreferrer"
-                      className="btn-join-zoom-direct"
-                      style={
-                        batch.isLive
-                          ? { background: '#991B1B', backgroundColor: '#991B1B', border: '1px solid #991B1B', color: '#FAF6F0', borderRadius: '9999px', padding: '8px 16px', fontSize: '12.5px', boxShadow: 'none' }
-                          : { background: '#231418', backgroundColor: '#231418', border: '1px solid #231418', color: '#FAF6F0', borderRadius: '9999px', padding: '8px 16px', fontSize: '12.5px', boxShadow: 'none' }
-                      }
-                      title="Launch live Google Meet directly in browser or app"
-                    >
-                      <Video size={13} />
-                      <span>{batch.isLive ? 'Join Live Class' : 'Open Meet'}</span>
-                      <ExternalLink size={10} className="ext-icon" />
-                    </a>
+                    {isCompleted ? (
+                      <button
+                        type="button"
+                        disabled
+                        style={{
+                          backgroundColor: '#F5EFE6',
+                          color: '#7A675E',
+                          border: '1px solid #E2DCD3',
+                          borderRadius: '9999px',
+                          padding: '8px 16px',
+                          fontSize: '12.5px',
+                          fontWeight: 600,
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '6px',
+                          cursor: 'not-allowed',
+                          whiteSpace: 'nowrap'
+                        }}
+                        title="This session has ended"
+                      >
+                        <Clock size={13} />
+                        <span>Session Ended</span>
+                      </button>
+                    ) : (
+                      <a 
+                        href={batchDirectUrl}
+                        target="_blank" 
+                        rel="noreferrer"
+                        className="btn-join-zoom-direct"
+                        style={
+                          batch.isLive
+                            ? { background: '#991B1B', backgroundColor: '#991B1B', border: '1px solid #991B1B', color: '#FAF6F0', borderRadius: '9999px', padding: '8px 16px', fontSize: '12.5px', boxShadow: 'none' }
+                            : { background: '#231418', backgroundColor: '#231418', border: '1px solid #231418', color: '#FAF6F0', borderRadius: '9999px', padding: '8px 16px', fontSize: '12.5px', boxShadow: 'none' }
+                        }
+                        title="Launch live Google Meet directly in browser or app"
+                      >
+                        <Video size={13} />
+                        <span>{batch.isLive ? 'Join Live Class' : 'Open Meet'}</span>
+                        <ExternalLink size={10} className="ext-icon" />
+                      </a>
+                    )}
                   </div>
                 </div>
               </div>

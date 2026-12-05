@@ -219,7 +219,7 @@ const SHORTHAND_OUTLINES_DATA = [
 ];
 
 export default function ClassesPage({ onOpenCheckout, setCurrentTab, onlineClasses = [], onSelectClass, user }) {
-  const [activeTab, setActiveTab] = useState('online-live'); // 'online-live' | 'batches' | 'timetable' | 'diplomas' | 'notices' | 'outlines'
+  const [activeTab, setActiveTab] = useState('online-live'); // 'online-live' | 'batches' | 'timetable' | 'notices' | 'outlines'
   const [copiedId, setCopiedId] = useState(false);
   const [outlineSearch, setOutlineSearch] = useState('');
   const [outlineCategory, setOutlineCategory] = useState('All');
@@ -406,7 +406,6 @@ export default function ClassesPage({ onOpenCheckout, setCurrentTab, onlineClass
             { id: 'online-live', label: 'Live Google Meet Studio', hasDot: true },
             { id: 'batches', label: 'Daily Academy Batches' },
             { id: 'timetable', label: 'Weekly Timetable' },
-            { id: 'diplomas', label: 'Govt. Diplomas (ADCA/DCA)' },
             { id: 'notices', label: 'Recruitment Notices' },
             { id: 'outlines', label: 'Shorthand Outlines', icon: Zap }
           ].map((tab) => {

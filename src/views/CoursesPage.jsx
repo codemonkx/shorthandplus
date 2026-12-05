@@ -135,7 +135,7 @@ const ACADEMY_COURSES = [
     duration: '1 to 3 Months',
     fee: '₹700',
     originalFee: '₹1,000',
-    feeType: 'Monthly Pass',
+    feeType: 'Monthly Batch',
     description: 'Courtroom dictation series with actual criminal appeals, bail orders, and judicial terminology.',
     highlights: [
       'Authentic High Court criminal & civil judgment audio',
@@ -164,7 +164,7 @@ const ACADEMY_COURSES = [
     duration: '3 Months Intensive',
     fee: '₹350',
     originalFee: '₹500',
-    feeType: 'Monthly Pass',
+    feeType: 'Monthly Batch',
     description: 'Intensive speed preparation targeting SSC Grade C (100 WPM) and Grade D (80 WPM) skill tests.',
     highlights: [
       'Parliamentary speeches & union budget passage dictations',
@@ -1824,7 +1824,17 @@ export default function CoursesPage({
                                     marginTop: '2px'
                                   }}
                                 >
-                                  {course.feeType || 'Complete • Official Curriculum'}
+                                  {(() => {
+                                    const f = (course.fee || '').toLowerCase();
+                                    const ft = (course.feeType || '').toLowerCase();
+                                    if (course.id === 'course-ssc' || f.includes('350') || ft.includes('pass')) {
+                                      return 'Monthly Pass • Official Curriculum';
+                                    }
+                                    if (course.id === 'course-court' || f.includes('700') || f.includes('month') || ft.includes('monthly')) {
+                                      return 'Monthly Batch • Official Curriculum';
+                                    }
+                                    return course.feeType || 'Complete • Official Curriculum';
+                                  })()}
                                 </span>
                               </div>
 
