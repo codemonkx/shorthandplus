@@ -32,13 +32,18 @@ const app = express();
 app.use(securityHeaders);
 
 // Scoped CORS Whitelist
+const envFrontendOrigins = (process.env.FRONTEND_URL || '')
+  .split(',')
+  .map((url) => url.trim().replace(/\/+$/, ''))
+  .filter(Boolean);
+
 const allowedOrigins = [
   'http://localhost:5173',
   'http://localhost:5000',
   'http://127.0.0.1:5173',
   'http://127.0.0.1:5000',
-  process.env.FRONTEND_URL
-].filter(Boolean);
+  ...envFrontendOrigins
+];
 
 app.use(cors({
   origin: (origin, callback) => {

@@ -1,6 +1,10 @@
 // Shorthand Plus Unified API Client Service
 
-const API_BASE = (import.meta.env.VITE_API_URL ? import.meta.env.VITE_API_URL.replace(/\/+$/, '') : '') || '/api';
+const rawApiUrl = import.meta.env.VITE_API_URL ? import.meta.env.VITE_API_URL.trim().replace(/\/+$/, '') : '';
+const API_BASE = rawApiUrl
+  ? (rawApiUrl.endsWith('/api') ? rawApiUrl : `${rawApiUrl}/api`)
+  : '/api';
+const REQUEST_TIMEOUT_MS = 45000;
 
 function getToken() {
   try {
@@ -31,10 +35,14 @@ async function request(endpoint, options = {}) {
     headers['Authorization'] = `Bearer ${token}`;
   }
 
+  const controller = !options.signal ? new AbortController() : null;
+  const timeoutId = controller ? setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS) : null;
+
   try {
     const res = await fetch(`${API_BASE}${endpoint}`, {
       ...options,
-      headers
+      headers,
+      signal: options.signal || controller?.signal
     });
 
     const data = await res.json().catch(() => ({}));
@@ -51,6 +59,8 @@ async function request(endpoint, options = {}) {
   } catch (error) {
     console.error(`API Error [${endpoint}]:`, error);
     throw error;
+  } finally {
+    if (timeoutId) clearTimeout(timeoutId);
   }
 }
 
