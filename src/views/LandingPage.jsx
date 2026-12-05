@@ -2090,11 +2090,12 @@ export default function LandingPage({
           <div className="sp-voices-grid">
 
             {/* Review 1 */}
-            <FadeUp delay={0}>
+            <FadeUp delay={0} style={{ height: '100%' }}>
               <motion.div
                 whileHover={{ y: -5, boxShadow: '0 12px 30px rgba(35, 20, 24, 0.08)' }}
                 transition={{ duration: 0.2 }}
                 className="sp-voice-card bg-[#FFFFFF] border border-[#E8DFD3] rounded-xl p-6 shadow-[0_4px_20px_rgba(35,20,24,0.04)] flex flex-col justify-between h-full"
+                style={{ height: '100%', display: 'flex', flexDirection: 'column', boxSizing: 'border-box' }}
               >
                 <div>
                   {/* Top Scorecard Badge */}
@@ -2124,7 +2125,7 @@ export default function LandingPage({
                   </p>
                 </div>
 
-                <div className="flex items-center gap-3 pt-2">
+                <div className="flex items-center gap-3" style={{ marginTop: 'auto', paddingTop: '20px' }}>
                   <div className="w-8 h-8 rounded-full bg-slate-900 text-white text-xs font-semibold flex items-center justify-center shrink-0">
                     AV
                   </div>
@@ -2137,11 +2138,12 @@ export default function LandingPage({
             </FadeUp>
 
             {/* Review 2 */}
-            <FadeUp delay={0.08}>
+            <FadeUp delay={0.08} style={{ height: '100%' }}>
               <motion.div
                 whileHover={{ y: -5, boxShadow: '0 12px 30px rgba(35, 20, 24, 0.08)' }}
                 transition={{ duration: 0.2 }}
                 className="sp-voice-card bg-[#FFFFFF] border border-[#E8DFD3] rounded-xl p-6 shadow-[0_4px_20px_rgba(35,20,24,0.04)] flex flex-col justify-between h-full"
+                style={{ height: '100%', display: 'flex', flexDirection: 'column', boxSizing: 'border-box' }}
               >
                 <div>
                   {/* Top Scorecard Badge */}
@@ -2171,7 +2173,7 @@ export default function LandingPage({
                   </p>
                 </div>
 
-                <div className="flex items-center gap-3 pt-2">
+                <div className="flex items-center gap-3" style={{ marginTop: 'auto', paddingTop: '20px' }}>
                   <div className="w-8 h-8 rounded-full bg-slate-900 text-white text-xs font-semibold flex items-center justify-center shrink-0">
                     RK
                   </div>
@@ -2184,11 +2186,12 @@ export default function LandingPage({
             </FadeUp>
 
             {/* Review 3 */}
-            <FadeUp delay={0.16}>
+            <FadeUp delay={0.16} style={{ height: '100%' }}>
               <motion.div
                 whileHover={{ y: -5, boxShadow: '0 12px 30px rgba(35, 20, 24, 0.08)' }}
                 transition={{ duration: 0.2 }}
                 className="sp-voice-card bg-[#FFFFFF] border border-[#E8DFD3] rounded-xl p-6 shadow-[0_4px_20px_rgba(35,20,24,0.04)] flex flex-col justify-between h-full"
+                style={{ height: '100%', display: 'flex', flexDirection: 'column', boxSizing: 'border-box' }}
               >
                 <div>
                   {/* Top Scorecard Badge */}
@@ -2218,7 +2221,7 @@ export default function LandingPage({
                   </p>
                 </div>
 
-                <div className="flex items-center gap-3 pt-2">
+                <div className="flex items-center gap-3" style={{ marginTop: 'auto', paddingTop: '20px' }}>
                   <div className="w-8 h-8 rounded-full bg-slate-900 text-white text-xs font-semibold flex items-center justify-center shrink-0">
                     MT
                   </div>
