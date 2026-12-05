@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
-import { RotateCw, ArrowLeft, ArrowRight } from 'lucide-react';
+import { RotateCw } from 'lucide-react';
 
 const BG_GLYPHS = [
   {
@@ -78,69 +78,34 @@ const BG_GLYPHS = [
  * Full-viewport interactive Warm Editorial 404 page communicating that
  * the server is down and prompting the user to try again later.
  */
-export default function NotFoundPage({
-  user,
-  onGoBack,
-  onNavigateDashboard,
-  onNavigateHome
-}) {
+export default function NotFoundPage() {
   const [mouse, setMouse] = useState({ x: 0, y: 0 });
   const [stampPulse, setStampPulse] = useState(false);
   const [stampCount, setStampCount] = useState(0);
   const [isRetrying, setIsRetrying] = useState(false);
   const [countdown, setCountdown] = useState(30);
-  const [retryStatusText, setRetryStatusText] = useState(
-    'Server is currently down • Please wait a moment and try again later.'
-  );
   const stampTimerRef = useRef(null);
 
-  const handlePrimary = useCallback(() => {
-    if (user) {
-      if (onNavigateDashboard) onNavigateDashboard();
-      else window.location.href = '/online-classes';
-    } else if (onNavigateHome) {
-      onNavigateHome();
-    } else {
-      window.location.href = '/';
-    }
-  }, [user, onNavigateDashboard, onNavigateHome]);
-
-  const handleGoBack = () => {
-    if (onGoBack) {
-      onGoBack();
-    } else if (window.history.length > 1) {
-      window.history.back();
-    } else {
-      handlePrimary();
-    }
-  };
-
-  const handleRetry = useCallback(async () => {
+  const handleRetry = useCallback(() => {
     if (isRetrying) return;
     setIsRetrying(true);
-    setRetryStatusText('Checking server connection...');
-
-    try {
-      const res = await fetch('/api/health', { cache: 'no-store' });
-      if (res.ok) {
-        window.location.reload();
-        return;
-      }
-      setRetryStatusText('Server is still down — please try again later.');
-    } catch {
-      setRetryStatusText('Server is still down — please try again later.');
-    } finally {
-      setIsRetrying(false);
-      setCountdown(30);
-    }
+    setTimeout(() => {
+      window.location.reload();
+    }, 450);
   }, [isRetrying]);
 
   useEffect(() => {
     const timer = setInterval(() => {
-      setCountdown((prev) => (prev <= 1 ? 30 : prev - 1));
+      setCountdown((prev) => {
+        if (prev <= 1) {
+          handleRetry();
+          return 30;
+        }
+        return prev - 1;
+      });
     }, 1000);
     return () => clearInterval(timer);
-  }, []);
+  }, [handleRetry]);
 
   const triggerStamp = useCallback(() => {
     setStampCount((c) => c + 1);
@@ -250,17 +215,11 @@ export default function NotFoundPage({
           boxSizing: 'border-box'
         }}
       >
-        <button
-          type="button"
-          onClick={() => (onNavigateHome ? onNavigateHome() : (window.location.href = '/'))}
+        <div
           style={{
             display: 'inline-flex',
             alignItems: 'center',
             gap: '10px',
-            background: 'transparent',
-            border: 'none',
-            padding: 0,
-            cursor: 'pointer',
             textAlign: 'left'
           }}
         >
@@ -308,52 +267,22 @@ export default function NotFoundPage({
               CANDIDATE PORTAL
             </div>
           </div>
-        </button>
-
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
-          <span
-            className="font-mono"
-            style={{
-              backgroundColor: '#FCEEEE',
-              color: '#991B1B',
-              fontSize: '11px',
-              fontWeight: 700,
-              padding: '4px 12px',
-              borderRadius: '9999px',
-              letterSpacing: '0.04em'
-            }}
-          >
-            ERROR 404 • SERVER DOWN
-          </span>
-
-          <button
-            type="button"
-            onClick={handlePrimary}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              backgroundColor: '#231418',
-              color: '#FAF6F0',
-              border: 'none',
-              borderRadius: '10px',
-              padding: '9px 16px',
-              fontSize: '12.5px',
-              fontWeight: 600,
-              cursor: 'pointer',
-              transition: 'background-color 150ms ease'
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.backgroundColor = '#362026';
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.backgroundColor = '#231418';
-            }}
-          >
-            <span>{user ? 'Go to Dashboard' : 'Back to Home'}</span>
-            <ArrowRight size={14} />
-          </button>
         </div>
+
+        <span
+          className="font-mono"
+          style={{
+            backgroundColor: '#FCEEEE',
+            color: '#991B1B',
+            fontSize: '11px',
+            fontWeight: 700,
+            padding: '4px 12px',
+            borderRadius: '9999px',
+            letterSpacing: '0.04em'
+          }}
+        >
+          ERROR 404 • SERVER DOWN
+        </span>
       </header>
 
       {/* Main 2-Column Workspace */}
@@ -454,7 +383,7 @@ export default function NotFoundPage({
                 alignItems: 'center',
                 justifyContent: 'space-between',
                 gap: '10px',
-                marginBottom: '12px',
+                marginBottom: '14px',
                 flexWrap: 'wrap'
               }}
             >
@@ -498,82 +427,37 @@ export default function NotFoundPage({
               </span>
             </div>
 
-            <div
+            <button
+              type="button"
+              onClick={handleRetry}
+              disabled={isRetrying}
               style={{
-                marginBottom: '14px',
-                padding: '10px 12px',
-                backgroundColor: '#FAF8F5',
-                border: '1px solid #EAE4DC',
+                width: '100%',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '8px',
+                backgroundColor: '#231418',
+                color: '#FAF6F0',
+                border: 'none',
                 borderRadius: '10px',
-                fontSize: '12.5px',
-                color: '#7A675E',
-                lineHeight: 1.45
+                padding: '11px 18px',
+                fontSize: '13.5px',
+                fontWeight: 600,
+                cursor: isRetrying ? 'wait' : 'pointer',
+                opacity: isRetrying ? 0.85 : 1,
+                transition: 'background-color 150ms ease'
+              }}
+              onMouseEnter={(e) => {
+                if (!isRetrying) e.currentTarget.style.backgroundColor = '#362026';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.backgroundColor = '#231418';
               }}
             >
-              {retryStatusText}
-            </div>
-
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-              <button
-                type="button"
-                onClick={handleRetry}
-                disabled={isRetrying}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '7px',
-                  backgroundColor: '#231418',
-                  color: '#FAF6F0',
-                  border: 'none',
-                  borderRadius: '10px',
-                  padding: '10px 18px',
-                  fontSize: '13px',
-                  fontWeight: 600,
-                  cursor: isRetrying ? 'wait' : 'pointer',
-                  opacity: isRetrying ? 0.8 : 1,
-                  transition: 'background-color 150ms ease'
-                }}
-                onMouseEnter={(e) => {
-                  if (!isRetrying) e.currentTarget.style.backgroundColor = '#362026';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.backgroundColor = '#231418';
-                }}
-              >
-                <RotateCw size={14} />
-                <span>{isRetrying ? 'Checking...' : 'Try Again'}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={handleGoBack}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  backgroundColor: '#FFFFFF',
-                  border: '1px solid #E5E0D8',
-                  color: '#231418',
-                  borderRadius: '10px',
-                  padding: '10px 16px',
-                  fontSize: '13px',
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                  transition: 'border-color 150ms ease, background-color 150ms ease'
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.borderColor = '#231418';
-                  e.currentTarget.style.backgroundColor = '#FAF8F5';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.borderColor = '#E5E0D8';
-                  e.currentTarget.style.backgroundColor = '#FFFFFF';
-                }}
-              >
-                <ArrowLeft size={14} />
-                <span>Go Back</span>
-              </button>
-            </div>
+              <RotateCw size={14} />
+              <span>{isRetrying ? 'Checking server connection...' : 'Try Again'}</span>
+            </button>
           </div>
         </section>
 
