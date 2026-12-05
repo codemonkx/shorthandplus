@@ -2054,11 +2054,13 @@ export default function LandingPage({
           SECTION 6: ASPIRANT VOICES (EDITORIAL TESTIMONIALS)
           ========================================================================= */}
       <section
-        className="sp-voices-section bg-[#FBF8F3] py-14 lg:py-16 border-b border-[#E5DBD0]"
+        className="sp-voices-section bg-[#FBF8F3] border-b border-[#E5DBD0]"
         style={{
           backgroundColor: '#FBF8F3',
           borderTop: 'none',
-          borderBottom: '1px solid #E5DBD0'
+          borderBottom: '1px solid #E5DBD0',
+          paddingTop: '24px',
+          paddingBottom: '52px'
         }}
       >
         <div className="sp-container">
@@ -2094,8 +2096,8 @@ export default function LandingPage({
               <motion.div
                 whileHover={{ y: -5, boxShadow: '0 12px 30px rgba(35, 20, 24, 0.08)' }}
                 transition={{ duration: 0.2 }}
-                className="sp-voice-card bg-[#FFFFFF] border border-[#E8DFD3] rounded-xl p-6 shadow-[0_4px_20px_rgba(35,20,24,0.04)] flex flex-col justify-between h-full"
-                style={{ height: '100%', display: 'flex', flexDirection: 'column', boxSizing: 'border-box' }}
+                className="sp-voice-card bg-[#FFFFFF] border border-[#EAE4DC] rounded-xl shadow-[0_4px_20px_rgba(35,20,24,0.04)] flex flex-col justify-between h-full"
+                style={{ height: '100%', padding: '22px 24px', display: 'flex', flexDirection: 'column', boxSizing: 'border-box' }}
               >
                 <div>
                   {/* Top Scorecard Badge */}
@@ -2120,12 +2122,12 @@ export default function LandingPage({
                     </span>
                   </div>
 
-                  <p className="text-sm text-[#594A4D] leading-relaxed mb-6">
-                    &ldquo;Shadab Sir's daily dictation practice and 5-minute reading room made all the difference in my SSC skill test. Individual notebook checking helped fix my stroke angles completely.&rdquo;
+                  <p className="text-sm text-[#594A4D] leading-relaxed mb-0">
+                    &ldquo;Shadab Sir's daily dictation practice and 5-minute reading room made all the difference in my SSC skill test. Individual notebook checking fixed my stroke angles completely.&rdquo;
                   </p>
                 </div>
 
-                <div className="flex items-center gap-3" style={{ marginTop: 'auto', paddingTop: '20px' }}>
+                <div className="flex items-center gap-3" style={{ marginTop: 'auto', paddingTop: '18px' }}>
                   <div className="w-8 h-8 rounded-full bg-slate-900 text-white text-xs font-semibold flex items-center justify-center shrink-0">
                     AV
                   </div>
@@ -2142,8 +2144,8 @@ export default function LandingPage({
               <motion.div
                 whileHover={{ y: -5, boxShadow: '0 12px 30px rgba(35, 20, 24, 0.08)' }}
                 transition={{ duration: 0.2 }}
-                className="sp-voice-card bg-[#FFFFFF] border border-[#E8DFD3] rounded-xl p-6 shadow-[0_4px_20px_rgba(35,20,24,0.04)] flex flex-col justify-between h-full"
-                style={{ height: '100%', display: 'flex', flexDirection: 'column', boxSizing: 'border-box' }}
+                className="sp-voice-card bg-[#FFFFFF] border border-[#EAE4DC] rounded-xl shadow-[0_4px_20px_rgba(35,20,24,0.04)] flex flex-col justify-between h-full"
+                style={{ height: '100%', padding: '22px 24px', display: 'flex', flexDirection: 'column', boxSizing: 'border-box' }}
               >
                 <div>
                   {/* Top Scorecard Badge */}
@@ -2168,12 +2170,12 @@ export default function LandingPage({
                     </span>
                   </div>
 
-                  <p className="text-sm text-[#594A4D] leading-relaxed mb-6">
+                  <p className="text-sm text-[#594A4D] leading-relaxed mb-0">
                     &ldquo;The strict backspace lock simulation and legal judgment audio series mirrored the exact Patna High Court exam software. Reached 100 WPM with zero guesswork.&rdquo;
                   </p>
                 </div>
 
-                <div className="flex items-center gap-3" style={{ marginTop: 'auto', paddingTop: '20px' }}>
+                <div className="flex items-center gap-3" style={{ marginTop: 'auto', paddingTop: '18px' }}>
                   <div className="w-8 h-8 rounded-full bg-slate-900 text-white text-xs font-semibold flex items-center justify-center shrink-0">
                     RK
                   </div>
@@ -2190,8 +2192,8 @@ export default function LandingPage({
               <motion.div
                 whileHover={{ y: -5, boxShadow: '0 12px 30px rgba(35, 20, 24, 0.08)' }}
                 transition={{ duration: 0.2 }}
-                className="sp-voice-card bg-[#FFFFFF] border border-[#E8DFD3] rounded-xl p-6 shadow-[0_4px_20px_rgba(35,20,24,0.04)] flex flex-col justify-between h-full"
-                style={{ height: '100%', display: 'flex', flexDirection: 'column', boxSizing: 'border-box' }}
+                className="sp-voice-card bg-[#FFFFFF] border border-[#EAE4DC] rounded-xl shadow-[0_4px_20px_rgba(35,20,24,0.04)] flex flex-col justify-between h-full"
+                style={{ height: '100%', padding: '22px 24px', display: 'flex', flexDirection: 'column', boxSizing: 'border-box' }}
               >
                 <div>
                   {/* Top Scorecard Badge */}
@@ -2216,12 +2218,12 @@ export default function LandingPage({
                     </span>
                   </div>
 
-                  <p className="text-sm text-[#594A4D] leading-relaxed mb-6">
+                  <p className="text-sm text-[#594A4D] leading-relaxed mb-0">
                     &ldquo;Best shorthand institute in Gaya. The dual font support (Kruti Dev 010 and Mangal) in their computer lab is unmatched for judicial exam aspirants.&rdquo;
                   </p>
                 </div>
 
-                <div className="flex items-center gap-3" style={{ marginTop: 'auto', paddingTop: '20px' }}>
+                <div className="flex items-center gap-3" style={{ marginTop: 'auto', paddingTop: '18px' }}>
                   <div className="w-8 h-8 rounded-full bg-slate-900 text-white text-xs font-semibold flex items-center justify-center shrink-0">
                     MT
                   </div>
