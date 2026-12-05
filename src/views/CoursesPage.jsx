@@ -13,7 +13,8 @@ import {
   ShieldCheck, 
   Award, 
   Sparkles,
-  FileText
+  FileText,
+  Gauge
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { FadeUp, StaggerContainer, StaggerItem, TRANSITION_EASE } from '../components/MotionPrimitives';
@@ -193,7 +194,7 @@ const ACADEMY_COURSES = [
     fee: '₹1,200',
     originalFee: '₹1,800',
     feeType: 'Nominal Registration',
-    description: 'Government recognized 6-month DCA and 1-year ADCA diploma programs with verifiable QR codes.',
+    description: 'Practical diploma training in DCA, ADCA, Tally, MS Office, and certified typing speed (30 → 50+ WPM) for government and office recruitment.',
     highlights: [
       'Official DCA (6 Mos) and ADCA (12 Mos) certification',
       'MS Office Suite (Word, Excel, PowerPoint) & Internet',
@@ -290,6 +291,7 @@ export default function CoursesPage({
   const [filterCategory, setFilterCategory] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [passFilter, setPassFilter] = useState('unlimited');
+  const [specializedFilter, setSpecializedFilter] = useState('all');
   const [expandedSyllabus, setExpandedSyllabus] = useState({});
 
   const toggleSyllabus = (courseId) => {
@@ -1610,189 +1612,433 @@ export default function CoursesPage({
                         Judicial benches, central govt &amp; <span className="italic text-[#991B1B]" style={{ fontStyle: 'italic', color: '#991B1B' }}>computer diplomas.</span>
                       </h2>
                     </div>
-                    <span style={{ fontSize: '12px', color: '#8A7B7E', fontWeight: 500 }}>
-                      Click any row to view full syllabus &darr;
+                  </div>
+
+                  {/* Interactive Category Filter Tabs + Hint */}
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      flexWrap: 'wrap',
+                      gap: '12px',
+                      marginTop: '18px',
+                      marginBottom: '20px'
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+                      {[
+                        { id: 'all', label: `All Tracks (${specializedCourses.length})` },
+                        { id: 'typing', label: 'Typing' },
+                        { id: 'judicial-govt', label: 'Judicial & Govt' },
+                        { id: 'diplomas', label: 'Diplomas' }
+                      ].map((tab) => {
+                        const isActive = specializedFilter === tab.id;
+                        return (
+                          <button
+                            key={tab.id}
+                            type="button"
+                            onClick={() => setSpecializedFilter(tab.id)}
+                            style={{
+                              backgroundColor: isActive ? '#231418' : '#FFFFFF',
+                              color: isActive ? '#FAF6F0' : '#7A675E',
+                              border: isActive ? '1px solid #231418' : '1px solid #E5E0D8',
+                              borderRadius: '9999px',
+                              padding: '7px 14px',
+                              fontSize: '12.5px',
+                              fontWeight: isActive ? 600 : 500,
+                              cursor: 'pointer',
+                              transition: 'all 150ms ease'
+                            }}
+                            onMouseEnter={(e) => {
+                              if (!isActive) {
+                                e.currentTarget.style.borderColor = '#231418';
+                                e.currentTarget.style.color = '#231418';
+                              }
+                            }}
+                            onMouseLeave={(e) => {
+                              if (!isActive) {
+                                e.currentTarget.style.borderColor = '#E5E0D8';
+                                e.currentTarget.style.color = '#7A675E';
+                              }
+                            }}
+                          >
+                            {tab.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <span style={{ fontSize: '12.5px', color: '#7A675E', fontWeight: 500 }}>
+                      Click any card to view full syllabus &darr;
                     </span>
                   </div>
                 </FadeUp>
 
-                {/* Directory Table Outer Card Container */}
+                {/* Individual Aligned Course Cards */}
                 <FadeUp delay={0.08}>
-                  <div 
+                  <div
                     style={{
-                      backgroundColor: '#FFFFFF',
-                      border: '1px solid #E8DFD3',
-                      borderRadius: '16px',
-                      overflow: 'hidden',
-                      boxShadow: '0 4px 20px rgba(35, 20, 24, 0.04)',
-                      marginTop: '24px'
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '14px'
                     }}
                   >
-                    {specializedCourses.map((course, cIdx) => {
-                      const isSyllabusOpen = !!expandedSyllabus[course.id];
-                      const isLast = cIdx === specializedCourses.length - 1;
-                      return (
-                        <div 
-                          key={course.id} 
-                          style={{
-                            borderBottom: isLast && !isSyllabusOpen ? 'none' : '1px solid #EDE5DA',
-                            transition: 'background-color 0.15s ease'
-                          }}
-                        >
-                          {/* Main Interactive Row */}
-                          <div 
-                            onClick={() => toggleSyllabus(course.id)}
+                    {specializedCourses
+                      .filter((c) => {
+                        if (specializedFilter === 'all') return true;
+                        const cat = (c.category || '').toLowerCase();
+                        if (specializedFilter === 'typing') return cat.includes('typing');
+                        if (specializedFilter === 'judicial-govt') {
+                          return cat.includes('judicial') || cat.includes('central') || (cat.includes('govt') && !cat.includes('diploma'));
+                        }
+                        if (specializedFilter === 'diplomas') return cat.includes('diploma');
+                        return true;
+                      })
+                      .map((course) => {
+                        const isSyllabusOpen = !!expandedSyllabus[course.id];
+                        const syllabusList = Array.isArray(course.syllabus) ? course.syllabus : [];
+                        const midIndex = Math.ceil(syllabusList.length / 2);
+                        const coreModules = syllabusList.slice(0, midIndex);
+                        const labDrills =
+                          Array.isArray(course.highlights) && course.highlights.length > 0
+                            ? course.highlights
+                            : syllabusList.slice(midIndex);
+                        const cardDescription =
+                          course.id === 'course-diplomas' || (course.title || '').includes('Computer Diplomas')
+                            ? 'Practical diploma training in DCA, ADCA, Tally, MS Office, and certified typing speed (30 → 50+ WPM) for government and office recruitment.'
+                            : course.description;
+
+                        return (
+                          <div
+                            key={course.id}
                             style={{
-                              padding: '20px 24px',
-                              display: 'flex',
-                              flexWrap: 'wrap',
-                              alignItems: 'center',
-                              justifyContent: 'space-between',
-                              gap: '16px',
-                              cursor: 'pointer',
-                              transition: 'background-color 0.15s ease'
+                              backgroundColor: '#FFFFFF',
+                              border: '1px solid #EAE4DC',
+                              borderRadius: '16px',
+                              boxShadow: '0 2px 10px rgba(35, 20, 24, 0.03)',
+                              overflow: 'hidden',
+                              transition: 'all 160ms ease'
                             }}
-                            onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#FAF7F2'}
-                            onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
+                            onMouseEnter={(e) => {
+                              e.currentTarget.style.borderColor = '#231418';
+                              e.currentTarget.style.boxShadow = '0 8px 24px rgba(35, 20, 24, 0.06)';
+                            }}
+                            onMouseLeave={(e) => {
+                              e.currentTarget.style.borderColor = '#EAE4DC';
+                              e.currentTarget.style.boxShadow = '0 2px 10px rgba(35, 20, 24, 0.03)';
+                            }}
                           >
-                            {/* Left: Info */}
-                            <div style={{ flex: '1 1 320px', minWidth: 0 }}>
-                              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
-                                <span style={{ fontSize: '10px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.12em', color: '#991B1B' }}>
-                                  {course.category}
-                                </span>
-                                {course.badge && (
-                                  <span style={{ fontSize: '10px', fontWeight: 600, color: '#594A4D', backgroundColor: '#EFE7DC', border: '1px solid #E0D5C7', padding: '2px 8px', borderRadius: '9999px' }}>
-                                    {course.badge}
-                                  </span>
-                                )}
-                              </div>
-                              <h3 style={{ fontSize: '16px', fontWeight: 700, color: '#231418', margin: '0 0 4px 0' }}>
-                                {course.title}
-                              </h3>
-                              <p style={{ fontSize: '13px', color: '#594A4D', lineHeight: 1.5, margin: 0 }}>
-                                {course.description}
-                              </p>
-                            </div>
-
-                            {/* Middle Badges */}
-                            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px' }}>
-                              <span style={{ backgroundColor: '#EFE7DC', color: '#594A4D', borderRadius: '9999px', padding: '4px 12px', fontSize: '11px', fontWeight: 500, whiteSpace: 'nowrap' }}>
-                                {course.speedTarget}
-                              </span>
-                              <span style={{ backgroundColor: '#EFE7DC', color: '#594A4D', borderRadius: '9999px', padding: '4px 12px', fontSize: '11px', fontWeight: 500, whiteSpace: 'nowrap' }}>
-                                {course.duration}
-                              </span>
-                            </div>
-
-                            {/* Right Price & Actions */}
-                            <div 
-                              style={{ display: 'flex', alignItems: 'center', gap: '12px', flexShrink: 0 }}
-                              onClick={(e) => e.stopPropagation()}
+                            {/* Main 4-Column Row */}
+                            <div
+                              className="specialized-track-row"
+                              onClick={() => toggleSyllabus(course.id)}
                             >
-                              <div style={{ textAlign: 'right', minWidth: '110px' }}>
-                                <span style={{ fontWeight: 700, fontSize: '16px', color: '#231418', display: 'block', fontVariantNumeric: 'tabular-nums' }}>
+                              {/* Column 1: Track Identity & Concise 2-Line Summary */}
+                              <div style={{ minWidth: 0 }}>
+                                <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '6px' }}>
+                                  <span
+                                    style={{
+                                      fontSize: '11px',
+                                      fontWeight: 700,
+                                      textTransform: 'uppercase',
+                                      letterSpacing: '0.05em',
+                                      color: '#991B1B'
+                                    }}
+                                  >
+                                    {course.category}
+                                  </span>
+                                  {course.badge && (
+                                    <span
+                                      style={{
+                                        backgroundColor: '#F5EFE6',
+                                        border: '1px solid #E2DCD3',
+                                        color: '#231418',
+                                        fontSize: '11px',
+                                        fontWeight: 600,
+                                        padding: '2px 9px',
+                                        borderRadius: '9999px'
+                                      }}
+                                    >
+                                      {course.badge}
+                                    </span>
+                                  )}
+                                </div>
+                                <h3 style={{ fontSize: '17px', fontWeight: 700, color: '#231418', margin: '0 0 5px 0', lineHeight: 1.3 }}>
+                                  {course.title}
+                                </h3>
+                                <p style={{ fontSize: '13.5px', color: '#7A675E', lineHeight: 1.55, margin: 0 }}>
+                                  {cardDescription}
+                                </p>
+                              </div>
+
+                              {/* Column 2: Vertically Aligned Speed & Duration Specs */}
+                              <div
+                                style={{
+                                  display: 'flex',
+                                  flexDirection: 'column',
+                                  alignItems: 'flex-start',
+                                  gap: '6px'
+                                }}
+                              >
+                                <span
+                                  style={{
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    gap: '6px',
+                                    backgroundColor: '#F5EFE6',
+                                    border: '1px solid #E2DCD3',
+                                    color: '#231418',
+                                    borderRadius: '9999px',
+                                    padding: '4px 11px',
+                                    fontSize: '11.5px',
+                                    fontWeight: 600,
+                                    whiteSpace: 'nowrap'
+                                  }}
+                                >
+                                  <Gauge size={12} color="#7A675E" />
+                                  <span>{course.speedTarget}</span>
+                                </span>
+                                <span
+                                  style={{
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    gap: '6px',
+                                    backgroundColor: '#FAF8F5',
+                                    border: '1px solid #E5E0D8',
+                                    color: '#7A675E',
+                                    borderRadius: '9999px',
+                                    padding: '4px 11px',
+                                    fontSize: '11.5px',
+                                    fontWeight: 500,
+                                    whiteSpace: 'nowrap'
+                                  }}
+                                >
+                                  <Clock size={12} color="#7A675E" />
+                                  <span>{course.duration}</span>
+                                </span>
+                              </div>
+
+                              {/* Column 3: Vertically Aligned Fee Block */}
+                              <div className="specialized-track-fee">
+                                <span
+                                  style={{
+                                    fontWeight: 800,
+                                    fontSize: '17px',
+                                    color: '#231418',
+                                    display: 'block',
+                                    fontVariantNumeric: 'tabular-nums',
+                                    lineHeight: 1.2
+                                  }}
+                                >
                                   {course.fee}
                                 </span>
-                                <span style={{ fontSize: '11px', color: '#8A7B7E', display: 'block' }}>
-                                  {course.feeType || 'Official Curriculum'}
+                                <span
+                                  style={{
+                                    fontSize: '11.5px',
+                                    color: '#7A675E',
+                                    display: 'block',
+                                    marginTop: '2px'
+                                  }}
+                                >
+                                  {course.feeType || 'Complete • Official Curriculum'}
                                 </span>
                               </div>
 
-                              <button
-                                type="button"
-                                onClick={() => toggleSyllabus(course.id)}
-                                style={{
-                                  backgroundColor: '#FBF8F3',
-                                  border: '1px solid #E0D5C7',
-                                  borderRadius: '9999px',
-                                  padding: '8px 14px',
-                                  fontSize: '12px',
-                                  fontWeight: 500,
-                                  color: '#231418',
-                                  whiteSpace: 'nowrap',
-                                  display: 'inline-flex',
-                                  alignItems: 'center',
-                                  gap: '4px',
-                                  cursor: 'pointer'
-                                }}
+                              {/* Column 4: Action Buttons */}
+                              <div
+                                style={{ display: 'flex', alignItems: 'center', gap: '10px', flexShrink: 0 }}
+                                onClick={(e) => e.stopPropagation()}
                               >
-                                <span>{isSyllabusOpen ? 'Hide Syllabus ▴' : 'View Syllabus ▾'}</span>
-                              </button>
+                                <button
+                                  type="button"
+                                  onClick={() => toggleSyllabus(course.id)}
+                                  style={{
+                                    backgroundColor: '#FAF8F5',
+                                    border: '1px solid #E5E0D8',
+                                    borderRadius: '10px',
+                                    padding: '9px 14px',
+                                    fontSize: '13px',
+                                    fontWeight: 600,
+                                    color: '#231418',
+                                    whiteSpace: 'nowrap',
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    gap: '6px',
+                                    cursor: 'pointer',
+                                    transition: 'border-color 150ms ease'
+                                  }}
+                                  onMouseEnter={(e) => {
+                                    e.currentTarget.style.borderColor = '#231418';
+                                  }}
+                                  onMouseLeave={(e) => {
+                                    e.currentTarget.style.borderColor = '#E5E0D8';
+                                  }}
+                                >
+                                  <span>View Syllabus</span>
+                                  <ChevronDown
+                                    size={14}
+                                    style={{
+                                      transform: isSyllabusOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+                                      transition: 'transform 160ms ease'
+                                    }}
+                                  />
+                                </button>
 
-                              <button
-                                type="button"
-                                onClick={() => handleEnroll(course)}
-                                style={{
-                                  backgroundColor: '#231418',
-                                  color: '#FAF6F0',
-                                  borderRadius: '9999px',
-                                  padding: '8px 18px',
-                                  fontSize: '12px',
-                                  fontWeight: 600,
-                                  whiteSpace: 'nowrap',
-                                  border: 'none',
-                                  cursor: 'pointer'
-                                }}
-                              >
-                                <span>Enroll Now</span>
-                              </button>
-                            </div>
-                          </div>
-
-                          {/* Inline Expandable Syllabus Drawer */}
-                          {isSyllabusOpen && (
-                            <div 
-                              style={{
-                                backgroundColor: '#FAF7F2',
-                                borderTop: '1px solid #EDE5DA',
-                                padding: '20px 24px'
-                              }}
-                            >
-                              <div 
-                                style={{
-                                  display: 'grid',
-                                  gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-                                  gap: '12px',
-                                  fontSize: '12px',
-                                  color: '#594A4D',
-                                  marginBottom: '16px'
-                                }}
-                              >
-                                {course.syllabus.map((topic, i) => (
-                                  <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', lineHeight: 1.5 }}>
-                                    <span style={{ color: '#991B1B', fontWeight: 700 }}>&bull;</span>
-                                    <span>{topic}</span>
-                                  </div>
-                                ))}
-                              </div>
-                              <div style={{ display: 'flex', justifyContent: 'flex-end', paddingTop: '12px', borderTop: '1px solid #EDE5DA' }}>
                                 <button
                                   type="button"
                                   onClick={() => handleEnroll(course)}
                                   style={{
-                                    backgroundColor: '#991B1B',
-                                    color: '#FFFFFF',
-                                    border: 'none',
-                                    padding: '8px 20px',
-                                    borderRadius: '9999px',
-                                    fontSize: '12px',
+                                    backgroundColor: '#231418',
+                                    color: '#FAF6F0',
+                                    borderRadius: '10px',
+                                    padding: '9px 18px',
+                                    fontSize: '13px',
                                     fontWeight: 600,
+                                    whiteSpace: 'nowrap',
+                                    border: 'none',
                                     cursor: 'pointer',
-                                    display: 'inline-flex',
-                                    alignItems: 'center',
-                                    gap: '6px'
+                                    transition: 'opacity 150ms ease'
+                                  }}
+                                  onMouseEnter={(e) => {
+                                    e.currentTarget.style.opacity = '0.92';
+                                  }}
+                                  onMouseLeave={(e) => {
+                                    e.currentTarget.style.opacity = '1';
                                   }}
                                 >
-                                  <span>Enroll in This Batch</span>
-                                  <ArrowRight size={13} />
+                                  <span>Enroll Now</span>
                                 </button>
                               </div>
                             </div>
-                          )}
-                        </div>
-                      );
-                    })}
+
+                            {/* Expandable 3-Column Syllabus Drawer */}
+                            {isSyllabusOpen && (
+                              <div
+                                style={{
+                                  backgroundColor: '#FAF8F5',
+                                  borderTop: '1px solid #EAE4DC',
+                                  padding: '18px 26px'
+                                }}
+                              >
+                                <div
+                                  style={{
+                                    display: 'grid',
+                                    gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
+                                    gap: '20px',
+                                    marginBottom: '16px'
+                                  }}
+                                >
+                                  {/* Column 1: Core Modules */}
+                                  <div>
+                                    <div
+                                      style={{
+                                        fontSize: '11px',
+                                        fontWeight: 700,
+                                        textTransform: 'uppercase',
+                                        letterSpacing: '0.06em',
+                                        color: '#991B1B',
+                                        marginBottom: '8px'
+                                      }}
+                                    >
+                                      Core Modules
+                                    </div>
+                                    <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '12.5px', color: '#231418' }}>
+                                      {coreModules.map((topic, i) => (
+                                        <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '7px', lineHeight: 1.45 }}>
+                                          <span style={{ color: '#991B1B', fontWeight: 700 }}>&bull;</span>
+                                          <span>{topic}</span>
+                                        </div>
+                                      ))}
+                                    </div>
+                                  </div>
+
+                                  {/* Column 2: Lab & Speed Drills */}
+                                  <div>
+                                    <div
+                                      style={{
+                                        fontSize: '11px',
+                                        fontWeight: 700,
+                                        textTransform: 'uppercase',
+                                        letterSpacing: '0.06em',
+                                        color: '#7A675E',
+                                        marginBottom: '8px'
+                                      }}
+                                    >
+                                      Lab &amp; Speed Drills
+                                    </div>
+                                    <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '12.5px', color: '#7A675E' }}>
+                                      {labDrills.map((item, i) => (
+                                        <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '7px', lineHeight: 1.45 }}>
+                                          <Check size={13} color="#231418" style={{ marginTop: '2px', flexShrink: 0 }} />
+                                          <span>{item}</span>
+                                        </div>
+                                      ))}
+                                    </div>
+                                  </div>
+
+                                  {/* Column 3: Exam / Certification Outcome */}
+                                  <div>
+                                    <div
+                                      style={{
+                                        fontSize: '11px',
+                                        fontWeight: 700,
+                                        textTransform: 'uppercase',
+                                        letterSpacing: '0.06em',
+                                        color: '#7A675E',
+                                        marginBottom: '8px'
+                                      }}
+                                    >
+                                      Exam / Certification Outcome
+                                    </div>
+                                    <div
+                                      style={{
+                                        backgroundColor: '#FFFFFF',
+                                        border: '1px solid #EAE4DC',
+                                        borderRadius: '10px',
+                                        padding: '12px 14px',
+                                        fontSize: '12.5px',
+                                        color: '#231418',
+                                        lineHeight: 1.5
+                                      }}
+                                    >
+                                      <div style={{ fontWeight: 700, marginBottom: '4px' }}>
+                                        {course.mode || 'Classroom Lab + Live Practice'}
+                                      </div>
+                                      <div style={{ color: '#7A675E', fontSize: '12px' }}>
+                                        Target: {course.speedTarget} &middot; {course.duration}
+                                      </div>
+                                    </div>
+                                  </div>
+                                </div>
+
+                                <div style={{ display: 'flex', justifyContent: 'flex-end', paddingTop: '12px', borderTop: '1px solid #EAE4DC' }}>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleEnroll(course)}
+                                    style={{
+                                      backgroundColor: '#231418',
+                                      color: '#FAF6F0',
+                                      border: 'none',
+                                      padding: '9px 18px',
+                                      borderRadius: '10px',
+                                      fontSize: '12.5px',
+                                      fontWeight: 600,
+                                      cursor: 'pointer',
+                                      display: 'inline-flex',
+                                      alignItems: 'center',
+                                      gap: '6px'
+                                    }}
+                                  >
+                                    <span>Enroll in This Batch</span>
+                                    <ArrowRight size={13} />
+                                  </button>
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
                   </div>
                 </FadeUp>
               </div>

@@ -6733,3 +6733,28 @@
     gap: 28px;
   }
 }
+
+.specialized-track-row {
+  padding: 22px 26px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) 230px 175px auto;
+  align-items: center;
+  gap: 24px;
+  cursor: pointer;
+}
+
+.specialized-track-fee {
+  text-align: right;
+}
+
+@media (max-width: 1024px) {
+  .specialized-track-row {
+    grid-template-columns: 1fr;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .specialized-track-fee {
+    text-align: left;
+  }
+}
