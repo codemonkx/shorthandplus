@@ -6662,3 +6662,21 @@
   border-color: #231418;
   background-color: #FAF8F5;
 }
+
+@keyframes editorialSlide {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(260%);
+  }
+}
+
+@keyframes editorialPulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}

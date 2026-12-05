@@ -11,6 +11,8 @@ import ProfileSettingsModal from './components/ProfileSettingsModal';
 import LegalPolicyModal from './components/LegalPolicyModal';
 import EditorialToast from './components/EditorialToast';
 import EditorialConfirmModal from './components/EditorialConfirmModal';
+import EditorialLoader from './components/EditorialLoader';
+import NotFoundPage from './components/NotFoundPage';
 import LandingPage from './views/LandingPage';
 import { ScrollProgressBar } from './components/MotionPrimitives';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -31,30 +33,7 @@ import CoursesPage from './views/CoursesPage';
 import ClassesPage from './views/ClassesPage';
 import OnlineClassView from './views/OnlineClassView';
 
-const LoadingFallback = () => (
-  <div style={{
-    minHeight: '70vh',
-    width: '100%',
-    backgroundColor: '#FBF8F3',
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: '1rem',
-    color: '#594A4D',
-    fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif"
-  }}>
-    <div style={{
-      width: '36px',
-      height: '36px',
-      border: '2.5px solid #E8DFD3',
-      borderTopColor: '#991B1B',
-      borderRadius: '50%',
-      animation: 'spin 0.8s linear infinite'
-    }} />
-    <span style={{ fontSize: '0.88rem', fontWeight: 600, color: '#231418', letterSpacing: '-0.01em' }}>Loading Shorthand Plus...</span>
-  </div>
-);
+const LoadingFallback = () => <EditorialLoader />;
 
 import { INITIAL_USER, STENO_TESTS, TYPING_TESTS, ONLINE_CLASSES_DATA, INITIAL_ACADEMY_COURSES } from './data/mockData';
 import api from './services/api';
@@ -73,10 +52,12 @@ const tabToPath = (tab) => {
 const pathToTab = (pathname) => {
   const clean = (pathname || '').replace(/^\/+|\/+$/g, '').toLowerCase();
   if (!clean || clean === 'landing') return 'landing';
-  if (clean === 'tests' || clean === 'dictation' || clean === 'steno-vault') return 'tests';
+  if (clean === 'tests' || clean === 'dictation' || clean === 'steno-vault' || clean === 'vault') return 'tests';
   if (clean === 'typing' || clean === 'typing-studio') return 'typing-studio';
   if (clean === 'dashboard' || clean === 'leaderboard' || clean === 'bulletin') return 'online-classes';
   if (clean === 'online-class' || clean === 'online-classes') return 'online-classes';
+  if (clean === 'scorecards') return 'results';
+  if (clean === 'subscription') return 'pricing';
   const validTabs = [
     'courses', 
     'classes', 
@@ -89,7 +70,7 @@ const pathToTab = (pathname) => {
     'results', 
     'pricing'
   ];
-  return validTabs.includes(clean) ? clean : 'landing';
+  return validTabs.includes(clean) ? clean : 'not-found';
 };
 
 export default function App() {
@@ -467,9 +448,11 @@ export default function App() {
   // Listen for browser Back and Forward navigation buttons (popstate)
   useEffect(() => {
     // Normalize initial history state and redirect aliases (e.g. /dashboard -> /online-classes)
-    const targetInitialPath = tabToPath(currentTab);
-    if (!window.history.state || window.location.pathname !== targetInitialPath) {
-      window.history.replaceState({ tab: currentTab }, '', targetInitialPath);
+    if (currentTab !== 'not-found') {
+      const targetInitialPath = tabToPath(currentTab);
+      if (!window.history.state || window.location.pathname !== targetInitialPath) {
+        window.history.replaceState({ tab: currentTab }, '', targetInitialPath);
+      }
     }
 
     const handlePopState = (event) => {
@@ -906,6 +889,24 @@ export default function App() {
           onDeleteCourse={handleDeleteCourse}
         />
       </Suspense>
+    );
+  }
+
+  // 404 Route Not Found
+  if (currentTab === 'not-found') {
+    return (
+      <NotFoundPage
+        user={user}
+        onGoBack={() => {
+          if (window.history.length > 1) {
+            window.history.back();
+          } else {
+            setCurrentTab(user ? 'online-classes' : 'landing', true);
+          }
+        }}
+        onNavigateDashboard={() => setCurrentTab('online-classes')}
+        onNavigateHome={() => setCurrentTab('landing')}
+      />
     );
   }
 
