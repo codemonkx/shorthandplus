@@ -8,8 +8,7 @@ import {
   ShieldCheck,
   ChevronDown,
   LogOut,
-  CreditCard,
-  Headphones,
+  LayoutGrid,
   LogIn,
   Video,
   Sparkles,
@@ -362,80 +361,63 @@ export default function Navbar({
                     width: '256px',
                     background: '#FFFFFF',
                     color: '#231418',
-                    border: '1px solid #E5DBD0',
-                    borderRadius: '16px',
-                    boxShadow: '0 12px 32px rgba(35, 20, 24, 0.12)',
-                    padding: '12px',
+                    border: '1px solid #EAE4DC',
+                    borderRadius: '14px',
+                    boxShadow: '0 10px 28px rgba(35, 20, 24, 0.09)',
+                    padding: '10px',
                     zIndex: 60,
                     boxSizing: 'border-box'
                   }}
                 >
-                  <div style={{ padding: '8px 12px', borderBottom: '1px solid #EFE7DC' }}>
-                    <strong style={{ display: 'block', fontSize: '14px', fontWeight: 700, color: '#231418', lineHeight: 1.2 }}>{user.name}</strong>
-                    <span style={{ display: 'block', fontSize: '12px', color: '#8A7B7E', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', marginTop: '2px' }}>{user.email}</span>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '8px' }}>
-                      <span style={{ fontSize: '10px', fontWeight: 600, background: '#EFE7DC', color: '#594A4D', padding: '2px 6px', borderRadius: '4px' }}>
+                  <div style={{ padding: '8px 10px 10px', borderBottom: '1px solid #EFEAE2' }}>
+                    <strong style={{ display: 'block', fontSize: '14px', fontWeight: 700, color: '#231418', lineHeight: 1.25 }}>{user.name}</strong>
+                    <span style={{ display: 'block', fontSize: '12px', color: '#7A675E', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', marginTop: '2px' }}>{user.email}</span>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '8px', flexWrap: 'wrap' }}>
+                      <span style={{ fontSize: '10.5px', fontWeight: 600, background: '#F5EFE6', border: '1px solid #E2DCD3', color: '#231418', padding: '2px 7px', borderRadius: '5px' }}>
                         {user.role === 'admin' ? 'Faculty Admin' : `Roll: ${user.rollNo}`}
                       </span>
-                      <span style={{ fontSize: '10px', fontWeight: 600, background: 'rgba(5, 150, 105, 0.1)', color: '#047857', padding: '2px 6px', borderRadius: '4px' }}>
+                      <span style={{ fontSize: '10.5px', fontWeight: 600, background: '#F5EFE6', border: '1px solid #E2DCD3', color: '#231418', padding: '2px 7px', borderRadius: '5px' }}>
                         {user.role === 'admin' ? 'Director Console' : (user.subscription?.isMonthlySubscription ? 'Monthly Pro' : 'Pro Active')}
                       </span>
                     </div>
                   </div>
 
-                  <div style={{ padding: '4px 0' }}>
+                  <div style={{ padding: '6px 0' }}>
                     <button 
+                      type="button"
                       className="sp-nav-popover-link"
-                      style={{ width: '100%', textAlign: 'left', padding: '8px 12px', borderRadius: '9px', fontSize: '13px', fontWeight: 500, color: '#231418', background: 'transparent', border: 'none', display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}
+                      style={{ width: '100%', textAlign: 'left', padding: '10px 12px', borderRadius: '9px', fontSize: '13.5px', fontWeight: 600, color: '#231418', background: 'transparent', border: 'none', display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer' }}
                       onClick={() => handleNavClick('online-classes')}
                     >
-                      <Video size={14} color="#991B1B" />
-                      <span>Online Class &amp; Google Meet Hub</span>
-                    </button>
-
-                    <button 
-                      className="sp-nav-popover-link"
-                      style={{ width: '100%', textAlign: 'left', padding: '8px 12px', borderRadius: '9px', fontSize: '13px', fontWeight: 500, color: '#231418', background: 'transparent', border: 'none', display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}
-                      onClick={() => handleNavClick('tests')}
-                    >
-                      <Headphones size={14} color="#7A675E" />
-                      <span>Audio Dictation Vault</span>
-                    </button>
-
-                    <button 
-                      className="sp-nav-popover-link"
-                      style={{ width: '100%', textAlign: 'left', padding: '8px 12px', borderRadius: '9px', fontSize: '13px', fontWeight: 500, color: '#231418', background: 'transparent', border: 'none', display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}
-                      onClick={() => {
-                        setUserDropdownOpen(false);
-                        if (onOpenCheckout) onOpenCheckout();
-                      }}
-                    >
-                      <CreditCard size={14} color="#7A675E" />
-                      <span>Monthly Subscription Passes</span>
+                      <LayoutGrid size={15} color="#7A675E" />
+                      <span>Dashboard</span>
                     </button>
 
                     {user?.role === 'admin' && (
                       <button 
+                        type="button"
                         className="sp-nav-popover-link"
-                        style={{ width: '100%', textAlign: 'left', padding: '8px 12px', borderRadius: '9px', fontSize: '13px', fontWeight: 500, color: '#231418', background: 'transparent', border: 'none', display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}
+                        style={{ width: '100%', textAlign: 'left', padding: '10px 12px', borderRadius: '9px', fontSize: '13.5px', fontWeight: 600, color: '#231418', background: 'transparent', border: 'none', display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer' }}
                         onClick={() => handleNavClick('admin')}
                       >
-                        <ShieldCheck size={14} color="#991B1B" />
+                        <ShieldCheck size={15} color="#991B1B" />
                         <span>Director Admin Console</span>
                       </button>
                     )}
                   </div>
 
-                  <div style={{ paddingTop: '4px', borderTop: '1px solid #EFE7DC' }}>
+                  <div style={{ paddingTop: '6px', borderTop: '1px solid #EFEAE2' }}>
                     <button 
-                      className="sp-nav-popover-link"
-                      style={{ width: '100%', textAlign: 'left', padding: '8px 12px', borderRadius: '9px', fontSize: '13px', fontWeight: 500, color: '#991B1B', background: 'transparent', border: 'none', display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}
+                      type="button"
+                      style={{ width: '100%', textAlign: 'left', padding: '10px 12px', borderRadius: '9px', fontSize: '13.5px', fontWeight: 600, color: '#991B1B', background: 'transparent', border: 'none', display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer', transition: 'background-color 120ms ease' }}
+                      onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#FCEEEE'; }}
+                      onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'transparent'; }}
                       onClick={() => {
                         setUserDropdownOpen(false);
                         if (onLogout) onLogout();
                       }}
                     >
-                      <LogOut size={14} />
+                      <LogOut size={15} />
                       <span>Sign Out</span>
                     </button>
                   </div>
