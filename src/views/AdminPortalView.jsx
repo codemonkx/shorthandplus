@@ -4403,19 +4403,20 @@ export default function AdminPortalView({
                     )}
                   </div>
 
-                  <select
+                  <EditorialSelect
                     value={courseFilterCategory}
-                    onChange={(e) => setCourseFilterCategory(e.target.value)}
-                    style={{ backgroundColor: '#FFFFFF', color: '#231418', border: '1px solid #DFD4C6', borderRadius: '9999px', padding: '7px 16px', fontSize: '12px', fontWeight: 600, cursor: 'pointer', outline: 'none' }}
-                  >
-                    <option value="All">All Categories</option>
-                    <option value="Foundation">Foundation (Pitman)</option>
-                    <option value="Judicial Bench">Judicial Bench (Court)</option>
-                    <option value="Central Govt">Central Govt (SSC)</option>
-                    <option value="Typing Lab">Typing Lab (English &amp; Hindi)</option>
-                    <option value="Govt Diplomas">Govt Diplomas (DCA/ADCA)</option>
-                    <option value="State Exams">State & Police Exams</option>
-                  </select>
+                    onChange={setCourseFilterCategory}
+                    menuMinWidth="230px"
+                    options={[
+                      { value: 'All', label: 'All Categories' },
+                      { value: 'Foundation', label: 'Foundation (Pitman)' },
+                      { value: 'Judicial Bench', label: 'Judicial Bench (Court)' },
+                      { value: 'Central Govt', label: 'Central Govt (SSC)' },
+                      { value: 'Typing Lab', label: 'Typing Lab (English & Hindi)' },
+                      { value: 'Govt Diplomas', label: 'Govt Diplomas (DCA/ADCA)' },
+                      { value: 'State Exams', label: 'State & Police Exams' }
+                    ]}
+                  />
                 </div>
 
                 {/* Right: Count */}
@@ -6616,18 +6617,19 @@ export default function AdminPortalView({
                 <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#334155', marginBottom: '4px' }}>
                   Certification Program *
                 </label>
-                <select
+                <EditorialSelect
+                  className="editorial-select-full"
                   value={diplomaForm.program}
-                  onChange={(e) => setDiplomaForm({ ...diplomaForm, program: e.target.value })}
-                  style={{ width: '100%', padding: '0.6rem 0.8rem', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.88rem', background: '#FFFFFF', boxSizing: 'border-box' }}
-                >
-                  <option value="Diploma in Computer Application (DCA - 6 Months)">Diploma in Computer Application (DCA - 6 Months)</option>
-                  <option value="Advance Diploma in Computer Application (ADCA - 1 Year)">Advance Diploma in Computer Application (ADCA - 1 Year)</option>
-                  <option value="Pitman High-Speed Shorthand (80 WPM Certified)">Pitman High-Speed Shorthand (80 WPM Certified)</option>
-                  <option value="Pitman High-Speed Shorthand (100 WPM Certified)">Pitman High-Speed Shorthand (100 WPM Certified)</option>
-                  <option value="Parliamentary Reporter Shorthand (120 WPM Certified)">Parliamentary Reporter Shorthand (120 WPM Certified)</option>
-                  <option value="Professional Bilingual Computer Typing (Hindi & English)">Professional Bilingual Computer Typing (Hindi & English)</option>
-                </select>
+                  onChange={(val) => setDiplomaForm({ ...diplomaForm, program: val })}
+                  options={[
+                    { value: 'Diploma in Computer Application (DCA - 6 Months)', label: 'Diploma in Computer Application (DCA - 6 Months)' },
+                    { value: 'Advance Diploma in Computer Application (ADCA - 1 Year)', label: 'Advance Diploma in Computer Application (ADCA - 1 Year)' },
+                    { value: 'Pitman High-Speed Shorthand (80 WPM Certified)', label: 'Pitman High-Speed Shorthand (80 WPM Certified)' },
+                    { value: 'Pitman High-Speed Shorthand (100 WPM Certified)', label: 'Pitman High-Speed Shorthand (100 WPM Certified)' },
+                    { value: 'Parliamentary Reporter Shorthand (120 WPM Certified)', label: 'Parliamentary Reporter Shorthand (120 WPM Certified)' },
+                    { value: 'Professional Bilingual Computer Typing (Hindi & English)', label: 'Professional Bilingual Computer Typing (Hindi & English)' }
+                  ]}
+                />
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
@@ -6647,15 +6649,16 @@ export default function AdminPortalView({
                   <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#334155', marginBottom: '4px' }}>
                     Dispatch / Collection Status
                   </label>
-                  <select
+                  <EditorialSelect
+                    className="editorial-select-full"
                     value={diplomaForm.dispatchStatus}
-                    onChange={(e) => setDiplomaForm({ ...diplomaForm, dispatchStatus: e.target.value })}
-                    style={{ width: '100%', padding: '0.6rem 0.8rem', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.88rem', background: '#FFFFFF', boxSizing: 'border-box' }}
-                  >
-                    <option value="Verified & Dispatched">Verified & Dispatched</option>
-                    <option value="Ready for Center Pickup">Ready for Center Pickup</option>
-                    <option value="Under Quality Printing">Under Quality Printing</option>
-                  </select>
+                    onChange={(val) => setDiplomaForm({ ...diplomaForm, dispatchStatus: val })}
+                    options={[
+                      { value: 'Verified & Dispatched', label: 'Verified & Dispatched' },
+                      { value: 'Ready for Center Pickup', label: 'Ready for Center Pickup' },
+                      { value: 'Under Quality Printing', label: 'Under Quality Printing' }
+                    ]}
+                  />
                 </div>
               </div>
 
@@ -6872,8 +6875,15 @@ export default function AdminPortalView({
           <div className="saas-card modal-window admin-modal-wide" style={{ maxWidth: '960px' }}>
             <div className="modal-header">
               <div className="modal-title-wrap">
-                <div className="modal-icon-squircle bg-emerald-50">
-                  <Award size={22} className="text-emerald-700" />
+                <div
+                  className="modal-icon-squircle"
+                  style={{
+                    backgroundColor: '#F5EFE6',
+                    border: '1px solid #E2DCD3',
+                    color: '#231418'
+                  }}
+                >
+                  <Award size={22} />
                 </div>
                 <div>
                   <h3 className="modal-main-title">Candidate Evaluation Records</h3>

@@ -18,6 +18,7 @@ import {
   ArrowRight
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
+import EditorialSelect from './EditorialSelect';
 
 const ADMISSION_COURSES = [
   { id: 'eng-steno', name: 'English Shorthand (Pitman Basic to Advanced)', fee: '₹4,500 (3-4 Months)', price: 4500, type: 'Shorthand' },
@@ -561,23 +562,16 @@ export default function AdmissionModal({ isOpen, onClose, onOpenCheckout }) {
                   <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#0F172A', marginBottom: '0.35rem' }}>
                     Gender (लिंग)
                   </label>
-                  <select
-                    name="gender"
+                  <EditorialSelect
+                    className="editorial-select-full"
                     value={formData.gender}
-                    onChange={handleChange}
-                    style={{
-                      width: '100%',
-                      padding: '0.65rem 0.85rem',
-                      border: '1px solid rgba(0, 0, 0, 0.12)',
-                      borderRadius: '8px',
-                      fontSize: '0.9rem',
-                      background: '#FFFFFF'
-                    }}
-                  >
-                    <option value="Male">Male (पुरुष)</option>
-                    <option value="Female">Female (महिला)</option>
-                    <option value="Other">Other</option>
-                  </select>
+                    onChange={(val) => handleChange({ target: { name: 'gender', value: val } })}
+                    options={[
+                      { value: 'Male', label: 'Male (पुरुष)' },
+                      { value: 'Female', label: 'Female (महिला)' },
+                      { value: 'Other', label: 'Other' }
+                    ]}
+                  />
                 </div>
 
               </div>
@@ -601,26 +595,15 @@ export default function AdmissionModal({ isOpen, onClose, onOpenCheckout }) {
                     <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#0F172A', marginBottom: '0.35rem' }}>
                       Select Course (कोर्स चुनें) *
                     </label>
-                    <select
-                      name="courseId"
+                    <EditorialSelect
+                      className="editorial-select-full"
                       value={formData.courseId}
-                      onChange={handleChange}
-                      style={{
-                        width: '100%',
-                        padding: '0.7rem 0.85rem',
-                        border: '1px solid rgba(0, 0, 0, 0.12)',
-                        borderRadius: '8px',
-                        fontSize: '0.92rem',
-                        background: '#FFFFFF',
-                        fontWeight: 600
-                      }}
-                    >
-                      {ADMISSION_COURSES.map(course => (
-                        <option key={course.id} value={course.id}>
-                          {course.name} — {course.fee}
-                        </option>
-                      ))}
-                    </select>
+                      onChange={(val) => handleChange({ target: { name: 'courseId', value: val } })}
+                      options={ADMISSION_COURSES.map(course => ({
+                        value: course.id,
+                        label: `${course.name} — ${course.fee}`
+                      }))}
+                    />
                   </div>
 
                   {/* Mode */}
@@ -628,22 +611,15 @@ export default function AdmissionModal({ isOpen, onClose, onOpenCheckout }) {
                     <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#0F172A', marginBottom: '0.35rem' }}>
                       Training Mode
                     </label>
-                    <select
-                      name="mode"
+                    <EditorialSelect
+                      className="editorial-select-full"
                       value={formData.mode}
-                      onChange={handleChange}
-                      style={{
-                        width: '100%',
-                        padding: '0.65rem 0.85rem',
-                        border: '1px solid rgba(0, 0, 0, 0.12)',
-                        borderRadius: '8px',
-                        fontSize: '0.9rem',
-                        background: '#FFFFFF'
-                      }}
-                    >
-                      <option value="Offline Classroom (Gaya College More)">Offline Classroom (Gaya College More Center)</option>
-                      <option value="Online Live Class & Audio Portal">Online Live Class & Audio Portal</option>
-                    </select>
+                      onChange={(val) => handleChange({ target: { name: 'mode', value: val } })}
+                      options={[
+                        { value: 'Offline Classroom (Gaya College More)', label: 'Offline Classroom (Gaya College More Center)' },
+                        { value: 'Online Live Class & Audio Portal', label: 'Online Live Class & Audio Portal' }
+                      ]}
+                    />
                   </div>
 
                   {/* Batch Shift */}
@@ -651,24 +627,17 @@ export default function AdmissionModal({ isOpen, onClose, onOpenCheckout }) {
                     <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#0F172A', marginBottom: '0.35rem' }}>
                       Preferred Batch Timing
                     </label>
-                    <select
-                      name="batchShift"
+                    <EditorialSelect
+                      className="editorial-select-full"
                       value={formData.batchShift}
-                      onChange={handleChange}
-                      style={{
-                        width: '100%',
-                        padding: '0.65rem 0.85rem',
-                        border: '1px solid rgba(0, 0, 0, 0.12)',
-                        borderRadius: '8px',
-                        fontSize: '0.9rem',
-                        background: '#FFFFFF'
-                      }}
-                    >
-                      <option value="Morning (6:00 AM – 8:00 AM)">Morning Early Bird (6:00 AM – 8:00 AM)</option>
-                      <option value="Morning (8:30 AM – 10:30 AM)">Morning Core (8:30 AM – 10:30 AM)</option>
-                      <option value="Afternoon (3:00 PM – 5:00 PM)">Afternoon Judicial Bench (3:00 PM – 5:00 PM)</option>
-                      <option value="Evening (5:30 PM – 7:30 PM)">Evening Executive (5:30 PM – 7:30 PM)</option>
-                    </select>
+                      onChange={(val) => handleChange({ target: { name: 'batchShift', value: val } })}
+                      options={[
+                        { value: 'Morning (6:00 AM – 8:00 AM)', label: 'Morning Early Bird (6:00 AM – 8:00 AM)' },
+                        { value: 'Morning (8:30 AM – 10:30 AM)', label: 'Morning Core (8:30 AM – 10:30 AM)' },
+                        { value: 'Afternoon (3:00 PM – 5:00 PM)', label: 'Afternoon Judicial Bench (3:00 PM – 5:00 PM)' },
+                        { value: 'Evening (5:30 PM – 7:30 PM)', label: 'Evening Executive (5:30 PM – 7:30 PM)' }
+                      ]}
+                    />
                   </div>
 
                   {/* Target Exam */}
@@ -676,27 +645,20 @@ export default function AdmissionModal({ isOpen, onClose, onOpenCheckout }) {
                     <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#0F172A', marginBottom: '0.35rem' }}>
                       Target Government Exam
                     </label>
-                    <select
-                      name="targetExam"
+                    <EditorialSelect
+                      className="editorial-select-full"
                       value={formData.targetExam}
-                      onChange={handleChange}
-                      style={{
-                        width: '100%',
-                        padding: '0.65rem 0.85rem',
-                        border: '1px solid rgba(0, 0, 0, 0.12)',
-                        borderRadius: '8px',
-                        fontSize: '0.9rem',
-                        background: '#FFFFFF'
-                      }}
-                    >
-                      <option value="SSC Stenographer Grade C & D">SSC Stenographer Grade C & D</option>
-                      <option value="Patna High Court Stenographer">Patna High Court Stenographer</option>
-                      <option value="Jharkhand High Court Stenographer">Jharkhand High Court Stenographer</option>
-                      <option value="Supreme Court / Delhi High Court SPA">Supreme Court / Delhi High Court SPA</option>
-                      <option value="BSF / CRPF Paramilitary Steno">BSF / CRPF Paramilitary Steno</option>
-                      <option value="Civil Court & State Secretariat">Civil Court & State Secretariat</option>
-                      <option value="Fresh Beginner / Skill Building">Fresh Beginner / Skill Building</option>
-                    </select>
+                      onChange={(val) => handleChange({ target: { name: 'targetExam', value: val } })}
+                      options={[
+                        { value: 'SSC Stenographer Grade C & D', label: 'SSC Stenographer Grade C & D' },
+                        { value: 'Patna High Court Stenographer', label: 'Patna High Court Stenographer' },
+                        { value: 'Jharkhand High Court Stenographer', label: 'Jharkhand High Court Stenographer' },
+                        { value: 'Supreme Court / Delhi High Court SPA', label: 'Supreme Court / Delhi High Court SPA' },
+                        { value: 'BSF / CRPF Paramilitary Steno', label: 'BSF / CRPF Paramilitary Steno' },
+                        { value: 'Civil Court & State Secretariat', label: 'Civil Court & State Secretariat' },
+                        { value: 'Fresh Beginner / Skill Building', label: 'Fresh Beginner / Skill Building' }
+                      ]}
+                    />
                   </div>
 
                   {/* Address */}
