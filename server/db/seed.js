@@ -458,16 +458,6 @@ export async function seedDatabase() {
         );
       }
 
-      // 5. Seed Test Results for Shadab Khan
-      const insertResultSql = `
-        INSERT INTO test_results (user_id, test_id, test_title, test_type, speed_wpm, accuracy_pct, total_words, typed_words, full_mistakes, half_mistakes, effective_errors, qualification_status, time_taken_secs)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-      `;
-
-      await db.run(insertResultSql, shadabId, 534, 'OCT 6 BENCH - Election Expenditure & Reforms', 'steno', 84.5, 96.2, 437, 430, 8, 6, 11.0, 'Qualified (Rank #1)', 305);
-      await db.run(insertResultSql, shadabId, 535, 'Patna High Court Legal Dictation - Criminal Appeal No. 412', 'steno', 92.0, 94.8, 512, 498, 14, 8, 18.0, 'Qualified (Rank #3)', 320);
-      await db.run(insertResultSql, shadabId, 101, 'Exercise 75 - Business Letters & Office Memorandums', 'typing', 45.0, 98.2, 350, 348, 3, 4, 5.0, 'Qualified (Rank #2)', 460);
-
       // 6. Seed Live Classes
       const insertLiveClassSql = `
         INSERT INTO live_classes (id, title, shift, time, instructor, instructor_role, speed, course_id, attendees, is_live, tag, badge_class, meet_url, meet_code, zoom_meeting_id, zoom_passcode, zoom_direct_url, zoom_app_url, zoom_web_url, description, today_topic, room_no, mode)
