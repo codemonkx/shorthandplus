@@ -55,3 +55,4 @@ When signed into the **Admin Portal → Live Classes**, clicking **Launch New Go
 - **Required Environment Variable on Vercel:**
   - `VITE_API_URL` = `https://your-backend.onrender.com`
 - `vercel.json` is already included at the project root for SPA route rewrites.
+
