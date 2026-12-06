@@ -19,6 +19,7 @@ function getTransporter() {
     host,
     port,
     secure,
+    family: 4,
     ...(port === 587 ? { requireTLS: true } : {}),
     auth: {
       user: process.env.SMTP_USER,
