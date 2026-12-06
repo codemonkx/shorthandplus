@@ -108,9 +108,11 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess, initialTab 
           setForgotStep(2);
           setStatusMsg({
             type: 'info',
-            text: res.resetCode
-              ? `Reset code generated for ${email}. Enter the 6-digit code shown below to set your new password.`
-              : `A 6-digit reset code has been sent to ${email}. Please check your email inbox and spam folder.`
+            text: res.emailSent
+              ? `Reset code sent! Please check your email inbox (and spam folder) at ${email} for the 6-digit code.`
+              : res.resetCode
+                ? `Reset code generated for ${email}. Enter the 6-digit code shown below to set your new password.`
+                : (res.message || `Please check your email inbox (and spam folder) at ${email} for the 6-digit code.`)
           });
         } else {
           if (!recoveryCode || recoveryCode.trim().length < 6) {

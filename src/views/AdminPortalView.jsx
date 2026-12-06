@@ -347,6 +347,20 @@ export default function AdminPortalView({
   const [classFilterStatus, setClassFilterStatus] = useState('all'); // 'all' | 'live' | 'upcoming' | 'replays'
   const [classViewMode, setClassViewMode] = useState('grid'); // 'grid' | 'timetable'
   const [classSearchQuery, setClassSearchQuery] = useState('');
+  const [hostGmail, setHostGmail] = useState(import.meta.env.VITE_HOST_GMAIL || 'stenoplus.in@gmail.com');
+
+  useEffect(() => {
+    const apiBase = (import.meta.env.VITE_API_URL ? import.meta.env.VITE_API_URL.trim().replace(/\/+$/, '') : '');
+    const publicConfigUrl = apiBase
+      ? (apiBase.endsWith('/api') ? `${apiBase}/config/public` : `${apiBase}/api/config/public`)
+      : '/api/config/public';
+    fetch(publicConfigUrl)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data?.hostGmail) setHostGmail(data.hostGmail);
+      })
+      .catch(() => {});
+  }, []);
   const [copiedClassId, setCopiedClassId] = useState(null);
   const [editingClass, setEditingClass] = useState(null);
 
@@ -5679,7 +5693,7 @@ export default function AdminPortalView({
                         Google Meet Link & Live Broadcast Status *
                       </h4>
                       <p style={{ fontSize: '12px', color: '#7A675E', margin: '2px 0 0' }}>
-                        Enter your Google Meet URL or 10-letter meeting code. Candidates can join with 1-click.
+                        Host Gmail: <strong style={{ color: '#231418' }}>{hostGmail}</strong> &bull; Enter your Google Meet URL or 10-letter code.
                       </p>
                     </div>
                   </div>
@@ -5691,16 +5705,16 @@ export default function AdminPortalView({
                           Google Meet URL or Meeting Code *
                         </label>
                         <a 
-                          href="https://meet.google.com/new" 
+                          href={`https://meet.google.com/new?authuser=${encodeURIComponent(hostGmail)}`}
                           target="_blank" 
                           rel="noreferrer" 
                           style={{ fontSize: '12px', color: '#231418', fontWeight: 600, textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
                           onMouseEnter={(e) => { e.currentTarget.style.textDecoration = 'underline'; }}
                           onMouseLeave={(e) => { e.currentTarget.style.textDecoration = 'none'; }}
-                          title="Open Google Meet to start room with stenoplus.in@gmail.com"
+                          title={`Launch New Google Meet as ${hostGmail}`}
                         >
                           <ExternalLink size={11} />
-                          <span>Generate on Meet</span>
+                          <span>Launch New Google Meet</span>
                         </a>
                       </div>
                       <input 
@@ -6076,14 +6090,14 @@ export default function AdminPortalView({
                         Google Meet URL or Code *
                       </label>
                       <a 
-                        href="https://meet.google.com/new" 
+                        href={`https://meet.google.com/new?authuser=${encodeURIComponent(hostGmail)}`}
                         target="_blank" 
                         rel="noreferrer" 
                         style={{ fontSize: '11px', color: '#991B1B', fontWeight: 600, textDecoration: 'underline', display: 'inline-flex', alignItems: 'center', gap: '3px' }}
-                        title="Open Google Meet to start room with stenoplus.in@gmail.com"
+                        title={`Launch New Google Meet as ${hostGmail}`}
                       >
                         <ExternalLink size={10} />
-                        <span>Generate on Meet</span>
+                        <span>Launch New Google Meet</span>
                       </a>
                     </div>
                     <input 

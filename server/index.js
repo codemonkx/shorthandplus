@@ -89,6 +89,14 @@ app.get('/api/health', (req, res) => {
   });
 });
 
+// Public Non-Secret Platform Config (Host Gmail for Same-Account Google Meet Launch)
+app.get('/api/config/public', (req, res) => {
+  res.json({
+    success: true,
+    hostGmail: process.env.SMTP_USER || process.env.ADMIN_EMAIL || 'stenoplus.in@gmail.com'
+  });
+});
+
 // API Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/courses', coursesRoutes);

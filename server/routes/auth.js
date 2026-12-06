@@ -581,16 +581,16 @@ router.post('/forgot-password', passwordResetLimiter, async (req, res) => {
     });
 
     const smtpActive = isSmtpConfigured();
-    const allowDemoOtp = !smtpActive && process.env.ALLOW_DEMO_OTP === 'true';
 
     return res.json({
       success: true,
-      ...(allowDemoOtp ? { resetCode: recoveryCode } : {}),
+      emailSent: Boolean(smtpActive && emailResult.delivered),
+      ...(!smtpActive ? { resetCode: recoveryCode } : {}),
       delivered: emailResult.delivered,
       smtpConfigured: smtpActive,
       message: smtpActive
         ? 'Reset code sent to your email'
-        : (allowDemoOtp ? 'Reset code generated' : 'Reset code generated. Please check your email or contact support if SMTP is not configured.'),
+        : 'Reset code generated',
       email: cleanEmail
     });
   } catch (error) {
