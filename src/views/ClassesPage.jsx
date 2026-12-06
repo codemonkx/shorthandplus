@@ -643,9 +643,9 @@ export default function ClassesPage({ onOpenCheckout, setCurrentTab, onlineClass
                         <span>Enter Live Meet Studio (In-Browser) &rarr;</span>
                       </button>
 
-                      {user ? (
+                      {user && !activeClass?.locked ? (
                         <a 
-                          href={activeClass?.meetUrl || activeClass?.googleMeetUrl || (activeClass?.meetCode ? `https://meet.google.com/${activeClass.meetCode}` : 'https://meet.google.com/gsc-steno-live')}
+                          href={activeClass?.meetUrl || activeClass?.googleMeetUrl || (activeClass?.meetCode ? `https://meet.google.com/${activeClass.meetCode}` : 'https://meet.google.com/new')}
                           target="_blank"
                           rel="noreferrer"
                           style={{

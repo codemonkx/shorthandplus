@@ -7,12 +7,20 @@ import { verifyToken, optionalToken } from '../middleware/auth.js';
 
 const router = express.Router();
 
+const hasRealRazorpayKeys = Boolean(
+  process.env.RAZORPAY_KEY_ID &&
+  process.env.RAZORPAY_KEY_SECRET &&
+  !process.env.RAZORPAY_KEY_ID.includes('shorthandplus')
+);
+
 let razorpayInstance = null;
 try {
-  razorpayInstance = new Razorpay({
-    key_id: RAZORPAY_KEY_ID,
-    key_secret: RAZORPAY_KEY_SECRET
-  });
+  if (hasRealRazorpayKeys) {
+    razorpayInstance = new Razorpay({
+      key_id: RAZORPAY_KEY_ID,
+      key_secret: RAZORPAY_KEY_SECRET
+    });
+  }
 } catch (e) {
   console.warn('⚠️ Razorpay initialized in fallback/test mode:', e.message);
 }
@@ -68,7 +76,7 @@ router.post('/create-order', optionalToken, async (req, res) => {
 
     let razorpayOrder = null;
 
-    if (razorpayInstance && RAZORPAY_KEY_ID && !RAZORPAY_KEY_ID.includes('shorthandplus')) {
+    if (razorpayInstance && hasRealRazorpayKeys) {
       try {
         razorpayOrder = await razorpayInstance.orders.create({
           amount: amountInPaise,
@@ -122,7 +130,7 @@ router.post('/create-order', optionalToken, async (req, res) => {
         priceInRupees: finalAmount
       },
       keyId: RAZORPAY_KEY_ID,
-      isRealKey: Boolean(RAZORPAY_KEY_ID && !RAZORPAY_KEY_ID.includes('shorthandplus')),
+      isRealKey: hasRealRazorpayKeys,
       user: {
         name: user.name,
         email: user.email,
@@ -184,9 +192,9 @@ router.post('/verify', optionalToken, async (req, res) => {
       }
     }
 
-    // Allow sandbox simulation strictly in non-production development mode with explicit token
+    // Allow 1-click staging activation whenever Razorpay keys are unset or in non-production
     const isDevelopment = process.env.NODE_ENV !== 'production';
-    if (!isAuthentic && isDevelopment && razorpay_signature === 'sandbox_verified') {
+    if (!isAuthentic && (!hasRealRazorpayKeys || isDevelopment) && razorpay_signature === 'sandbox_verified') {
       isAuthentic = true;
     }
 

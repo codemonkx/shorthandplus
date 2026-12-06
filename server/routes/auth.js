@@ -553,41 +553,39 @@ router.post('/forgot-password', passwordResetLimiter, async (req, res) => {
       return res.status(404).json({ success: false, message: 'No registered candidate account found with this email.' });
     }
 
-    // Invalidate existing unused tokens for this email
-    await db.run('UPDATE password_resets SET used = 1 WHERE email = ? AND used = 0', cleanEmail);
-
-    // Generate cryptographically secure 6-digit random code
+    // Generate cryptographically secure 6-digit random code valid for 15 minutes
     const randomInt = crypto.randomInt(100000, 999999);
     const recoveryCode = String(randomInt);
-    const expiresAt = new Date(Date.now() + 15 * 60 * 1000).toISOString(); // 15 mins expiry
+    const expiresAt = new Date(Date.now() + 15 * 60 * 1000).toISOString();
 
+    // Store reset_code and reset_code_expires directly on users table
+    await db.run(
+      'UPDATE users SET reset_code = ?, reset_code_expires = ? WHERE id = ?',
+      recoveryCode,
+      expiresAt,
+      user.id
+    );
+
+    // Also record in password_resets table for audit/email fallback
+    await db.run('UPDATE password_resets SET used = 1 WHERE email = ? AND used = 0', cleanEmail);
     await db.run(`
       INSERT INTO password_resets (email, token_code, expires_at, used)
       VALUES (?, ?, ?, 0)
     `, cleanEmail, recoveryCode, expiresAt);
 
-    // Dispatch real email via Nodemailer
+    // Dispatch email via Nodemailer if configured (non-blocking for staging resetCode)
     const emailResult = await sendPasswordResetEmail({
       toEmail: cleanEmail,
       code: recoveryCode,
       candidateName: user.name || 'Candidate'
     });
 
-    const isAutomationQA = req.headers['x-qa-automation'] === 'true' || process.env.NODE_ENV === 'test';
-
-    let userMessage = `A 6-digit recovery code has been sent to your email (${cleanEmail}). Please check your inbox and spam folder.`;
-    if (!emailResult.delivered) {
-      userMessage = emailResult.reason === 'SMTP_NOT_CONFIGURED'
-        ? `A 6-digit verification code was generated for ${cleanEmail}. Note: Outbound SMTP is not configured in .env, so real email could not be delivered to your inbox.`
-        : `Could not send verification email: ${emailResult.error || 'SMTP delivery failure'}. Please check your mail server configuration.`;
-    }
-
     return res.json({
       success: true,
+      resetCode: recoveryCode,
       delivered: emailResult.delivered,
       smtpConfigured: isSmtpConfigured(),
-      message: userMessage,
-      demoCode: isAutomationQA ? recoveryCode : undefined, // strictly restricted to automated QA runner
+      message: 'Reset code generated',
       email: cleanEmail
     });
   } catch (error) {
@@ -599,10 +597,11 @@ router.post('/forgot-password', passwordResetLimiter, async (req, res) => {
 // Self-Service Password Reset Verification
 router.post('/reset-password', authRateLimiter, async (req, res) => {
   try {
-    const { email, code, newPassword } = req.body;
+    const { email, resetCode, code, newPassword } = req.body;
+    const submittedCode = String(resetCode || code || '').trim();
 
-    if (!email || !code || !newPassword) {
-      return res.status(400).json({ success: false, message: 'Email, verification code, and new password are required.' });
+    if (!email || !submittedCode || !newPassword) {
+      return res.status(400).json({ success: false, message: 'Email, reset code, and new password are required.' });
     }
 
     if (newPassword.length < 6) {
@@ -610,31 +609,36 @@ router.post('/reset-password', authRateLimiter, async (req, res) => {
     }
 
     const cleanEmail = email.trim().toLowerCase();
-    const user = await db.get('SELECT id, name FROM users WHERE email = ?', cleanEmail);
+    const user = await db.get(
+      'SELECT id, name, reset_code, reset_code_expires FROM users WHERE email = ?',
+      cleanEmail
+    );
 
     if (!user) {
       return res.status(404).json({ success: false, message: 'No candidate account found with this email.' });
     }
 
-    // Look up active, unexpired, matching token code
-    const resetRecord = await db.get(`
-      SELECT * FROM password_resets 
-      WHERE email = ? AND token_code = ? AND used = 0 AND expires_at > CURRENT_TIMESTAMP
-      ORDER BY id DESC LIMIT 1
-    `, cleanEmail, String(code).trim());
+    const expiresMs = user.reset_code_expires ? new Date(user.reset_code_expires).getTime() : 0;
+    const isValidUserReset = Boolean(
+      user.reset_code &&
+      user.reset_code === submittedCode &&
+      expiresMs > Date.now()
+    );
 
-    if (!resetRecord) {
-      return res.status(400).json({ success: false, message: 'Invalid or expired verification code. Please request a new recovery code.' });
+    if (!isValidUserReset) {
+      return res.status(400).json({ success: false, message: 'Invalid or expired reset code. Please request a new code.' });
     }
 
-    // Mark token as used to prevent replay
-    await db.run('UPDATE password_resets SET used = 1 WHERE id = ?', resetRecord.id);
-
-    // Hash new password and update
+    // Hash new password with exact same bcrypt helper used in /register
     const salt = bcrypt.genSaltSync(10);
     const newHash = bcrypt.hashSync(newPassword, salt);
 
-    await db.run('UPDATE users SET password_hash = ? WHERE id = ?', newHash, user.id);
+    await db.run(
+      'UPDATE users SET password_hash = ?, reset_code = NULL, reset_code_expires = NULL WHERE id = ?',
+      newHash,
+      user.id
+    );
+    await db.run('UPDATE password_resets SET used = 1 WHERE email = ? AND used = 0', cleanEmail);
 
     return res.json({
       success: true,

@@ -170,21 +170,9 @@ export default function CheckoutModal({ isOpen, onClose, selectedPlanId, onActiv
       });
       finishPaymentSuccess(verifyData);
     } catch (err) {
-      console.warn('Razorpay order fallback:', err);
-      // Sandbox fallback
-      try {
-        const verifyData = await api.payment.verifyPayment({
-          razorpay_order_id: `order_sandbox_${Date.now()}`,
-          razorpay_payment_id: `pay_sandbox_${Date.now()}`,
-          razorpay_signature: 'sandbox_verified',
-          planId: selectedPlan.id,
-          paymentMethod: 'UPI (Instant Test Mode)'
-        });
-        finishPaymentSuccess(verifyData);
-      } catch (fallbackErr) {
-        setIsProcessing(false);
-        setErrorMsg(fallbackErr.message || 'Payment processing error.');
-      }
+      console.error('Payment checkout error:', err);
+      setIsProcessing(false);
+      setErrorMsg(err.message || 'Payment processing error. Please try again.');
     }
   };
 

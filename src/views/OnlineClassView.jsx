@@ -250,14 +250,13 @@ export default function OnlineClassView({
 
         <div className="all-classes-cards-grid">
           {allBatches.map((batch) => {
-            const batchMeetCode = batch.meetCode || (batch.zoomMeetingId || '').replace(/\s+/g, '-').toLowerCase() || 'gsc-steno-live';
-            const batchDirectUrl = (batch.meetUrl && !batch.meetUrl.endsWith('/new'))
-              ? batch.meetUrl
-              : (batch.googleMeetUrl && !batch.googleMeetUrl.endsWith('/new'))
-                ? batch.googleMeetUrl
-                : (batch.zoomDirectUrl?.includes('meet.google') && !batch.zoomDirectUrl.endsWith('/new'))
-                  ? batch.zoomDirectUrl
-                  : `https://meet.google.com/${batchMeetCode}`;
+            const isLocked = Boolean(batch.locked);
+            const batchMeetCode = !isLocked
+              ? (batch.meetCode || (batch.zoomMeetingId || '').replace(/\s+/g, '-').toLowerCase() || 'stenoplus-live')
+              : '••••-••••';
+            const batchDirectUrl = !isLocked
+              ? (batch.meetUrl || batch.googleMeetUrl || batch.zoomDirectUrl || (batch.meetCode ? `https://meet.google.com/${batch.meetCode}` : 'https://meet.google.com/new'))
+              : null;
             const shortRoomLabel = batch.roomNo?.match(/Room\s*#\d+/i)?.[0] || batch.roomNo?.split('(')[0]?.trim() || 'Room #01';
             const isCompleted = !batch.isLive && String(batch.tag || batch.status || '').toUpperCase() === 'COMPLETED';
 
@@ -377,6 +376,17 @@ export default function OnlineClassView({
                       >
                         <Clock size={13} />
                         <span>Session Ended</span>
+                      </button>
+                    ) : isLocked ? (
+                      <button
+                        type="button"
+                        onClick={() => onOpenCheckout && onOpenCheckout()}
+                        className="btn-join-zoom-direct"
+                        style={{ background: '#231418', backgroundColor: '#231418', border: '1px solid #231418', color: '#FAF6F0', borderRadius: '9999px', padding: '8px 16px', fontSize: '12.5px', boxShadow: 'none', cursor: 'pointer' }}
+                        title="Activate a pass to unlock live Google Meet access"
+                      >
+                        <Video size={13} />
+                        <span>Unlock Live Pass</span>
                       </button>
                     ) : (
                       <a 

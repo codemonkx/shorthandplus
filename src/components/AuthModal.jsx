@@ -21,9 +21,9 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess, initialTab 
   // Forgot password specific state (Email Recovery)
   const [forgotStep, setForgotStep] = useState(1); // 1 = enter email, 2 = enter otp & new pwd
   const [recoveryCode, setRecoveryCode] = useState('');
+  const [generatedResetCode, setGeneratedResetCode] = useState('');
   const [resetNewPassword, setResetNewPassword] = useState('');
   const [resetConfirmPassword, setResetConfirmPassword] = useState('');
-  const [smtpConfigured, setSmtpConfigured] = useState(true);
 
   useEffect(() => {
     if (initialTab) {
@@ -103,21 +103,18 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess, initialTab 
             return;
           }
           const res = await api.auth.forgotPassword(email);
-          setRecoveryCode(''); // Keep blank so candidate types in the code from their email
+          setRecoveryCode('');
+          setGeneratedResetCode(res.resetCode || '');
           setForgotStep(2);
-          if (res.smtpConfigured === false) {
-            setSmtpConfigured(false);
-            setStatusMsg({ 
-              type: 'error', 
-              text: res.message || 'Outbound SMTP is not configured in .env. Real email could not be delivered.' 
-            });
-          } else {
-            setSmtpConfigured(true);
-            setStatusMsg({ type: 'info', text: res.message || `Verification code sent to ${email}! Check your email inbox.` });
-          }
+          setStatusMsg({
+            type: 'info',
+            text: res.resetCode
+              ? `Reset code generated for ${email}. Enter the 6-digit code shown below to set your new password.`
+              : (res.message || `Verification code sent to ${email}!`)
+          });
         } else {
           if (!recoveryCode || recoveryCode.trim().length < 6) {
-            setStatusMsg({ type: 'error', text: 'Please enter the 6-digit verification code sent to your email.' });
+            setStatusMsg({ type: 'error', text: 'Please enter the 6-digit reset code.' });
             setIsSubmitting(false);
             return;
           }
@@ -133,17 +130,19 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess, initialTab 
           }
           const res = await api.auth.resetPassword({
             email,
-            code: recoveryCode.trim(),
+            resetCode: recoveryCode.trim(),
             newPassword: resetNewPassword
           });
-          setStatusMsg({ type: 'success', text: res.message || 'Password successfully updated! Redirecting to login...' });
+          setStatusMsg({ type: 'success', text: res.message || 'Password successfully updated! Returning to login...' });
           setTimeout(() => {
             setAuthMode('student');
             setPassword(resetNewPassword);
             setForgotStep(1);
+            setGeneratedResetCode('');
+            setRecoveryCode('');
             setResetNewPassword('');
             setResetConfirmPassword('');
-          }, 1500);
+          }, 1200);
         }
       }
     } catch (err) {
@@ -394,22 +393,56 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess, initialTab 
                           try {
                             const res = await api.auth.forgotPassword(email);
                             setRecoveryCode('');
-                            if (res.smtpConfigured === false) {
-                              setSmtpConfigured(false);
-                              setStatusMsg({ type: 'error', text: res.message || 'Outbound SMTP is not configured in .env.' });
-                            } else {
-                              setSmtpConfigured(true);
-                              setStatusMsg({ type: 'info', text: 'Fresh verification code dispatched to your email!' });
-                            }
+                            setGeneratedResetCode(res.resetCode || '');
+                            setStatusMsg({
+                              type: 'info',
+                              text: res.resetCode
+                                ? `Fresh reset code generated for ${email}.`
+                                : 'Fresh verification code dispatched!'
+                            });
                           } catch (e) {
                             setStatusMsg({ type: 'error', text: e.message || 'Failed to resend code.' });
                           }
                         }}
-                        style={{ background: 'none', border: 'none', padding: 0, fontSize: '0.74rem', color: '#d97706', cursor: 'pointer', fontWeight: 600 }}
+                        style={{ background: 'none', border: 'none', padding: 0, fontSize: '0.74rem', color: '#991B1B', cursor: 'pointer', fontWeight: 600 }}
                       >
-                        Resend Code to Email
+                        Generate New Code
                       </button>
                     </div>
+                    {generatedResetCode && (
+                      <div
+                        style={{
+                          marginBottom: '0.65rem',
+                          padding: '10px 12px',
+                          backgroundColor: '#F5EFE6',
+                          border: '1px solid #E2DCD3',
+                          borderRadius: '10px',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          gap: '10px'
+                        }}
+                      >
+                        <span style={{ fontSize: '12px', color: '#7A675E', fontWeight: 600 }}>
+                          Your 6-digit reset code:
+                        </span>
+                        <code
+                          className="font-mono"
+                          style={{
+                            fontSize: '15px',
+                            fontWeight: 800,
+                            letterSpacing: '0.14em',
+                            color: '#231418',
+                            backgroundColor: '#FFFFFF',
+                            border: '1px solid #EAE4DC',
+                            padding: '3px 10px',
+                            borderRadius: '7px'
+                          }}
+                        >
+                          {generatedResetCode}
+                        </code>
+                      </div>
+                    )}
                     <div className="auth-input-wrapper">
                       <Key size={16} className="auth-input-icon" />
                       <input 
@@ -558,7 +591,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess, initialTab 
                     : authMode === 'student' 
                       ? 'Login to Student Portal' 
                       : authMode === 'forgot'
-                        ? (forgotStep === 1 ? 'Send Recovery Code to Email' : 'Verify Email Code & Update Password')
+                        ? (forgotStep === 1 ? 'Get Reset Code' : 'Reset Password')
                         : 'Complete Registration & Start Tests'}
                 </span>
                 <ArrowRight size={18} />

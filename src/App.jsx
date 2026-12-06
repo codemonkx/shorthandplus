@@ -479,6 +479,9 @@ export default function App() {
     setUser(u);
     setCurrentTab(u?.role === 'admin' ? 'admin' : 'online-classes');
     setAuthModalOpen(false);
+    api.classes.getLive().then((res) => {
+      if (Array.isArray(res?.classes)) setOnlineClasses(res.classes);
+    }).catch(() => {});
   };
 
   // Centralized Logout Handler: Always clears session and redirects to Homepage (landing) from ANY page
@@ -652,6 +655,9 @@ export default function App() {
         isPaid: true
       }
     }));
+    api.classes.getLive().then((res) => {
+      if (Array.isArray(res?.classes)) setOnlineClasses(res.classes);
+    }).catch(() => {});
   };
 
   const renderAppMode = () => {

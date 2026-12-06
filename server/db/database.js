@@ -254,6 +254,8 @@ export async function initDatabase() {
         language TEXT DEFAULT 'English',
         status TEXT DEFAULT 'Active',
         avatar TEXT,
+        reset_code TEXT,
+        reset_code_expires TEXT,
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP
       );
 
@@ -480,6 +482,12 @@ export async function initDatabase() {
     } catch {}
     try {
       sqliteDb.exec(`ALTER TABLE live_classes ADD COLUMN cancelled_reason TEXT;`);
+    } catch {}
+    try {
+      sqliteDb.exec(`ALTER TABLE users ADD COLUMN reset_code TEXT;`);
+    } catch {}
+    try {
+      sqliteDb.exec(`ALTER TABLE users ADD COLUMN reset_code_expires TEXT;`);
     } catch {}
 
     console.log('✅ SQLite Database & Tables Initialized.');
