@@ -347,40 +347,21 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess, initialTab 
             <>
               {forgotStep === 2 && (
                 <>
-                  {!smtpConfigured ? (
+                  {!generatedResetCode && (
                     <div style={{
-                      background: '#fffbeb',
-                      border: '1px solid #fde68a',
-                      borderRadius: '8px',
-                      padding: '0.75rem 0.85rem',
-                      marginBottom: '0.85rem',
-                      fontSize: '0.76rem',
-                      color: '#92400e',
-                      lineHeight: 1.45
-                    }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontWeight: 700, marginBottom: '0.2rem' }}>
-                        <AlertCircle size={15} className="text-amber-600 flex-shrink-0" />
-                        <span>SMTP Email Server Not Configured</span>
-                      </div>
-                      <p style={{ margin: 0 }}>
-                        Real email could not be sent to <strong>{email}</strong> because <code>SMTP_USER</code> and <code>SMTP_PASS</code> are not set in <code>.env</code>. The code was logged to your server terminal for testing.
-                      </p>
-                    </div>
-                  ) : (
-                    <div style={{
-                      background: '#FFFFFF',
-                      border: '1px solid rgba(0, 0, 0, 0.08)',
-                      borderRadius: '8px',
+                      background: '#FAF8F5',
+                      border: '1px solid #EAE4DC',
+                      borderRadius: '10px',
                       padding: '0.75rem 0.85rem',
                       marginBottom: '0.85rem',
                       fontSize: '0.78rem',
-                      color: '#57534e',
+                      color: '#7A675E',
                       display: 'flex',
                       alignItems: 'center',
                       gap: '0.5rem'
                     }}>
-                      <CheckCircle2 size={16} className="text-emerald-600 flex-shrink-0" />
-                      <span>6-Digit recovery code dispatched to <strong>{email}</strong>. (Check inbox / spam).</span>
+                      <CheckCircle2 size={16} color="#231418" style={{ flexShrink: 0 }} />
+                      <span>6-digit recovery code sent to <strong style={{ color: '#231418' }}>{email}</strong>. Please check your inbox and spam folder.</span>
                     </div>
                   )}
 
