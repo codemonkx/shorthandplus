@@ -82,7 +82,7 @@ app.use('/api/uploads', express.static(path.join(__dirname, 'uploads'), {
 // Health Check
 app.get('/api/health', (req, res) => {
   res.json({
-    status: 'healthy',
+    status: 'ok',
     platform: 'Shorthand Plus Enterprise Full-Stack Engine',
     database: db.isPostgres ? 'PostgreSQL (Connection Pool)' : 'SQLite (Embedded WAL)',
     timestamp: new Date().toISOString()

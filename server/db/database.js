@@ -63,11 +63,12 @@ if (isPgConfigured) {
 
 // Fallback to embedded SQLite if PostgreSQL is not active
 if (!isPostgres) {
-  const dataDir = path.join(__dirname, '../data');
-  if (!fs.existsSync(dataDir)) {
-    fs.mkdirSync(dataDir, { recursive: true });
+  const defaultDbPath = path.join(__dirname, '../data/shorthand.db');
+  const dbPath = process.env.DB_PATH ? path.resolve(process.env.DB_PATH) : defaultDbPath;
+  const dbDir = path.dirname(dbPath);
+  if (!fs.existsSync(dbDir)) {
+    fs.mkdirSync(dbDir, { recursive: true });
   }
-  const dbPath = path.join(dataDir, 'shorthand.db');
   sqliteDb = new Database(dbPath);
   sqliteDb.pragma('journal_mode = WAL');
   sqliteDb.pragma('foreign_keys = ON');

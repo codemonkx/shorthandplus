@@ -110,7 +110,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess, initialTab 
             type: 'info',
             text: res.resetCode
               ? `Reset code generated for ${email}. Enter the 6-digit code shown below to set your new password.`
-              : (res.message || `Verification code sent to ${email}!`)
+              : `A 6-digit reset code has been sent to ${email}. Please check your email inbox and spam folder.`
           });
         } else {
           if (!recoveryCode || recoveryCode.trim().length < 6) {
@@ -398,7 +398,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess, initialTab 
                               type: 'info',
                               text: res.resetCode
                                 ? `Fresh reset code generated for ${email}.`
-                                : 'Fresh verification code dispatched!'
+                                : `A fresh 6-digit reset code has been sent to ${email}. Please check your inbox and spam folder.`
                             });
                           } catch (e) {
                             setStatusMsg({ type: 'error', text: e.message || 'Failed to resend code.' });

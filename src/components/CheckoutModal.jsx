@@ -18,11 +18,14 @@ import confetti from 'canvas-confetti';
 import { PRICING_PLANS } from '../data/mockData';
 import api from '../services/api';
 
+const UPI_ID = (import.meta.env.VITE_UPI_ID || '').trim();
+const UPI_PAYEE_NAME = (import.meta.env.VITE_UPI_PAYEE_NAME || 'ShorthandPlus').trim();
+
 export default function CheckoutModal({ isOpen, onClose, selectedPlanId, onActivatePlan, user, onOpenLegal }) {
   const [selectedPlan, setSelectedPlan] = useState(
     PRICING_PLANS.find(p => p.id === selectedPlanId) || PRICING_PLANS[0]
   );
-  const [paymentMethod, setPaymentMethod] = useState('upi');
+  const [paymentMethod, setPaymentMethod] = useState(UPI_ID ? 'upi' : 'card');
   const [isProcessing, setIsProcessing] = useState(false);
   const [activatedSuccess, setActivatedSuccess] = useState(false);
   const [copiedUpi, setCopiedUpi] = useState(false);
@@ -49,8 +52,9 @@ export default function CheckoutModal({ isOpen, onClose, selectedPlanId, onActiv
   if (!isOpen) return null;
 
   const handleCopyUpi = () => {
+    if (!UPI_ID) return;
     try {
-      navigator.clipboard?.writeText('919204123453@paytm').catch(() => {});
+      navigator.clipboard?.writeText(UPI_ID).catch(() => {});
       setCopiedUpi(true);
       setTimeout(() => setCopiedUpi(false), 2000);
     } catch {}
@@ -251,24 +255,26 @@ export default function CheckoutModal({ isOpen, onClose, selectedPlanId, onActiv
               </div>
 
               {/* Payment Method Switcher */}
-              <div className="payment-method-segmented-bar">
-                <button
-                  type="button"
-                  className={`pm-seg-btn ${paymentMethod === 'card' ? 'active' : ''}`}
-                  onClick={() => setPaymentMethod('card')}
-                >
-                  <CreditCard size={15} />
-                  <span>Card / NetBanking</span>
-                </button>
-                <button
-                  type="button"
-                  className={`pm-seg-btn ${paymentMethod === 'upi' ? 'active' : ''}`}
-                  onClick={() => setPaymentMethod('upi')}
-                >
-                  <Smartphone size={15} />
-                  <span>UPI & QR</span>
-                </button>
-              </div>
+              {UPI_ID && (
+                <div className="payment-method-segmented-bar">
+                  <button
+                    type="button"
+                    className={`pm-seg-btn ${paymentMethod === 'card' ? 'active' : ''}`}
+                    onClick={() => setPaymentMethod('card')}
+                  >
+                    <CreditCard size={15} />
+                    <span>Card / NetBanking</span>
+                  </button>
+                  <button
+                    type="button"
+                    className={`pm-seg-btn ${paymentMethod === 'upi' ? 'active' : ''}`}
+                    onClick={() => setPaymentMethod('upi')}
+                  >
+                    <Smartphone size={15} />
+                    <span>UPI & QR</span>
+                  </button>
+                </div>
+              )}
 
               {/* Card Payment Form */}
               {paymentMethod === 'card' && (
@@ -332,7 +338,7 @@ export default function CheckoutModal({ isOpen, onClose, selectedPlanId, onActiv
               )}
 
               {/* UPI Payment View */}
-              {paymentMethod === 'upi' && (
+              {UPI_ID && paymentMethod === 'upi' && (
                 <div className="upi-input-panel-box">
                   <div className="upi-qr-card">
                     <div className="upi-qr-frame">
@@ -347,12 +353,12 @@ export default function CheckoutModal({ isOpen, onClose, selectedPlanId, onActiv
                       className="upi-id-pill-button"
                       onClick={handleCopyUpi}
                     >
-                      <span className="font-mono">919204123453@paytm</span>
+                      <span className="font-mono">{UPI_ID}</span>
                       {copiedUpi ? <Check size={13} className="text-emerald-600" /> : <Copy size={13} />}
                     </button>
                   </div>
                   <a
-                    href={`upi://pay?pa=919204123453@paytm&pn=ShorthandPlus&am=${selectedPlan.price}&cu=INR`}
+                    href={`upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent(UPI_PAYEE_NAME)}&am=${selectedPlan.price}&cu=INR`}
                     className="btn-launch-upi-direct"
                   >
                     <Smartphone size={15} />

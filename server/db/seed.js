@@ -12,6 +12,7 @@ export async function seedDatabase() {
 
       // 1. Seed ONLY the Faculty Director Admin Account (Zero fake students or fake transactions)
       const salt = bcrypt.genSaltSync(10);
+      const adminEmail = (process.env.ADMIN_EMAIL || 'stenoplus.in@gmail.com').trim().toLowerCase();
       const adminSecret = process.env.ADMIN_PASSWORD || ADMIN_PIN || '8080';
       const adminPassHash = bcrypt.hashSync(adminSecret, salt);
 
@@ -20,7 +21,7 @@ export async function seedDatabase() {
         VALUES (?, ?, ?, 'admin', 'FACULTY-01', '919204123453', 'Bihar', 'English', 'Active')
       `,
         'Shadab Sir (Director)',
-        'stenoplus.in@gmail.com',
+        adminEmail,
         adminPassHash
       );
 

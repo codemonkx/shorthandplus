@@ -573,19 +573,24 @@ router.post('/forgot-password', passwordResetLimiter, async (req, res) => {
       VALUES (?, ?, ?, 0)
     `, cleanEmail, recoveryCode, expiresAt);
 
-    // Dispatch email via Nodemailer if configured (non-blocking for staging resetCode)
+    // Dispatch email via Nodemailer if configured
     const emailResult = await sendPasswordResetEmail({
       toEmail: cleanEmail,
       code: recoveryCode,
       candidateName: user.name || 'Candidate'
     });
 
+    const smtpActive = isSmtpConfigured();
+    const allowDemoOtp = !smtpActive && process.env.ALLOW_DEMO_OTP === 'true';
+
     return res.json({
       success: true,
-      resetCode: recoveryCode,
+      ...(allowDemoOtp ? { resetCode: recoveryCode } : {}),
       delivered: emailResult.delivered,
-      smtpConfigured: isSmtpConfigured(),
-      message: 'Reset code generated',
+      smtpConfigured: smtpActive,
+      message: smtpActive
+        ? 'Reset code sent to your email'
+        : (allowDemoOtp ? 'Reset code generated' : 'Reset code generated. Please check your email or contact support if SMTP is not configured.'),
       email: cleanEmail
     });
   } catch (error) {
