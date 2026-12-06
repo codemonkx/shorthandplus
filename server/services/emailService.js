@@ -13,18 +13,16 @@ export function isSmtpConfigured() {
 function getTransporter() {
   const host = process.env.SMTP_HOST || 'smtp.gmail.com';
   const port = Number(process.env.SMTP_PORT) || 465;
-  const secure = process.env.SMTP_SECURE !== 'false' && (port === 465 || !process.env.SMTP_SECURE);
+  const secure = port === 465;
 
   return nodemailer.createTransport({
     host,
     port,
     secure,
+    ...(port === 587 ? { requireTLS: true } : {}),
     auth: {
       user: process.env.SMTP_USER,
       pass: process.env.SMTP_PASS
-    },
-    tls: {
-      rejectUnauthorized: process.env.NODE_ENV === 'production'
     }
   });
 }
@@ -53,7 +51,8 @@ export async function sendPasswordResetEmail({ toEmail, code, candidateName = 'C
 
   try {
     const transporter = getTransporter();
-    const fromAddress = process.env.SMTP_FROM || `"SHORTHAND PLUS (Gaya Shorthand Classes)" <${process.env.SMTP_USER || 'stenoplus.in@gmail.com'}>`;
+    const rawFrom = (process.env.SMTP_FROM || '').trim();
+    const fromAddress = rawFrom || process.env.SMTP_USER;
 
     const htmlContent = `
       <!DOCTYPE html>

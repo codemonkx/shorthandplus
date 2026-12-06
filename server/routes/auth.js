@@ -582,6 +582,14 @@ router.post('/forgot-password', passwordResetLimiter, async (req, res) => {
 
     const smtpActive = isSmtpConfigured();
 
+    if (smtpActive && !emailResult.delivered) {
+      return res.status(500).json({
+        success: false,
+        emailSent: false,
+        message: `Failed to send reset email: ${emailResult.error || 'SMTP delivery error'}`
+      });
+    }
+
     return res.json({
       success: true,
       emailSent: Boolean(smtpActive && emailResult.delivered),
