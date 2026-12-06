@@ -1,4 +1,6 @@
 import nodemailer from 'nodemailer';
+import { Resolver } from 'node:dns/promises';
+import net from 'node:net';
 
 /**
  * Checks whether outbound SMTP is configured in the environment.
@@ -10,17 +12,34 @@ export function isSmtpConfigured() {
 /**
  * Creates and returns a configured Nodemailer transporter.
  */
-function getTransporter() {
-  const host = process.env.SMTP_HOST || 'smtp.gmail.com';
+async function getTransporter() {
+  const smtpHost = process.env.SMTP_HOST || 'smtp.gmail.com';
   const port = Number(process.env.SMTP_PORT) || 465;
   const secure = port === 465;
 
+  let targetHost = smtpHost;
+  if (!net.isIP(smtpHost)) {
+    try {
+      const resolver = new Resolver();
+      resolver.setServers(['8.8.8.8', '1.1.1.1']);
+      const [resolvedIp] = await resolver.resolve4(smtpHost);
+      if (resolvedIp) {
+        targetHost = resolvedIp;
+      }
+    } catch (dnsErr) {
+      console.warn(`[EMAIL SERVICE] Direct DNS resolve4 fallback for ${smtpHost}:`, dnsErr.message);
+    }
+  }
+
   return nodemailer.createTransport({
-    host,
+    host: targetHost,
     port,
     secure,
     family: 4,
     ...(port === 587 ? { requireTLS: true } : {}),
+    tls: {
+      servername: smtpHost
+    },
     auth: {
       user: process.env.SMTP_USER,
       pass: process.env.SMTP_PASS
@@ -51,7 +70,7 @@ export async function sendPasswordResetEmail({ toEmail, code, candidateName = 'C
   }
 
   try {
-    const transporter = getTransporter();
+    const transporter = await getTransporter();
     const rawFrom = (process.env.SMTP_FROM || '').trim();
     const fromAddress = rawFrom || process.env.SMTP_USER;
 
