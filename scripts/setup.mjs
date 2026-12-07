@@ -226,3 +226,4 @@ main().catch((err) => {
   console.error('\n❌ Setup failed:', err.message);
   process.exit(1);
 });
+
