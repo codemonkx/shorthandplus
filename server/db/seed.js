@@ -565,36 +565,6 @@ export async function seedDatabase() {
       await db.run("UPDATE users SET role = 'admin' WHERE email = 'stenoplus.in@gmail.com'");
     }
 
-    // Idempotently ensure the 2 student accounts exist if not already present
-    const defaultStudents = [
-      {
-        name: 'Nithin',
-        email: 'nithinx002@gmail.com',
-        password: process.env.STUDENT1_PASSWORD || 'nithinx02',
-        rollNo: 'STU-2026-01'
-      },
-      {
-        name: 'Coder Nithin',
-        email: 'codernithin@gmail.com',
-        password: process.env.STUDENT2_PASSWORD || 'codernithin',
-        rollNo: 'STU-2026-02'
-      }
-    ];
-    for (const stu of defaultStudents) {
-      const existingStu = await db.get('SELECT id FROM users WHERE LOWER(email) = ?', stu.email.toLowerCase());
-      if (!existingStu) {
-        const salt = bcrypt.genSaltSync(10);
-        const stuHash = bcrypt.hashSync(stu.password, salt);
-        await db.run(
-          `INSERT INTO users (name, email, password_hash, role, roll_no, state, language, status) VALUES (?, ?, ?, 'student', ?, 'Bihar', 'English', 'Active')`,
-          stu.name,
-          stu.email,
-          stuHash,
-          stu.rollNo
-        );
-      }
-    }
-
     // Ensure initial live classes exist in the database
     const classCountRow = await db.get('SELECT COUNT(*) as count FROM live_classes');
     if (Number(classCountRow?.count || 0) === 0) {

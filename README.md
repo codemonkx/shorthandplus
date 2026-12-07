@@ -1,106 +1,44 @@
-# Shorthand Plus (Gaya Shorthand Classes) 🏛️
+# Shorthand Plus
 
-> **The Gold Standard in Stenography & Typing for Government Examinations**  
-> Guided by **Shadab Sir (12+ Years Experience)** • Gaya College More, Opposite Cyber Thana, Gayaji, Bihar.  
-> Official Website: [https://stenoplus.in](https://stenoplus.in) • Helpline: **+91 9204123453** / **+91 7870377214**
+Shorthand Plus is an online shorthand, stenography, and typing exam platform with a Student Portal, Audio Dictation & Typing Speed Engine, Live Google Meet Batches, and a protected Director Admin Console.
 
 ---
 
-## 📌 About The Platform
+## What Shorthand Plus Includes
 
-**Shorthand Plus** is a full-stack web platform built for government stenographer and typing aspirants preparing for:
-- **SSC Stenographer Grade C & D** (80 & 100 WPM)
-- **High Court Benches** (Patna High Court, Jharkhand High Court, Delhi High Court)
-- **Supreme Court of India** (Stenographer & Senior Personal Assistant)
-- **Central & State Exams** (BSF, CRPF ASI Steno, Civil Courts, BSSC, UPSSSC)
-
----
-
-## ✨ Key Features
-
-- **🎙️ Calibrated Audio Dictation Room:** 50–140 WPM speech audio player with pitch preservation, 5-minute silent reading room countdown, and interactive digital whiteboard notepad.
-- **⌨️ Bilingual Typing Studio:** Practice in **English QWERTY**, **Hindi Kruti Dev 010**, and **Hindi Mangal Inscript** with an on-screen Alt-Code modal (`Alt+0216`, `Alt+0228`, etc.) for complex conjuncts.
-- **📊 Automated SSC Error Evaluation:** Instant Longest Common Subsequence (LCS) diff calculation grading full mistakes (omissions, substitutions, additions) and half mistakes (spelling, capitalization) with $\le 7\%$ qualification cutoffs.
-- **📜 Official Scorecard PDF Export:** Download official A4 candidate merit scorecards with error breakdown and verified credentials via client-side `jsPDF`.
-- **🔴 Google Meet Live Classes:** Daily morning (07:00 AM) and evening (06:00 PM) live batches with Google Meet integration and automatic 30-second live status synchronization.
-- **📝 Online Admissions & Free Demos:** Dedicated admission form with instant reference numbers (`GSC-ADM-XXXX`), printable admission slips, and WhatsApp integration.
-- **💳 Instant Fee Payment:** Direct UPI QR payments (`919204123453@paytm`) and pass activations (₹30 1-Day, ₹350 1-Month, ₹1,100 6-Month, ₹2,000 1-Year).
-- **🛡️ Director Admin Portal:** Protected by Director PIN (`7860`). Manage candidates, schedule live classes, upload audio dictations, and export CSV reports.
+- **Student Portal & Dictation / Typing Engine:** Interactive audio dictation rooms, timed typing speed tests (English QWERTY and Hindi Kruti Dev / Mangal), automated mistake evaluation, and candidate scorecards.
+- **Protected Admin Portal:** Manage students, activate or extend passes, create and edit courses and dictation tests, and launch live Google Meet classes under your academy Gmail account.
+- **Razorpay Checkout (with 1-Click Demo Mode):** Supports live Razorpay payments (UPI, Card, NetBanking) when your Razorpay keys are added, and automatically falls back to 1-click demo activation when keys are left blank.
+- **Automated Email OTP Password Reset:** Sends a 6-digit password recovery code directly to the student's registered email address using your Gmail App Password.
 
 ---
 
-## 🚀 Quick Start (Run Locally)
+## Quick Start on Your Computer (Windows, macOS & Linux)
 
-### 1. Prerequisites
-- **Node.js** (v18 or higher)
-- **npm** (v9 or higher)
+**Prerequisite:** Install [Node.js (v20 or newer)](https://nodejs.org/).
 
-### 2. Installation
-```bash
-# Clone the repository
-git clone https://github.com/codemonkx/shorthandplus.git
-cd shorthandplus
+| Operating System | Step 1: Setup / Change Settings | Step 2: Start the Website |
+| :--- | :--- | :--- |
+| **Windows** | Double-click **`setup.bat`** | Double-click **`start.bat`** |
+| **macOS** | Double-click **`setup.command`** | Double-click **`start.command`** |
+| **Linux** | Run `./setup.sh` in Terminal | Run `./start.sh` in Terminal |
+| **Any Terminal** | `npm run setup` | `npm run dev:all` |
 
-# Install dependencies
-npm install
-```
+> Re-running Setup anytime lets you update your Gmail, App Password, Admin login, or Razorpay keys simply by typing the new value and pressing `Enter` to keep everything else unchanged.
 
-### 3. Start Development Servers
-```bash
-# Runs Express backend (:5000) and Vite React frontend (:5173) together
-npm run dev:all
-```
-
-- **Frontend:** [http://localhost:5173](http://localhost:5173)
-- **Backend API:** [http://localhost:5000/api/health](http://localhost:5000/api/health)
+Once started, open **http://localhost:5173** in your browser.
 
 ---
 
-## 🔑 Demo Logins
+## Before Hosting: Things You Need to Add
 
-| Role | Email / Access | Password / PIN | Capabilities |
-| :--- | :--- | :--- | :--- |
-| **Director / Faculty** | `stenoplus.in@gmail.com` | PIN: **`7860`** | Full admin control, live class scheduler, student roster, tests |
-| **Student (Demo)** | `student@stenoplus.in` | **`student123`** | Full access to tests, typing studio, live batches, scorecards |
+Before deploying the frontend (e.g. Vercel) and backend (e.g. Render), prepare these items:
 
----
+- [ ] **Host Gmail Address & 16-Character Google App Password** (`SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`, `VITE_HOST_GMAIL`) — used for Forgot-Password OTP emails and launching Google Meet classes.
+- [ ] **Admin Login Email & Password** (`ADMIN_EMAIL`, `ADMIN_PASSWORD`) — your Director Admin Console login credentials.
+- [ ] **Razorpay Live Keys** (`RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`) — leave blank while testing in 1-click demo mode; add your `rzp_live_...` keys when ready to accept real payments.
+- [ ] **JWT Security Secret** (`JWT_SECRET`) — a long random secret string (32+ characters) required in production.
+- [ ] **Persistent Database** (`DB_PATH` with a Render Persistent Disk such as `/var/data/shorthand.db`, or `DATABASE_URL` for PostgreSQL) — ensures student accounts, orders, and scorecards are saved across restarts.
+- [ ] **Deployed App URLs** (`FRONTEND_URL` on Render pointing to your Vercel URL, and `VITE_API_URL` on Vercel pointing to your Render backend URL).
 
-## 🛠️ Tech Stack
-
-- **Frontend:** React 19, Vite 8, Lucide Icons, jsPDF, Canvas Confetti.
-- **Backend:** Node.js, Express, JWT Authentication, Nodemailer.
-- **Database:** Dual engine with auto-fallback:
-  - **Embedded SQLite (WAL mode):** Works out-of-the-box (`server/data/shorthand.db`).
-  - **PostgreSQL:** Automatically used when `DATABASE_URL` is configured in `.env`.
-- **Styling:** Custom Warm Stone & Charcoal design system with full mobile responsiveness.
-
----
-
-## 📂 Project Structure
-
-```
-├── public/                 # Static audio files, logos, PWA manifest, _redirects
-├── server/
-│   ├── config.js           # Server configuration & environment variables
-│   ├── db/                 # Database initialization, SQLite & PostgreSQL schemas, seeds
-│   ├── routes/             # API routes (auth, classes, courses, tests, admin, payment)
-│   └── index.js            # Express server entry point
-├── src/
-│   ├── components/         # Reusable UI components & modals (Navbar, Modals, Engines)
-│   ├── data/               # Mock courses, tests, and official FAQs
-│   ├── services/           # Unified frontend API client
-│   ├── utils/              # LCS evaluation diff engine, PDF generator, sound engine
-│   ├── views/              # Main page views (Landing, Courses, Classes, Dashboard, etc.)
-│   └── App.jsx             # Main router with React.lazy code splitting
-└── README.md
-```
-
----
-
-## 📞 Academy Contact & Offline Center
-
-- **Institute:** Gaya Shorthand Classes (Shorthand Plus)
-- **Address:** Gaya College More, Opposite Cyber Thana, Gayaji, Bihar - 823001
-- **Helpline:** +91 9204123453 / +91 7870377214
-- **Email:** stenoplus.in@gmail.com
-- **Website:** [https://stenoplus.in](https://stenoplus.in)
+For full step-by-step hosting instructions, see [CLIENT_SETUP.md](./CLIENT_SETUP.md).
