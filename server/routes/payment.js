@@ -143,6 +143,116 @@ router.post('/create-order', optionalToken, async (req, res) => {
   }
 });
 
+// Shared idempotent order fulfillment helper used by /verify and /webhook
+async function fulfillOrder({ order, paymentId, paymentMethod = 'UPI (Instant)', planId = null }) {
+  const resolvedPlanId = planId || order.plan_id || 'plan-1mo';
+  const plan = await db.get('SELECT * FROM courses WHERE id = ?', resolvedPlanId);
+  const planName = plan ? plan.title : (order.plan_name || 'Shorthand Career Plan');
+  const amount = order.amount || (plan ? plan.price : 249);
+
+  // Resolve target user from order
+  const user = order.user_id && order.user_id > 0
+    ? await db.get('SELECT * FROM users WHERE id = ?', order.user_id)
+    : null;
+
+  if (!user) {
+    return { errorStatus: 401, errorMessage: 'Authenticated candidate account is required to activate this subscription.' };
+  }
+
+  // Mark order paid
+  await db.run("UPDATE orders SET status = 'paid' WHERE order_id = ?", order.order_id);
+
+  // Check if already fulfilled for this order/payment to stay idempotent
+  const existingTxn = await db.get(
+    'SELECT * FROM transactions WHERE order_id = ? OR payment_id = ? LIMIT 1',
+    order.order_id,
+    paymentId
+  );
+  const existingEnrollment = await db.get(
+    "SELECT * FROM enrollments WHERE user_id = ? AND (payment_id = ? OR (plan_id = ? AND status = 'Active' AND expires_at > CURRENT_TIMESTAMP)) ORDER BY id DESC LIMIT 1",
+    user.id,
+    paymentId,
+    resolvedPlanId
+  );
+
+  if (existingTxn && existingEnrollment) {
+    return {
+      alreadyFulfilled: true,
+      user,
+      enrollment: {
+        id: existingEnrollment.id,
+        planName: existingEnrollment.plan_name,
+        status: existingEnrollment.status,
+        daysRemaining: Math.max(1, Math.ceil((new Date(existingEnrollment.expires_at).getTime() - Date.now()) / (1000 * 60 * 60 * 24))),
+        expiresAt: existingEnrollment.expires_at
+      },
+      transaction: existingTxn
+    };
+  }
+
+  const days = getExpiryDays(plan || { id: resolvedPlanId });
+  const expiresAt = new Date();
+  expiresAt.setDate(expiresAt.getDate() + days);
+  const expiresAtIso = expiresAt.toISOString();
+
+  let enrollmentId = existingEnrollment?.id;
+  if (!existingEnrollment) {
+    const enrollmentResult = await db.run(`
+      INSERT INTO enrollments (user_id, plan_id, plan_name, amount, status, starts_at, expires_at, payment_id)
+      VALUES (?, ?, ?, ?, 'Active', CURRENT_TIMESTAMP, ?, ?)
+    `,
+      user.id,
+      resolvedPlanId,
+      planName,
+      amount,
+      expiresAtIso,
+      paymentId
+    );
+    enrollmentId = enrollmentResult.lastInsertRowid || enrollmentResult.id;
+  }
+
+  const txnId = existingTxn?.id || `TXN-${Math.floor(10000 + Math.random() * 90000)}`;
+  const dateStr = existingTxn?.date_str || `Today, ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+
+  if (!existingTxn) {
+    await db.run(`
+      INSERT INTO transactions (id, user_id, student_name, roll_no, plan_name, amount, mode, payment_id, order_id, status, billing_cycle, date_str)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'Auto-Verified', ?, ?)
+    `,
+      txnId,
+      user.id,
+      user.name,
+      user.roll_no,
+      planName,
+      amount,
+      paymentMethod,
+      paymentId,
+      order.order_id,
+      `${days} Days Access`,
+      dateStr
+    );
+  }
+
+  return {
+    alreadyFulfilled: false,
+    user,
+    enrollment: {
+      id: enrollmentId,
+      planName,
+      status: 'Active',
+      daysRemaining: days,
+      expiresAt: existingEnrollment?.expires_at || expiresAtIso
+    },
+    transaction: {
+      id: txnId,
+      amount,
+      mode: paymentMethod,
+      date: dateStr,
+      status: 'Auto-Verified'
+    }
+  };
+}
+
 // Verify Payment Signature & Fulfill Enrollment Automatically
 router.post('/verify', optionalToken, async (req, res) => {
   try {
@@ -162,20 +272,6 @@ router.post('/verify', optionalToken, async (req, res) => {
     const order = await db.get('SELECT * FROM orders WHERE order_id = ?', razorpay_order_id);
     if (!order) {
       return res.status(404).json({ success: false, message: 'Order reference not found in database.' });
-    }
-
-    // Prevent duplicate fulfillment replay attacks
-    if (order.status === 'paid') {
-      const existingEnrollment = await db.get(`
-        SELECT * FROM enrollments 
-        WHERE user_id = ? AND status = 'Active' 
-        ORDER BY id DESC LIMIT 1
-      `, order.user_id);
-      return res.json({
-        success: true,
-        message: 'Payment was already fulfilled for this order.',
-        enrollment: existingEnrollment
-      });
     }
 
     // Cryptographic signature verification with HMAC-SHA256
@@ -205,81 +301,41 @@ router.post('/verify', optionalToken, async (req, res) => {
       });
     }
 
-    // Resolve target user: from authenticated session or original order creator
-    let user = req.user;
-    if (!user && order.user_id && order.user_id > 0) {
-      user = await db.get('SELECT * FROM users WHERE id = ?', order.user_id);
-    }
-    if (!user) {
-      return res.status(401).json({
-        success: false,
-        message: 'Authenticated candidate account is required to activate this subscription.'
-      });
-    }
+    const orderForUser = (!order.user_id || order.user_id <= 0) && req.user?.id
+      ? { ...order, user_id: req.user.id }
+      : order;
 
-    const plan = planId ? await db.get('SELECT * FROM courses WHERE id = ?', planId) : null;
-    const planName = plan ? plan.title : (order ? order.plan_name : 'Shorthand Career Plan');
-    const amount = order ? order.amount : (plan ? plan.price : 249);
-
-    // Update order status
-    await db.run("UPDATE orders SET status = 'paid' WHERE order_id = ?", razorpay_order_id);
-
-    // Calculate expiry date
-    const days = getExpiryDays(plan || { id: planId });
-    const expiresAt = new Date();
-    expiresAt.setDate(expiresAt.getDate() + days);
-    const expiresAtIso = expiresAt.toISOString();
-
-    // Create Enrollment Record in Database
-    const enrollmentResult = await db.run(`
-      INSERT INTO enrollments (user_id, plan_id, plan_name, amount, status, starts_at, expires_at, payment_id)
-      VALUES (?, ?, ?, ?, 'Active', CURRENT_TIMESTAMP, ?, ?)
-    `,
-      user.id,
-      planId || (order ? order.plan_id : 'plan-1mo'),
-      planName,
-      amount,
-      expiresAtIso,
-      razorpay_payment_id
-    );
-
-    // Generate Transaction Record in Financial Ledger
-    const txnId = `TXN-${Math.floor(10000 + Math.random() * 90000)}`;
-    const dateStr = `Today, ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
-
-    await db.run(`
-      INSERT INTO transactions (id, user_id, student_name, roll_no, plan_name, amount, mode, payment_id, order_id, status, billing_cycle, date_str)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'Auto-Verified', ?, ?)
-    `,
-      txnId,
-      user.id,
-      user.name,
-      user.roll_no,
-      planName,
-      amount,
+    const result = await fulfillOrder({
+      order: orderForUser,
+      paymentId: razorpay_payment_id,
       paymentMethod,
-      razorpay_payment_id,
-      razorpay_order_id,
-      `${days} Days Access`,
-      dateStr
-    );
+      planId
+    });
+
+    if (result.errorStatus) {
+      return res.status(result.errorStatus).json({ success: false, message: result.errorMessage });
+    }
 
     return res.json({
       success: true,
-      message: 'Payment verified successfully! Course enrollment is active.',
-      enrollment: {
-        id: enrollmentResult.lastInsertRowid || enrollmentResult.id,
-        planName,
-        status: 'Active',
-        daysRemaining: days,
-        expiresAt: expiresAtIso
-      },
-      transaction: {
-        id: txnId,
-        amount,
-        mode: paymentMethod,
-        date: dateStr,
-        status: 'Auto-Verified'
+      message: result.alreadyFulfilled
+        ? 'Payment was already fulfilled for this order.'
+        : 'Payment verified successfully! Course enrollment is active.',
+      enrollment: result.enrollment,
+      transaction: result.transaction,
+      user: {
+        id: result.user.id,
+        name: result.user.name,
+        email: result.user.email,
+        role: result.user.role,
+        rollNo: result.user.roll_no,
+        subscription: {
+          plan: result.enrollment.planName,
+          status: 'Active',
+          daysRemaining: result.enrollment.daysRemaining,
+          expiresAt: result.enrollment.expiresAt,
+          isPaid: true
+        }
       }
     });
   } catch (error) {
@@ -301,18 +357,28 @@ router.post('/webhook', express.raw({ type: 'application/json' }), async (req, r
       .update(req.body)
       .digest('hex');
 
-    if (expectedSignature !== signature) {
+    const sigBuf = Buffer.from(String(signature), 'utf8');
+    const expBuf = Buffer.from(expectedSignature, 'utf8');
+    if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
       return res.status(400).send('Invalid webhook signature');
     }
 
     const event = JSON.parse(req.body.toString());
 
     if (event.event === 'payment.captured') {
-      const payment = event.payload.payment.entity;
-      const orderId = payment.order_id;
+      const payment = event.payload?.payment?.entity;
+      const orderId = payment?.order_id;
+      const paymentId = payment?.id;
 
-      if (orderId) {
-        await db.run("UPDATE orders SET status = 'paid' WHERE order_id = ?", orderId);
+      if (orderId && paymentId) {
+        const order = await db.get('SELECT * FROM orders WHERE order_id = ?', orderId);
+        if (order) {
+          await fulfillOrder({
+            order,
+            paymentId,
+            paymentMethod: payment.method ? `Razorpay (${payment.method.toUpperCase()})` : 'Razorpay Webhook'
+          });
+        }
       }
     }
 

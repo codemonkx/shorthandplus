@@ -643,18 +643,32 @@ export default function App() {
     const nextBilling = new Date();
     nextBilling.setMonth(nextBilling.getMonth() + 1);
 
-    setUser((prev) => ({
-      ...(prev || INITIAL_USER),
-      subscription: {
-        plan: plan.name,
-        status: 'Active',
-        isMonthlySubscription: isMonthly,
-        monthlyAmount: `₹${plan.price} / Month`,
-        nextBillingDate: nextBilling.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
-        daysRemaining: plan.duration && plan.duration.includes('12') ? 365 : plan.duration && plan.duration.includes('6') ? 180 : 30,
-        isPaid: true
+    setUser((prev) => {
+      const updatedUser = {
+        ...(prev || INITIAL_USER),
+        subscription: {
+          plan: plan.name,
+          status: 'Active',
+          isMonthlySubscription: isMonthly,
+          monthlyAmount: `₹${plan.price} / Month`,
+          nextBillingDate: nextBilling.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+          daysRemaining: plan.duration && plan.duration.includes('12') ? 365 : plan.duration && plan.duration.includes('6') ? 180 : 30,
+          isPaid: true
+        }
+      };
+      try {
+        localStorage.setItem('shorthand_current_user', JSON.stringify(updatedUser));
+      } catch {}
+      return updatedUser;
+    });
+    api.auth.getMe().then((meRes) => {
+      if (meRes?.user) {
+        setUser(meRes.user);
+        try {
+          localStorage.setItem('shorthand_current_user', JSON.stringify(meRes.user));
+        } catch {}
       }
-    }));
+    }).catch(() => {});
     api.classes.getLive().then((res) => {
       if (Array.isArray(res?.classes)) setOnlineClasses(res.classes);
     }).catch(() => {});
