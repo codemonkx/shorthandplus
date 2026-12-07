@@ -92,8 +92,8 @@ async function main() {
 
     console.log('--- 1. Host Gmail (Used for Forgot-Password OTPs & Google Meet) ---');
     const hostGmail = await ask(
-      'Host Gmail Address (e.g. youracademy@gmail.com)',
-      current.SMTP_USER || current.VITE_HOST_GMAIL || ''
+      'Host Gmail Address (e.g. stenoplus.in@gmail.com)',
+      current.SMTP_USER || current.VITE_HOST_GMAIL || 'stenoplus.in@gmail.com'
     );
     const rawAppPass = await ask(
       '16-Character Gmail App Password (spaces will be removed automatically)',
@@ -103,6 +103,10 @@ async function main() {
     const smtpPass = rawAppPass.replace(/\s+/g, '');
 
     console.log('\n--- 2. Director / Admin Login Credentials ---');
+    const adminName = await ask(
+      'Admin Display Name',
+      current.ADMIN_NAME || 'stenoplus'
+    );
     const adminEmail = await ask(
       'Admin Login Email',
       current.ADMIN_EMAIL || hostGmail || 'stenoplus.in@gmail.com'
@@ -156,6 +160,7 @@ async function main() {
       `SMTP_FROM=${hostGmail}`,
       '',
       '# 3. Admin & Security Secrets',
+      `ADMIN_NAME=${adminName}`,
       `ADMIN_EMAIL=${adminEmail}`,
       `ADMIN_PASSWORD=${adminPassword}`,
       `ADMIN_PIN=${current.ADMIN_PIN || '8080'}`,
@@ -184,6 +189,7 @@ async function main() {
       '# Backend Fallback Variables',
       `PORT=${current.PORT || '5000'}`,
       `JWT_SECRET=${jwtSecret}`,
+      `ADMIN_NAME=${adminName}`,
       `ADMIN_EMAIL=${adminEmail}`,
       `ADMIN_PASSWORD=${adminPassword}`,
       `ADMIN_PIN=${current.ADMIN_PIN || '8080'}`,
@@ -207,6 +213,7 @@ async function main() {
     console.log('============================================================');
     console.log(`  Host Gmail (OTP + Meet) : ${hostGmail || '(not set)'}`);
     console.log(`  Gmail App Password      : ${maskSecret(smtpPass)}`);
+    console.log(`  Admin Display Name      : ${adminName}`);
     console.log(`  Admin Email             : ${adminEmail}`);
     console.log(`  Admin Password          : ${maskSecret(adminPassword)}`);
     console.log(`  Razorpay Key ID         : ${razorpayKeyId || '(blank — 1-click demo mode)'}`);

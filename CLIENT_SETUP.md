@@ -38,21 +38,15 @@ The setup wizard automatically installs `node_modules` if missing, generates a s
 
 ---
 
-## 2. Same Gmail for OTP Emails & Google Meet Classes
 ## 1. Same Gmail for Password Reset OTPs & Google Meet
 
-Use **one Gmail address** to send Forgot-Password OTP codes and host your live Google Meet classes:
-Use **one Gmail address** for sending Forgot-Password OTP emails and hosting live Google Meet classes:
+The unified Host Gmail and Admin account is configured for **`stenoplus.in@gmail.com`** (Admin Display Name: **`stenoplus`**). Your Admin password is stored locally in `server/.env` (never hardcoded in tracked Git files) and can be changed anytime via `setup.bat` / `setup.command` / `./setup.sh`.
 
-1. Enable **2-Step Verification** on that Google account and create a **16-character App Password** at [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords).
-2. In **Render → Environment Variables**, set:
-   - `SMTP_HOST` = `smtp.gmail.com`
-   - `SMTP_PORT` = `465`
-   - `SMTP_SECURE` = `true`
-   - `SMTP_USER` = `your-academy-email@gmail.com`
-   - `SMTP_PASS` = `your-16-char-app-password`
-3. In **Vercel → Environment Variables**, set:
-   - `VITE_HOST_GMAIL` = `your-academy-email@gmail.com`
+To enable live Gmail OTP password-reset emails from `stenoplus.in@gmail.com`:
+
+1. Enable **2-Step Verification** on `stenoplus.in@gmail.com`.
+2. Create a **16-character App Password** at [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords).
+3. Run `setup.bat` / `setup.command` / `./setup.sh` and paste that 16-character App Password when prompted (or set `SMTP_USER=stenoplus.in@gmail.com`, `SMTP_PASS`, `SMTP_FROM=stenoplus.in@gmail.com` on Render and `VITE_HOST_GMAIL=stenoplus.in@gmail.com` on Vercel).
 1. Enable **2-Step Verification** on your Google Account.
 2. Create a **16-character App Password** at [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords).
 3. Enter that Gmail address and App Password when prompted by `setup` (or set `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` on Render and `VITE_HOST_GMAIL` on Vercel).

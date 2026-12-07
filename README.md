@@ -32,10 +32,12 @@ Once started, open **http://localhost:5173** in your browser.
 
 ## Before Hosting: Things You Need to Add
 
+The unified Host Gmail and Admin account is configured for **`stenoplus.in@gmail.com`** (Admin Display Name: **`stenoplus`**). The Admin password is stored locally in `server/.env` (shared directly in the handover note and never hardcoded in tracked Git files) and can be changed anytime by re-running `setup.bat` / `setup.command` / `./setup.sh`.
+
 Before deploying the frontend (e.g. Vercel) and backend (e.g. Render), prepare these items:
 
-- [ ] **Host Gmail Address & 16-Character Google App Password** (`SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`, `VITE_HOST_GMAIL`) — used for Forgot-Password OTP emails and launching Google Meet classes.
-- [ ] **Admin Login Email & Password** (`ADMIN_EMAIL`, `ADMIN_PASSWORD`) — your Director Admin Console login credentials.
+- [ ] **Host Gmail & 16-Character Google App Password** (`SMTP_USER=stenoplus.in@gmail.com`, `SMTP_PASS`, `SMTP_FROM=stenoplus.in@gmail.com`, `VITE_HOST_GMAIL=stenoplus.in@gmail.com`) — to enable live Gmail OTP password-reset emails from `stenoplus.in@gmail.com`, generate a 16-character Google App Password at [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords) and enter it in the setup wizard (or Render environment variables).
+- [ ] **Admin Login Email & Password** (`ADMIN_NAME=stenoplus`, `ADMIN_EMAIL=stenoplus.in@gmail.com`, `ADMIN_PASSWORD`) — your Director Admin Console login credentials.
 - [ ] **Razorpay Live Keys** (`RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`) — leave blank while testing in 1-click demo mode; add your `rzp_live_...` keys when ready to accept real payments.
 - [ ] **JWT Security Secret** (`JWT_SECRET`) — a long random secret string (32+ characters) required in production.
 - [ ] **Persistent Database** (`DB_PATH` with a Render Persistent Disk such as `/var/data/shorthand.db`, or `DATABASE_URL` for PostgreSQL) — ensures student accounts, orders, and scorecards are saved across restarts.

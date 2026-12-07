@@ -1,6 +1,6 @@
 import bcrypt from 'bcryptjs';
 import db from './database.js';
-import { ADMIN_PIN } from '../config.js';
+import { ADMIN_PIN, ADMIN_NAME, ADMIN_EMAIL } from '../config.js';
 
 export async function seedDatabase() {
   try {
@@ -12,7 +12,8 @@ export async function seedDatabase() {
 
       // 1. Seed ONLY the Faculty Director Admin Account (Zero fake students or fake transactions)
       const salt = bcrypt.genSaltSync(10);
-      const adminEmail = (process.env.ADMIN_EMAIL || 'stenoplus.in@gmail.com').trim().toLowerCase();
+      const adminName = ADMIN_NAME || 'stenoplus';
+      const adminEmail = ADMIN_EMAIL || 'stenoplus.in@gmail.com';
       const adminSecret = process.env.ADMIN_PASSWORD || ADMIN_PIN || '8080';
       const adminPassHash = bcrypt.hashSync(adminSecret, salt);
 
@@ -20,7 +21,7 @@ export async function seedDatabase() {
         INSERT INTO users (name, email, password_hash, role, roll_no, mobile, state, language, status)
         VALUES (?, ?, ?, 'admin', 'FACULTY-01', '919204123453', 'Bihar', 'English', 'Active')
       `,
-        'Shadab Sir (Director)',
+        adminName,
         adminEmail,
         adminPassHash
       );
@@ -545,24 +546,31 @@ export async function seedDatabase() {
       console.log('✅ Clean production database seed completed successfully!');
     }
 
-    // Ensure Faculty Director stenoplus.in@gmail.com is always registered and has admin role
-    const existingDirector = await db.get("SELECT id, role FROM users WHERE email = 'stenoplus.in@gmail.com'");
+    // Ensure unified Director admin account is always registered and synced
+    const adminName = ADMIN_NAME || 'stenoplus';
+    const adminEmail = ADMIN_EMAIL || 'stenoplus.in@gmail.com';
+    const existingDirector = await db.get('SELECT id, role, name FROM users WHERE LOWER(email) = ?', adminEmail);
     if (!existingDirector) {
       const existingFaculty01 = await db.get("SELECT id FROM users WHERE roll_no = 'FACULTY-01'");
       if (existingFaculty01) {
-        await db.run("UPDATE users SET email = 'stenoplus.in@gmail.com', name = 'Shadab Sir (Director)', role = 'admin' WHERE id = ?", existingFaculty01.id);
-        console.log('👑 Existing Faculty-01 updated to stenoplus.in@gmail.com.');
+        await db.run(
+          "UPDATE users SET email = ?, name = ?, role = 'admin' WHERE id = ?",
+          adminEmail,
+          adminName,
+          existingFaculty01.id
+        );
+        console.log(`👑 Existing Faculty-01 updated to ${adminEmail}.`);
       } else {
         const salt = bcrypt.genSaltSync(10);
         const hash = bcrypt.hashSync(process.env.ADMIN_PASSWORD || ADMIN_PIN || '8080', salt);
         await db.run(`
           INSERT INTO users (name, email, password_hash, role, roll_no, mobile, state, language, status)
           VALUES (?, ?, ?, 'admin', 'FACULTY-01', '919204123453', 'Bihar', 'English', 'Active')
-        `, 'Shadab Sir (Director)', 'stenoplus.in@gmail.com', hash);
-        console.log('👑 Verified Faculty Director stenoplus.in@gmail.com registered.');
+        `, adminName, adminEmail, hash);
+        console.log(`👑 Verified Faculty Director ${adminEmail} registered.`);
       }
-    } else if (existingDirector.role !== 'admin') {
-      await db.run("UPDATE users SET role = 'admin' WHERE email = 'stenoplus.in@gmail.com'");
+    } else if (existingDirector.role !== 'admin' || existingDirector.name !== adminName) {
+      await db.run("UPDATE users SET role = 'admin', name = ? WHERE id = ?", adminName, existingDirector.id);
     }
 
     // Ensure initial live classes exist in the database

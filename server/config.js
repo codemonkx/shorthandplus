@@ -22,6 +22,8 @@ if (!process.env.JWT_SECRET) {
 
 export const JWT_SECRET = process.env.JWT_SECRET || crypto.randomBytes(32).toString('hex');
 export const ADMIN_PIN = process.env.ADMIN_PIN || '8080';
+export const ADMIN_NAME = (process.env.ADMIN_NAME || 'stenoplus').trim();
+export const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || 'stenoplus.in@gmail.com').trim().toLowerCase();
 
 // Razorpay Test / Production credentials
 export const RAZORPAY_KEY_ID = process.env.RAZORPAY_KEY_ID || 'rzp_test_shorthandplus';
