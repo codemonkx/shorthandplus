@@ -214,7 +214,7 @@ export default function Sidebar({
 
           <div className="sidebar-institute-stamp">
             <span className="stamp-title">Gaya Shorthand Classes</span>
-            <span className="stamp-sub">Official Govt Exam Engine • Est. 2012</span>
+            <span className="stamp-sub">Official Govt Exam Engine • Est. 2014</span>
           </div>
         </div>
 

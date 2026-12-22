@@ -1139,7 +1139,7 @@ export default function ClassesPage({ onOpenCheckout, setCurrentTab, onlineClass
                   letterSpacing: '0.18em',
                   marginBottom: '8px'
                 }}>
-                  CLASSROOM &amp; ONLINE SCHEDULE &middot; ESTD. 2012
+                  CLASSROOM &amp; ONLINE SCHEDULE &middot; ESTD. 2014
                 </span>
                 <h2 
                   style={{ 

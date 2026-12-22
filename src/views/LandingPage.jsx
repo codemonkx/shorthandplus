@@ -297,7 +297,7 @@ export default function LandingPage({
               }}
             >
               <span className="sp-live-pulse-dot" style={{ width: '6px', height: '6px', borderRadius: '9999px', backgroundColor: '#991B1B', display: 'inline-block', flexShrink: 0 }} />
-              <span>EST. 2012</span>
+              <span>EST. 2014</span>
               <span>&middot;</span>
               <span>GAYA COLLEGE MORE</span>
               <span>&middot;</span>
@@ -1803,7 +1803,7 @@ export default function LandingPage({
               }}
             >
               <p style={{ margin: 0 }}>
-                Founded at Gaya College More in 2012, <strong style={{ color: '#231418', fontWeight: 600 }}>Gaya Shorthand Classes</strong> has established itself as Bihar's premier preparatory academy for government stenography aspirants. Over 1,200 candidates have qualified for Central &amp; State services under direct personal mentorship.
+                Founded at Gaya College More in 2014, <strong style={{ color: '#231418', fontWeight: 600 }}>Gaya Shorthand Classes</strong> has established itself as Bihar's premier preparatory academy for government stenography aspirants. Over 1,200 candidates have qualified for Central &amp; State services under direct personal mentorship.
               </p>
               <p style={{ margin: 0 }}>
                 We believe that while automated software is indispensable for measuring speed, true shorthand mastery demands <strong style={{ color: '#231418', fontWeight: 600 }}>traditional stroke discipline</strong>. Every single outline, curve angle, and grammalogue contraction is inspected daily so bad habits never carry into the examination hall.
@@ -1830,7 +1830,7 @@ export default function LandingPage({
                     fontVariantNumeric: 'tabular-nums'
                   }}
                 >
-                  2012
+                  2014
                 </div>
                 <div style={{ fontSize: '12px', color: '#8A7B7E', fontWeight: 500, marginTop: '6px' }}>
                   Founded at Gaya College More, Bihar

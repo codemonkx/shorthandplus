@@ -69,7 +69,7 @@ export default function Footer({ onOpenCheckout, setCurrentTab, onOpenLegal }) {
                   SHORTHAND PLUS
                 </span>
                 <span className="sp-footer-brand-sub" style={{ color: '#CBBCC0' }}>
-                  Gaya Shorthand Classes &middot; Est. 2012
+                  Gaya Shorthand Classes &middot; Est. 2014
                 </span>
               </div>
             </div>

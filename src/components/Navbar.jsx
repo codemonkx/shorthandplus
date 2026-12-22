@@ -141,7 +141,7 @@ export default function Navbar({
         <div className="sp-nav-brand-meta">
           <span style={{ width: '1px', height: '14px', background: '#E5DBD0', margin: '0 10px' }} />
           <span style={{ fontSize: '10px', fontWeight: 600, color: '#8A7B7E', letterSpacing: '0.14em', textTransform: 'uppercase' }}>
-            GAYA &middot; EST. 2012
+            GAYA &middot; EST. 2014
           </span>
         </div>
       </motion.div>

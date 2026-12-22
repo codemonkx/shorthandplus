@@ -186,7 +186,7 @@ export default function AboutAcademyView({ onOpenCheckout, onOpenAdmission, setC
                 letterSpacing: '0.18em',
                 color: '#8A7B7E'
               }}>
-                EST. 2012 · GAYA COLLEGE MORE · BIHAR'S PREMIER STENOGRAPHY ACADEMY
+                EST. 2014 · GAYA COLLEGE MORE · BIHAR'S PREMIER STENOGRAPHY ACADEMY
               </span>
             </div>
 
@@ -256,7 +256,7 @@ export default function AboutAcademyView({ onOpenCheckout, onOpenAdmission, setC
         >
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontWeight: 600, color: '#231418' }}>
             <MapPin size={15} color="#991B1B" style={{ flexShrink: 0 }} />
-            <span>Gaya, Bihar (Est. 2012) · Behind Gaya College More, Opposite Cyber Thana</span>
+            <span>Gaya, Bihar (Est. 2014) · Behind Gaya College More, Opposite Cyber Thana</span>
           </div>
           <div style={{
             fontFamily: "'JetBrains Mono', monospace",
@@ -1021,7 +1021,7 @@ export default function AboutAcademyView({ onOpenCheckout, onOpenAdmission, setC
                       letterSpacing: '0.08em',
                       color: '#8A7B7E'
                     }}>
-                      GAYA COLLEGE MORE · EST. 2012
+                      GAYA COLLEGE MORE · EST. 2014
                     </span>
                   </div>
 
