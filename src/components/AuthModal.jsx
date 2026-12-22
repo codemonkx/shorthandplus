@@ -53,7 +53,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess, initialTab 
         const res = await api.auth.login({ 
           mode: 'admin', 
           email: email || 'admin@gaya.com', 
-          adminPasscode: adminPasscode || '8080' 
+          adminPasscode: adminPasscode 
         });
 
         if (res.token) setToken(res.token);

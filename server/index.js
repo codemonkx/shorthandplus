@@ -30,6 +30,7 @@ await seedDatabase();
 
 // 3. Create Express App
 const app = express();
+app.set('trust proxy', 1);
 
 // Security Headers (MIME sniffing, Clickjacking, Referrer Policy)
 app.use(securityHeaders);
@@ -50,7 +51,9 @@ const allowedOrigins = [
 
 app.use(cors({
   origin: (origin, callback) => {
-    if (!origin || allowedOrigins.includes(origin) || origin.startsWith('http://localhost:') || origin.startsWith('http://127.0.0.1:')) {
+    const isDev = process.env.NODE_ENV !== 'production';
+    const isLocalOrigin = isDev && origin && (origin.startsWith('http://localhost:') || origin.startsWith('http://127.0.0.1:'));
+    if (!origin || allowedOrigins.includes(origin) || isLocalOrigin) {
       callback(null, true);
     } else {
       callback(new Error('Blocked by CORS policy'));

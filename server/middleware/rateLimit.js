@@ -24,7 +24,7 @@ export function createRateLimiter({
   }
 
   return function rateLimiterMiddleware(req, res, next) {
-    const ip = req.headers['x-forwarded-for']?.split(',')[0].trim() || 
+    const ip = req.ip || 
                req.socket?.remoteAddress || 
                '127.0.0.1';
 

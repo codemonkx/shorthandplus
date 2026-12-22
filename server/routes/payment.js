@@ -42,10 +42,18 @@ function getExpiryDays(plan) {
   return 30; // default 1 month
 }
 
+// Authoritative server-side pass pricing (never trust client-supplied amounts)
+const OFFICIAL_PASS_PLANS = {
+  'plan-1day': { id: 'plan-1day', title: '1-Day Skill Sprint', price: 30, duration: '1 Day Unlimited' },
+  'plan-1mo': { id: 'plan-1mo', title: '1-Month Test Series', price: 350, duration: '1 Month' },
+  'plan-6mo': { id: 'plan-6mo', title: '6-Month Pro Scholar', price: 1100, duration: '6 Months' },
+  'plan-12mo': { id: 'plan-12mo', title: '12-Month Annual Master', price: 2000, duration: '12 Months' }
+};
+
 // Create Razorpay Order
 router.post('/create-order', optionalToken, async (req, res) => {
   try {
-    const { planId, amount: requestedAmount, customerName, customerEmail, customerMobile } = req.body;
+    const { planId, customerName, customerEmail, customerMobile } = req.body;
     
     // Resolve user: use authenticated session or find by email
     let user = req.user;
@@ -62,15 +70,17 @@ router.post('/create-order', optionalToken, async (req, res) => {
       };
     }
 
-    // Look up course/plan in database for authoritative pricing
-    let plan = await db.get('SELECT * FROM courses WHERE id = ?', planId);
-    let finalAmount = plan ? plan.price : Number(requestedAmount);
+    // Look up course/pass in database or authoritative pass map (never trust client amount)
+    const dbCourse = planId ? await db.get('SELECT * FROM courses WHERE id = ?', planId) : null;
+    const passPlan = planId ? OFFICIAL_PASS_PLANS[planId] : null;
+    const plan = dbCourse || passPlan;
+    const finalAmount = plan ? Number(plan.price) : 0;
 
-    if (!finalAmount || finalAmount <= 0) {
-      return res.status(400).json({ success: false, message: 'Invalid course or amount.' });
+    if (!plan || !finalAmount || finalAmount <= 0) {
+      return res.status(400).json({ success: false, message: 'Invalid or unrecognized course/plan ID.' });
     }
 
-    const planName = plan ? plan.title : (planId === 'plan-12mo' ? '12-Month Unlimited' : planId === 'plan-6mo' ? '6-Month Scholar' : 'Monthly Shorthand Pass');
+    const planName = plan.title;
     const amountInPaise = Math.round(finalAmount * 100);
     const receipt = `rcpt_${user.id}_${Date.now()}`;
 
@@ -274,7 +284,7 @@ router.post('/verify', optionalToken, async (req, res) => {
       return res.status(404).json({ success: false, message: 'Order reference not found in database.' });
     }
 
-    // Cryptographic signature verification with HMAC-SHA256
+    // Cryptographic signature verification with timing-safe HMAC-SHA256
     let isAuthentic = false;
     if (razorpay_signature && razorpay_signature !== 'sandbox_verified') {
       const body = razorpay_order_id + '|' + razorpay_payment_id;
@@ -283,14 +293,15 @@ router.post('/verify', optionalToken, async (req, res) => {
         .update(body.toString())
         .digest('hex');
 
-      if (expectedSignature === razorpay_signature) {
+      const sigBuf = Buffer.from(String(razorpay_signature), 'utf8');
+      const expBuf = Buffer.from(expectedSignature, 'utf8');
+      if (sigBuf.length === expBuf.length && crypto.timingSafeEqual(sigBuf, expBuf)) {
         isAuthentic = true;
       }
     }
 
-    // Allow 1-click staging activation whenever Razorpay keys are unset or in non-production
-    const isDevelopment = process.env.NODE_ENV !== 'production';
-    if (!isAuthentic && (!hasRealRazorpayKeys || isDevelopment) && razorpay_signature === 'sandbox_verified') {
+    // Allow 1-click staging activation ONLY when live Razorpay keys are not configured
+    if (!isAuthentic && !hasRealRazorpayKeys && razorpay_signature === 'sandbox_verified') {
       isAuthentic = true;
     }
 
@@ -347,6 +358,10 @@ router.post('/verify', optionalToken, async (req, res) => {
 // Razorpay Asynchronous Webhook Endpoint
 router.post('/webhook', express.raw({ type: 'application/json' }), async (req, res) => {
   try {
+    if (process.env.NODE_ENV === 'production' && !process.env.RAZORPAY_WEBHOOK_SECRET) {
+      return res.status(503).send('Webhook secret not configured');
+    }
+
     const signature = req.headers['x-razorpay-signature'];
     if (!signature) {
       return res.status(400).send('Webhook signature missing');

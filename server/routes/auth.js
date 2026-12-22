@@ -3,7 +3,7 @@ import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import db from '../db/database.js';
-import { JWT_SECRET, ADMIN_PIN } from '../config.js';
+import { JWT_SECRET, ADMIN_PIN, ADMIN_NAME, ADMIN_EMAIL } from '../config.js';
 import { verifyToken } from '../middleware/auth.js';
 import { authRateLimiter, passwordResetLimiter } from '../middleware/rateLimit.js';
 import { sendPasswordResetEmail, isSmtpConfigured } from '../services/emailService.js';
@@ -113,8 +113,9 @@ router.post('/login', authRateLimiter, async (req, res) => {
         adminUser = await db.get('SELECT * FROM users WHERE id = ?', adminId);
       }
 
-      // Verify passcode against configured ADMIN_PIN or bcrypt password_hash
-      const isPinMatch = code === ADMIN_PIN;
+      // Verify passcode against bcrypt password_hash, or explicitly configured ADMIN_PIN
+      const hasExplicitPin = Boolean(process.env.ADMIN_PIN);
+      const isPinMatch = hasExplicitPin && code === ADMIN_PIN;
       const isPasswordMatch = code && adminUser.password_hash ? bcrypt.compareSync(code, adminUser.password_hash) : false;
 
       if (isPinMatch || isPasswordMatch) {
@@ -269,10 +270,14 @@ router.post('/verify-admin-pin', authRateLimiter, async (req, res) => {
     const { passcode } = req.body;
     const clean = (passcode || '').trim();
 
-    if (clean === ADMIN_PIN) {
-      const adminUser = await db.get("SELECT id, name, email, role, roll_no, status FROM users WHERE email = 'stenoplus.in@gmail.com' OR role = 'admin' ORDER BY CASE WHEN email = 'stenoplus.in@gmail.com' THEN 0 ELSE 1 END LIMIT 1");
+    const adminUser = await db.get("SELECT id, name, email, role, roll_no, status, password_hash FROM users WHERE email = ? OR role = 'admin' ORDER BY CASE WHEN email = ? THEN 0 ELSE 1 END LIMIT 1", ADMIN_EMAIL, ADMIN_EMAIL);
+    const hasExplicitPin = Boolean(process.env.ADMIN_PIN);
+    const isPinMatch = hasExplicitPin && clean === ADMIN_PIN;
+    const isPasswordMatch = clean && adminUser?.password_hash ? bcrypt.compareSync(clean, adminUser.password_hash) : false;
+
+    if (isPinMatch || isPasswordMatch) {
       const token = jwt.sign(
-        { id: adminUser?.id || 1, email: adminUser?.email || 'stenoplus.in@gmail.com', role: 'admin' },
+        { id: adminUser?.id || 1, email: adminUser?.email || ADMIN_EMAIL, role: 'admin' },
         JWT_SECRET,
         { expiresIn: '7d' }
       );
@@ -280,7 +285,14 @@ router.post('/verify-admin-pin', authRateLimiter, async (req, res) => {
         success: true, 
         message: 'PIN verified successfully.',
         token,
-        user: adminUser || { id: 1, name: 'Shadab Sir (Director)', role: 'admin' }
+        user: adminUser ? {
+          id: adminUser.id,
+          name: adminUser.name,
+          email: adminUser.email,
+          role: adminUser.role,
+          rollNo: adminUser.roll_no,
+          status: adminUser.status
+        } : { id: 1, name: ADMIN_NAME, role: 'admin' }
       });
     } else {
       return res.status(401).json({ success: false, message: 'Invalid security passcode.' });
@@ -590,10 +602,12 @@ router.post('/forgot-password', passwordResetLimiter, async (req, res) => {
       });
     }
 
+    const isDevFallback = !smtpActive && process.env.NODE_ENV !== 'production';
+
     return res.json({
       success: true,
       emailSent: Boolean(smtpActive && emailResult.delivered),
-      ...(!smtpActive ? { resetCode: recoveryCode } : {}),
+      ...(isDevFallback ? { resetCode: recoveryCode } : {}),
       delivered: emailResult.delivered,
       smtpConfigured: smtpActive,
       message: smtpActive
@@ -632,11 +646,10 @@ router.post('/reset-password', authRateLimiter, async (req, res) => {
     }
 
     const expiresMs = user.reset_code_expires ? new Date(user.reset_code_expires).getTime() : 0;
-    const isValidUserReset = Boolean(
-      user.reset_code &&
-      user.reset_code === submittedCode &&
-      expiresMs > Date.now()
-    );
+    const storedBuf = Buffer.from(String(user.reset_code || ''), 'utf8');
+    const submittedBuf = Buffer.from(submittedCode, 'utf8');
+    const codeMatches = storedBuf.length > 0 && storedBuf.length === submittedBuf.length && crypto.timingSafeEqual(storedBuf, submittedBuf);
+    const isValidUserReset = Boolean(codeMatches && expiresMs > Date.now());
 
     if (!isValidUserReset) {
       return res.status(400).json({ success: false, message: 'Invalid or expired reset code. Please request a new code.' });
