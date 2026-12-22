@@ -125,7 +125,7 @@ if (fs.existsSync(distPath)) {
 }
 
 // Global Error Handler
-app.use((err, req, res, next) => {
+app.use((err, req, res, _next) => {
   console.error('Unhandled server error:', err);
   res.status(500).json({
     success: false,

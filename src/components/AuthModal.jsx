@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { 
   X, Lock, Mail, User, CheckCircle2, 
   ArrowRight, ShieldCheck, GraduationCap, Key, Eye, EyeOff, 
-  AlertCircle, Info, Loader2, UserPlus 
+  AlertCircle, Info, Loader2 
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { api, setToken } from '../services/api';
@@ -25,12 +25,17 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess, initialTab 
   const [resetNewPassword, setResetNewPassword] = useState('');
   const [resetConfirmPassword, setResetConfirmPassword] = useState('');
 
-  useEffect(() => {
+  const [prevInitialTab, setPrevInitialTab] = useState(initialTab);
+  const [prevIsOpen, setPrevIsOpen] = useState(isOpen);
+
+  if (initialTab !== prevInitialTab || isOpen !== prevIsOpen) {
+    setPrevInitialTab(initialTab);
+    setPrevIsOpen(isOpen);
     if (initialTab) {
       setAuthMode(initialTab);
       setStatusMsg(null);
     }
-  }, [initialTab, isOpen]);
+  }
 
   if (!isOpen) return null;
 

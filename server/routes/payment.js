@@ -3,7 +3,7 @@ import crypto from 'crypto';
 import Razorpay from 'razorpay';
 import db from '../db/database.js';
 import { RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET } from '../config.js';
-import { verifyToken, optionalToken } from '../middleware/auth.js';
+import { optionalToken } from '../middleware/auth.js';
 
 const router = express.Router();
 

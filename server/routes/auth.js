@@ -306,7 +306,7 @@ router.post('/verify-admin-pin', authRateLimiter, async (req, res) => {
 // Google OAuth / Google One-Tap Login (Admin Clearance & Student Access)
 router.post('/google-login', authRateLimiter, async (req, res) => {
   try {
-    const { credential, email, name, mode } = req.body;
+    const { credential, name, mode } = req.body;
 
     let userEmail = '';
     let userName = (name || '').trim();
