@@ -7,7 +7,8 @@ import {
   Check, 
   Copy, 
   ExternalLink, 
-  BookOpen
+  BookOpen,
+  ArrowRight
 } from 'lucide-react';
 
 const ONLINE_CLASSES_DATA = [
@@ -135,10 +136,13 @@ const ONLINE_CLASSES_DATA = [
 ];
 
 export default function OnlineClassView({ 
-  onlineClasses = []
+  onlineClasses = [],
+  hasActivePass = true,
+  setCurrentTab
 }) {
   // Deduplicate instant sprint batches if multiple exist
   const allBatches = React.useMemo(() => {
+    if (!hasActivePass) return [];
     const raw = (onlineClasses && onlineClasses.length > 0) ? onlineClasses : ONLINE_CLASSES_DATA;
     const seen = new Set();
     const result = [];
@@ -150,7 +154,7 @@ export default function OnlineClassView({
       }
     }
     return result;
-  }, [onlineClasses]);
+  }, [onlineClasses, hasActivePass]);
 
   // Real-time synchronization of Admin live broadcast announcements
   const [liveAnnouncement, setLiveAnnouncement] = useState(() => {
@@ -248,6 +252,37 @@ export default function OnlineClassView({
           </span>
         </div>
 
+        {!hasActivePass ? (
+          <div
+            style={{
+              backgroundColor: '#FFFFFF',
+              border: '1px dashed #E5E0D8',
+              borderRadius: '14px',
+              padding: '3rem 1.5rem',
+              textAlign: 'center',
+              color: '#7A675E'
+            }}
+          >
+            <Video size={36} style={{ color: '#991B1B', margin: '0 auto 0.65rem' }} />
+            <h3 style={{ color: '#231418', margin: '0 0 0.35rem', fontSize: '1.05rem', fontWeight: 700 }}>
+              No Active Subscription Plan
+            </h3>
+            <p style={{ margin: '0 0 1.25rem', color: '#7A675E' }}>
+              You can use your account freely, and live online classes will appear here once you activate a pass.
+            </p>
+            {setCurrentTab && (
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => setCurrentTab('pricing')}
+                style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+              >
+                <span>View Subscription &amp; Passes</span>
+                <ArrowRight size={14} />
+              </button>
+            )}
+          </div>
+        ) : (
         <div className="all-classes-cards-grid">
           {allBatches.map((batch) => {
             const isLocked = Boolean(batch.locked);
@@ -412,6 +447,7 @@ export default function OnlineClassView({
             );
           })}
         </div>
+        )}
       </section>
     </div>
   );

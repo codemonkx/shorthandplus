@@ -1140,6 +1140,7 @@ export default function App() {
             {(currentTab === 'online-classes' || currentTab === 'dashboard') && (
               <OnlineClassView
                 user={user}
+                hasActivePass={hasActivePass}
                 onStartTest={handleStartStenoTest}
                 onStartTypingTest={handleStartTypingTest}
                 onOpenCheckout={() => handleOpenCheckoutWithPlan()}
