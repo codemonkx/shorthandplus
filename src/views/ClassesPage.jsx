@@ -378,9 +378,8 @@ export default function ClassesPage({ onOpenCheckout, setCurrentTab, onlineClass
           borderTop: '1px solid #E8DFD3',
           borderBottom: '1px solid #E8DFD3',
           padding: '12px 0',
-          position: 'sticky',
-          top: '88px',
-          zIndex: 30,
+          position: 'relative',
+          zIndex: 1,
           boxSizing: 'border-box'
         }}
       >
