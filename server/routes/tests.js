@@ -26,6 +26,10 @@ router.get('/', optionalToken, async (req, res) => {
 
     const entitled = await hasActiveEnrollment(req.user);
 
+    if (!entitled) {
+      return res.json({ success: true, entitled: false, tests: [] });
+    }
+
     const formatted = tests.map(t => {
       const rawPassage = (isAdmin || t.type === 'typing') ? t.passage_text : null;
       const safePassage = !entitled && rawPassage
@@ -260,6 +264,7 @@ router.get('/:id/attempts', verifyToken, requireAdmin, async (req, res) => {
 router.get('/:id', verifyToken, async (req, res) => {
   try {
     const entitled = await hasActiveEnrollment(req.user);
+
     if (!entitled) {
       return res.status(403).json({
         success: false,
@@ -315,6 +320,7 @@ router.get('/:id', verifyToken, async (req, res) => {
 router.post('/:id/start-assessment', verifyToken, async (req, res) => {
   try {
     const entitled = await hasActiveEnrollment(req.user);
+
     if (!entitled) {
       return res.status(403).json({
         success: false,
@@ -916,6 +922,7 @@ router.delete('/:id', verifyToken, requireAdmin, async (req, res) => {
 router.post('/submit-result', verifyToken, async (req, res) => {
   try {
     const entitled = await hasActiveEnrollment(req.user);
+
     if (!entitled) {
       return res.status(403).json({
         success: false,

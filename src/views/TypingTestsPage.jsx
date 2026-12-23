@@ -10,14 +10,19 @@ import {
 import { TYPING_TESTS } from '../data/mockData';
 import EditorialSelect from '../components/EditorialSelect';
 
-export default function TypingTestsPage({ onStartTypingTest, typingTests = TYPING_TESTS }) {
+export default function TypingTestsPage({
+  onStartTypingTest,
+  typingTests = TYPING_TESTS,
+  hasActivePass = true,
+  onOpenPricing
+}) {
   const [viewMode, setViewMode] = useState('grid'); // 'grid' | 'list'
   const [selectedLang, setSelectedLang] = useState('All');
   const [selectedDifficulty, setSelectedDifficulty] = useState('All');
   const [search, setSearch] = useState('');
   const [sortBy, setSortBy] = useState('default');
 
-  const allTypingExercises = typingTests && typingTests.length > 0 ? typingTests : TYPING_TESTS;
+  const allTypingExercises = hasActivePass ? (typingTests && typingTests.length > 0 ? typingTests : TYPING_TESTS) : [];
 
   const isKrutiTest = (t) => {
     const str = `${t?.language || ''} ${t?.name || ''} ${t?.category || ''}`.toLowerCase();
@@ -246,7 +251,36 @@ export default function TypingTestsPage({ onStartTypingTest, typingTests = TYPIN
       {/* =========================================================================
           DRILL CARDS GRID OR COMPACT LIST VIEW
           ========================================================================= */}
-      {filtered.length === 0 ? (
+      {!hasActivePass ? (
+        <div
+          className="typing-empty-results-box"
+          style={{
+            backgroundColor: '#FFFFFF',
+            border: '1px dashed #E5E0D8',
+            borderRadius: '14px',
+            padding: '3rem 1.5rem',
+            textAlign: 'center',
+            color: '#7A675E'
+          }}
+        >
+          <AlertCircle size={36} style={{ color: '#991B1B', margin: '0 auto 0.65rem' }} />
+          <h3 style={{ color: '#231418', margin: '0 0 0.35rem' }}>No Active Subscription Plan</h3>
+          <p style={{ margin: '0 0 1.25rem', color: '#7A675E' }}>
+            You can use your account freely, and typing exercises will appear here once you activate a pass.
+          </p>
+          {onOpenPricing && (
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={onOpenPricing}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+            >
+              <span>View Subscription &amp; Passes</span>
+              <ArrowRight size={14} />
+            </button>
+          )}
+        </div>
+      ) : filtered.length === 0 ? (
         <div
           className="typing-empty-results-box"
           style={{

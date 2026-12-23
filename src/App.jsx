@@ -501,6 +501,21 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const hasActivePass = Boolean(
+    user?.role === 'admin' ||
+    (user?.subscription?.status === 'Active' && (user?.subscription?.daysRemaining > 0 || user?.subscription?.isPaid))
+  );
+
+  useEffect(() => {
+    api.tests.getAll('steno').then((res) => {
+      if (Array.isArray(res?.tests)) setStenoTests(res.tests);
+    }).catch(() => {});
+
+    api.tests.getAll('typing').then((res) => {
+      if (Array.isArray(res?.tests)) setTypingTests(res.tests);
+    }).catch(() => {});
+  }, [user?.id, hasActivePass]);
+
   const checkAccessPermission = () => {
     if (!user) {
       handleOpenAuth('student');
@@ -1140,6 +1155,8 @@ export default function App() {
               <StenoTestsPage
                 tests={stenoTests}
                 typingTests={typingTests}
+                hasActivePass={hasActivePass}
+                onOpenPricing={() => setCurrentTab('pricing')}
                 onStartTest={handleStartStenoTest}
                 onStartTypingTest={handleStartTypingTest}
               />
@@ -1148,6 +1165,8 @@ export default function App() {
             {currentTab === 'typing-studio' && (
               <TypingTestsPage
                 typingTests={typingTests}
+                hasActivePass={hasActivePass}
+                onOpenPricing={() => setCurrentTab('pricing')}
                 onStartTypingTest={handleStartTypingTest}
               />
             )}

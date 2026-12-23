@@ -72,9 +72,9 @@ router.post('/register', async (req, res) => {
       language: language || 'English',
       status: 'Active',
       subscription: {
-        plan: 'Free Trial Pass',
-        status: 'Active',
-        daysRemaining: 7,
+        plan: 'No Active Plan',
+        status: 'Inactive',
+        daysRemaining: 0,
         isPaid: false
       }
     };
@@ -193,8 +193,8 @@ router.post('/login', authRateLimiter, async (req, res) => {
         language: user.language,
         status: user.status,
         subscription: {
-          plan: enrollment ? enrollment.plan_name : (user.role === 'admin' ? 'Master Faculty Director Pass' : 'Trial Pass'),
-          status: (enrollment || user.role === 'admin') ? 'Active' : 'Expired',
+          plan: enrollment ? enrollment.plan_name : (user.role === 'admin' ? 'Master Faculty Director Pass' : 'No Active Plan'),
+          status: (enrollment || user.role === 'admin') ? 'Active' : 'Inactive',
           daysRemaining: daysRemaining,
           expiresOn: enrollment ? enrollment.expires_at : null,
           isPaid: !!enrollment || user.role === 'admin'
@@ -243,8 +243,8 @@ router.get('/me', verifyToken, async (req, res) => {
         language: user.language,
         status: user.status,
         subscription: {
-          plan: enrollment ? enrollment.plan_name : (user.role === 'admin' ? 'Master Faculty Director Pass' : 'Trial Pass'),
-          status: (enrollment || user.role === 'admin') ? 'Active' : 'Expired',
+          plan: enrollment ? enrollment.plan_name : (user.role === 'admin' ? 'Master Faculty Director Pass' : 'No Active Plan'),
+          status: (enrollment || user.role === 'admin') ? 'Active' : 'Inactive',
           daysRemaining: daysRemaining,
           expiresOn: enrollment ? enrollment.expires_at : null,
           isPaid: !!enrollment || user.role === 'admin'
@@ -417,7 +417,7 @@ router.post('/google-login', authRateLimiter, async (req, res) => {
       ORDER BY expires_at DESC LIMIT 1
     `, user.id);
 
-    const daysRemaining = enrollment ? getDaysRemaining(enrollment.expires_at) : (isUserAdmin ? 999 : 7);
+    const daysRemaining = enrollment ? getDaysRemaining(enrollment.expires_at) : (isUserAdmin ? 999 : 0);
 
     // Issue JWT token (30 days validity)
     const token = jwt.sign(
@@ -443,8 +443,8 @@ router.post('/google-login', authRateLimiter, async (req, res) => {
         avatar: user.avatar || userAvatar || '',
         isAdminAuthenticated: isUserAdmin,
         subscription: {
-          plan: isUserAdmin ? 'Master Faculty Director Pass' : (enrollment ? enrollment.plan_name : 'Free Trial Pass'),
-          status: 'Active',
+          plan: isUserAdmin ? 'Master Faculty Director Pass' : (enrollment ? enrollment.plan_name : 'No Active Plan'),
+          status: (isUserAdmin || !!enrollment) ? 'Active' : 'Inactive',
           daysRemaining: daysRemaining,
           expiresOn: enrollment ? enrollment.expires_at : null,
           isPaid: isUserAdmin || !!enrollment
@@ -497,8 +497,8 @@ router.put('/profile', verifyToken, async (req, res) => {
         language: updatedUser.language,
         status: updatedUser.status,
         subscription: {
-          plan: enrollment ? enrollment.plan_name : (updatedUser.role === 'admin' ? 'Master Faculty Director Pass' : 'Trial Pass'),
-          status: (enrollment || updatedUser.role === 'admin') ? 'Active' : 'Expired',
+          plan: enrollment ? enrollment.plan_name : (updatedUser.role === 'admin' ? 'Master Faculty Director Pass' : 'No Active Plan'),
+          status: (enrollment || updatedUser.role === 'admin') ? 'Active' : 'Inactive',
           daysRemaining: daysRemaining,
           expiresOn: enrollment ? enrollment.expires_at : null,
           isPaid: !!enrollment || updatedUser.role === 'admin'

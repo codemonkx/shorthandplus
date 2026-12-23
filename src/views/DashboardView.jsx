@@ -1305,7 +1305,7 @@ export default function DashboardView({
                       PASS-2026-ACTIVE
                     </td>
                     <td style={{ padding: '0.75rem 1rem', fontWeight: 600, color: '#231418' }}>
-                      {user?.subscription?.plan || 'Annual Career Master Pass'}
+                      {user?.subscription?.plan || 'No Active Plan'}
                     </td>
                     <td style={{ padding: '0.75rem 1rem', color: '#7A675E' }}>
                       <span style={{ backgroundColor: '#EFE7DC', border: '1px solid #DFD2C3', color: '#231418', borderRadius: '9999px', padding: '2px 10px', fontSize: '0.7rem', fontWeight: 600 }}>

@@ -107,8 +107,8 @@ export default function TopBar({
                 {user.role === 'admin' 
                   ? 'Director Faculty Pass' 
                   : user.subscription?.status === 'Active'
-                    ? `${user.subscription?.plan || 'Active Pass'} (${user.subscription?.daysRemaining ?? 7}d)`
-                    : 'Pass Expired (Click to Renew)'}
+                    ? `${user.subscription?.plan || 'Active Pass'} (${user.subscription?.daysRemaining ?? 0}d)`
+                    : 'No Active Plan (View Passes)'}
               </span>
             </div>
           ) : (

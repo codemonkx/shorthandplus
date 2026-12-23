@@ -12,7 +12,9 @@ import EditorialSelect from '../components/EditorialSelect';
 
 export default function StenoTestsPage({
   onStartTest,
-  tests = STENO_TESTS
+  tests = STENO_TESTS,
+  hasActivePass = true,
+  onOpenPricing
 }) {
   const [viewMode, setViewMode] = useState('grid'); // 'grid' | 'list'
   const [searchQuery, setSearchQuery] = useState('');
@@ -32,7 +34,7 @@ export default function StenoTestsPage({
   const speeds = ['All', '80 WPM', '100 WPM', '120 WPM'];
   const languages = ['All', 'English', 'Hindi (Kruti Dev)'];
 
-  const allStenoTests = tests && tests.length > 0 ? tests : STENO_TESTS;
+  const allStenoTests = hasActivePass ? (tests && tests.length > 0 ? tests : STENO_TESTS) : [];
 
   const filteredTests = allStenoTests.filter((test) => {
     const matchesSearch = test.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -144,7 +146,27 @@ export default function StenoTestsPage({
       {/* 2. CALM CARDS GRID OR LIST */}
       {viewMode === 'grid' ? (
         <div className="calm-cards-grid">
-          {filteredTests.length === 0 ? (
+          {!hasActivePass ? (
+            <div className="calm-empty-state" style={{ gridColumn: '1 / -1', textAlign: 'center', padding: '3rem 1.5rem' }}>
+              <p style={{ fontWeight: 700, fontSize: '1.05rem', color: '#231418', marginBottom: '0.4rem' }}>
+                No Active Subscription Plan
+              </p>
+              <p style={{ color: '#6E5B53', marginBottom: '1.25rem' }}>
+                You can use your account freely, and stenography dictations will appear here once you activate a pass.
+              </p>
+              {onOpenPricing && (
+                <button
+                  type="button"
+                  className="calm-start-btn"
+                  onClick={onOpenPricing}
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+                >
+                  <span>View Subscription &amp; Passes</span>
+                  <ArrowRight size={14} />
+                </button>
+              )}
+            </div>
+          ) : filteredTests.length === 0 ? (
             <div className="calm-empty-state">
               <p>No dictations match your selected filters.</p>
               <button
@@ -219,7 +241,27 @@ export default function StenoTestsPage({
           </div>
 
           <div className="calm-list-body">
-            {filteredTests.length === 0 ? (
+            {!hasActivePass ? (
+            <div className="calm-empty-state" style={{ gridColumn: '1 / -1', textAlign: 'center', padding: '3rem 1.5rem' }}>
+              <p style={{ fontWeight: 700, fontSize: '1.05rem', color: '#231418', marginBottom: '0.4rem' }}>
+                No Active Subscription Plan
+              </p>
+              <p style={{ color: '#6E5B53', marginBottom: '1.25rem' }}>
+                You can use your account freely, and stenography dictations will appear here once you activate a pass.
+              </p>
+              {onOpenPricing && (
+                <button
+                  type="button"
+                  className="calm-start-btn"
+                  onClick={onOpenPricing}
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+                >
+                  <span>View Subscription &amp; Passes</span>
+                  <ArrowRight size={14} />
+                </button>
+              )}
+            </div>
+          ) : filteredTests.length === 0 ? (
               <div className="calm-empty-state" style={{ padding: '2rem' }}>
                 <p>No dictations match your selected filters.</p>
                 <button
