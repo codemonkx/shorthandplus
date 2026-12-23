@@ -22,13 +22,7 @@ import testsRoutes from './routes/tests.js';
 import classesRoutes from './routes/classes.js';
 import adminRoutes from './routes/admin.js';
 
-// 1. Initialize Database & Tables (PostgreSQL if DATABASE_URL configured, or Embedded fallback)
-await initDatabase();
-
-// 2. Seed Initial Platform Data
-await seedDatabase();
-
-// 3. Create Express App
+// Create Express App (routes & middleware registered synchronously; DB initialized in startServer)
 const app = express();
 app.set('trust proxy', 1);
 
@@ -134,16 +128,30 @@ app.use((err, req, res, _next) => {
   });
 });
 
-// Start Server
-const server = app.listen(PORT, '0.0.0.0', () => {
-  console.log(`🚀 Shorthand Plus Backend Server running on http://localhost:${PORT}`);
-  console.log(`📡 API endpoints mounted on http://localhost:${PORT}/api`);
+// Initialize Database, Seed, and Start Server (no top-level await for LiteSpeed lsnode.js compatibility)
+async function startServer() {
+  await initDatabase();
+  await seedDatabase();
+
+  const server = app.listen(PORT, '0.0.0.0', () => {
+    console.log(`🚀 Shorthand Plus Backend Server running on http://localhost:${PORT}`);
+    console.log(`📡 API endpoints mounted on http://localhost:${PORT}/api`);
+  });
+
+  server.on('error', (err) => {
+    console.error('❌ Server listen error:', err);
+  });
+
+  server.on('close', () => {
+    console.warn('⚠️ Server closed event triggered');
+  });
+
+  return server;
+}
+
+startServer().catch((err) => {
+  console.error('❌ Fatal startup error:', err);
+  process.exit(1);
 });
 
-server.on('error', (err) => {
-  console.error('❌ Server listen error:', err);
-});
-
-server.on('close', () => {
-  console.warn('⚠️ Server closed event triggered');
-});
+export default app;
