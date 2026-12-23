@@ -144,9 +144,22 @@ export function evaluateTranscription(masterText = '', userText = '', timeTakenS
   const errorPercentage = Math.min(100, Math.round((effectiveErrors / totalMasterWords) * 1000) / 10);
   const accuracy = Math.max(0, Math.round((100 - errorPercentage) * 10) / 10);
 
+  // Exclude trailing unreached words after the user's last typed word from Net WPM penalty
+  let lastTypedIdx = -1;
+  for (let k = aligned.length - 1; k >= 0; k--) {
+    if (aligned[k].type !== 'missing') {
+      lastTypedIdx = k;
+      break;
+    }
+  }
+  const missingWithinTyped = aligned
+    .slice(0, lastTypedIdx + 1)
+    .filter((t) => t.type === 'missing').length;
+  const typedErrors = fullMistakes + extraCount + missingWithinTyped;
+
   const timeMinutes = Math.max(0.2, (timeTakenSecs || 300) / 60);
   const grossWpm = Math.round(totalTypedWords / timeMinutes);
-  const netWpm = Math.max(0, Math.round((totalTypedWords - effectiveErrors) / timeMinutes));
+  const netWpm = Math.max(0, Math.round((totalTypedWords - typedErrors) / timeMinutes));
 
   // Official Cutoff: In government exams (SSC Steno Grade C/D, High Court), qualification is primarily
   // determined by error percentage staying within the prescribed tolerance (<= 7.0% for UR/OBC, <= 10% for SC/ST).
