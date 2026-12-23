@@ -8,7 +8,8 @@ import {
   Copy, 
   ExternalLink, 
   BookOpen,
-  ArrowRight
+  ArrowRight,
+  AlertCircle
 } from 'lucide-react';
 
 const ONLINE_CLASSES_DATA = [
@@ -263,8 +264,8 @@ export default function OnlineClassView({
               color: '#7A675E'
             }}
           >
-            <Video size={36} style={{ color: '#991B1B', margin: '0 auto 0.65rem' }} />
-            <h3 style={{ color: '#231418', margin: '0 0 0.35rem', fontSize: '1.05rem', fontWeight: 700 }}>
+            <AlertCircle size={36} style={{ color: '#991B1B', margin: '0 auto 0.65rem' }} />
+            <h3 style={{ color: '#231418', margin: '0 0 0.35rem' }}>
               No Active Subscription Plan
             </h3>
             <p style={{ margin: '0 0 1.25rem', color: '#7A675E' }}>

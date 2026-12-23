@@ -5,7 +5,8 @@ import {
   List,
   ArrowRight,
   X,
-  RotateCcw
+  RotateCcw,
+  AlertCircle
 } from 'lucide-react';
 import { STENO_TESTS } from '../data/mockData';
 import EditorialSelect from '../components/EditorialSelect';
@@ -147,17 +148,26 @@ export default function StenoTestsPage({
       {viewMode === 'grid' ? (
         <div className="calm-cards-grid">
           {!hasActivePass ? (
-            <div className="calm-empty-state" style={{ gridColumn: '1 / -1', textAlign: 'center', padding: '3rem 1.5rem' }}>
-              <p style={{ fontWeight: 700, fontSize: '1.05rem', color: '#231418', marginBottom: '0.4rem' }}>
-                No Active Subscription Plan
-              </p>
-              <p style={{ color: '#6E5B53', marginBottom: '1.25rem' }}>
+            <div
+              style={{
+                gridColumn: '1 / -1',
+                backgroundColor: '#FFFFFF',
+                border: '1px dashed #E5E0D8',
+                borderRadius: '14px',
+                padding: '3rem 1.5rem',
+                textAlign: 'center',
+                color: '#7A675E'
+              }}
+            >
+              <AlertCircle size={36} style={{ color: '#991B1B', margin: '0 auto 0.65rem' }} />
+              <h3 style={{ color: '#231418', margin: '0 0 0.35rem' }}>No Active Subscription Plan</h3>
+              <p style={{ margin: '0 0 1.25rem', color: '#7A675E' }}>
                 You can use your account freely, and stenography dictations will appear here once you activate a pass.
               </p>
               {onOpenPricing && (
                 <button
                   type="button"
-                  className="calm-start-btn"
+                  className="btn btn-primary"
                   onClick={onOpenPricing}
                   style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
                 >
@@ -242,17 +252,26 @@ export default function StenoTestsPage({
 
           <div className="calm-list-body">
             {!hasActivePass ? (
-            <div className="calm-empty-state" style={{ gridColumn: '1 / -1', textAlign: 'center', padding: '3rem 1.5rem' }}>
-              <p style={{ fontWeight: 700, fontSize: '1.05rem', color: '#231418', marginBottom: '0.4rem' }}>
-                No Active Subscription Plan
-              </p>
-              <p style={{ color: '#6E5B53', marginBottom: '1.25rem' }}>
+            <div
+              style={{
+                gridColumn: '1 / -1',
+                backgroundColor: '#FFFFFF',
+                border: '1px dashed #E5E0D8',
+                borderRadius: '14px',
+                padding: '3rem 1.5rem',
+                textAlign: 'center',
+                color: '#7A675E'
+              }}
+            >
+              <AlertCircle size={36} style={{ color: '#991B1B', margin: '0 auto 0.65rem' }} />
+              <h3 style={{ color: '#231418', margin: '0 0 0.35rem' }}>No Active Subscription Plan</h3>
+              <p style={{ margin: '0 0 1.25rem', color: '#7A675E' }}>
                 You can use your account freely, and stenography dictations will appear here once you activate a pass.
               </p>
               {onOpenPricing && (
                 <button
                   type="button"
-                  className="calm-start-btn"
+                  className="btn btn-primary"
                   onClick={onOpenPricing}
                   style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
                 >
