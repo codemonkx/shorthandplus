@@ -1,4 +1,5 @@
 import React, { useState, useEffect, lazy, Suspense } from 'react';
+import Lenis from 'lenis';
 import Sidebar from './components/Sidebar';
 import TopBar from './components/TopBar';
 import Navbar from './components/Navbar';
@@ -109,6 +110,37 @@ export default function App() {
   // Set TryHackMe Cyber Dark Theme
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', 'tryhackme');
+  }, []);
+
+  // Butter-smooth inertia scrolling across all pages
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined;
+
+    const lenis = new Lenis({
+      duration: 1.05,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      smoothWheel: true,
+      wheelMultiplier: 0.95,
+      touchMultiplier: 1.5,
+      prevent: (node) => Boolean(
+        node.closest?.(
+          '.checkout-modal-wrapper, .auth-modal-card, .modal-content, .legal-modal-content, .admission-modal-card, [data-lenis-prevent]'
+        )
+      )
+    });
+
+    let rafId = 0;
+    function raf(time) {
+      lenis.raf(time);
+      rafId = requestAnimationFrame(raf);
+    }
+    rafId = requestAnimationFrame(raf);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      lenis.destroy();
+    };
   }, []);
 
   // Synchronize state with real backend on load

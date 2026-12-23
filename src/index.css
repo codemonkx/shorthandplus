@@ -112,6 +112,28 @@
   --transition-normal: 0.25s ease;
 }
 
+/* Global Smooth Scroll (Lenis + native fallback) */
+html {
+  scroll-behavior: smooth;
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
 /* Global Text Selection */
 ::selection {
   background-color: #231418 !important;
