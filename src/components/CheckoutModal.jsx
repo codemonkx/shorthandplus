@@ -6,11 +6,8 @@ import {
   Zap, 
   QrCode, 
   Smartphone, 
-  CreditCard, 
   ArrowRight, 
   Sparkles,
-  Lock,
-  User,
   Copy,
   CheckCircle2
 } from 'lucide-react';
@@ -25,18 +22,12 @@ export default function CheckoutModal({ isOpen, onClose, selectedPlanId, onActiv
   const [selectedPlan, setSelectedPlan] = useState(
     PRICING_PLANS.find(p => p.id === selectedPlanId) || PRICING_PLANS[0]
   );
-  const [paymentMethod, setPaymentMethod] = useState(UPI_ID ? 'upi' : 'card');
+  const [paymentMethod] = useState(UPI_ID ? 'upi' : 'razorpay');
   const [isProcessing, setIsProcessing] = useState(false);
   const [activatedSuccess, setActivatedSuccess] = useState(false);
   const [copiedUpi, setCopiedUpi] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [verifiedTxnCode, setVerifiedTxnCode] = useState('');
-
-  // Form states (pre-filled only in dev sandbox)
-  const [cardNumber, setCardNumber] = useState(import.meta.env.DEV ? '4242 •••• •••• 4242' : '');
-  const [cardExpiry, setCardExpiry] = useState(import.meta.env.DEV ? '12/28' : '');
-  const [cardCvv, setCardCvv] = useState(import.meta.env.DEV ? '789' : '');
-  const [cardHolder, setCardHolder] = useState(user?.name || '');
 
   useEffect(() => {
     if (selectedPlanId) {
@@ -170,7 +161,7 @@ export default function CheckoutModal({ isOpen, onClose, selectedPlanId, onActiv
         razorpay_payment_id: `pay_test_${Date.now()}`,
         razorpay_signature: 'sandbox_verified',
         planId: selectedPlan.id,
-        paymentMethod: paymentMethod === 'upi' ? 'UPI (Instant Test)' : 'Card (Sandbox Test)'
+        paymentMethod: paymentMethod === 'upi' ? 'UPI (Instant Test)' : 'Razorpay (Sandbox Test)'
       });
       finishPaymentSuccess(verifyData);
     } catch (err) {
@@ -254,90 +245,28 @@ export default function CheckoutModal({ isOpen, onClose, selectedPlanId, onActiv
                 <span className="checkout-col-label">2. Payment Gateway</span>
               </div>
 
-              {/* Payment Method Switcher */}
-              {UPI_ID && (
-                <div className="payment-method-segmented-bar">
-                  <button
-                    type="button"
-                    className={`pm-seg-btn ${paymentMethod === 'card' ? 'active' : ''}`}
-                    onClick={() => setPaymentMethod('card')}
-                  >
-                    <CreditCard size={15} />
-                    <span>Card / NetBanking</span>
-                  </button>
-                  <button
-                    type="button"
-                    className={`pm-seg-btn ${paymentMethod === 'upi' ? 'active' : ''}`}
-                    onClick={() => setPaymentMethod('upi')}
-                  >
+              {/* Razorpay Gateway Info (when manual UPI_ID is not set) */}
+              {!UPI_ID && (
+                <div
+                  style={{
+                    backgroundColor: '#FAF6F0',
+                    border: '1px solid #E5E0D8',
+                    borderRadius: '12px',
+                    padding: '14px 16px',
+                    marginBottom: '14px'
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 700, fontSize: '13.5px', color: '#231418', marginBottom: '4px' }}>
                     <Smartphone size={15} />
-                    <span>UPI & QR</span>
-                  </button>
+                    <span>UPI, QR &amp; Online Payments via Razorpay</span>
+                  </div>
+                  <p style={{ margin: 0, fontSize: '12.5px', color: '#6E5B53', lineHeight: 1.45 }}>
+                    Click below to complete your payment securely using GPay, PhonePe, Paytm, UPI QR, or NetBanking.
+                  </p>
                 </div>
               )}
 
-              {/* Card Payment Form */}
-              {paymentMethod === 'card' && (
-                <div className="card-input-form-box">
-                  <div className="checkout-input-field">
-                    <label className="input-field-label">Card Number</label>
-                    <div className="input-field-wrapper">
-                      <CreditCard size={16} className="input-field-icon" />
-                      <input
-                        type="text"
-                        className="checkout-text-input font-mono"
-                        placeholder="4242 •••• •••• 4242"
-                        value={cardNumber}
-                        onChange={(e) => setCardNumber(e.target.value)}
-                      />
-                      <span className="card-type-chip">VISA</span>
-                    </div>
-                  </div>
-
-                  <div className="checkout-dual-row">
-                    <div className="checkout-input-field">
-                      <label className="input-field-label">Expiry (MM/YY)</label>
-                      <input
-                        type="text"
-                        className="checkout-text-input font-mono"
-                        placeholder="12/28"
-                        value={cardExpiry}
-                        onChange={(e) => setCardExpiry(e.target.value)}
-                      />
-                    </div>
-                    <div className="checkout-input-field">
-                      <label className="input-field-label">CVV / CVC</label>
-                      <div className="input-field-wrapper">
-                        <Lock size={14} className="input-field-icon" />
-                        <input
-                          type="password"
-                          maxLength={4}
-                          className="checkout-text-input font-mono"
-                          placeholder="•••"
-                          value={cardCvv}
-                          onChange={(e) => setCardCvv(e.target.value)}
-                        />
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="checkout-input-field">
-                    <label className="input-field-label">Cardholder Name</label>
-                    <div className="input-field-wrapper">
-                      <User size={15} className="input-field-icon" />
-                      <input
-                        type="text"
-                        className="checkout-text-input"
-                        placeholder="Name on card"
-                        value={cardHolder}
-                        onChange={(e) => setCardHolder(e.target.value)}
-                      />
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* UPI Payment View */}
+              {/* Optional Direct UPI Payment View */}
               {UPI_ID && paymentMethod === 'upi' && (
                 <div className="upi-input-panel-box">
                   <div className="upi-qr-card">
