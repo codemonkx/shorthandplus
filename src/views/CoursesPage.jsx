@@ -338,7 +338,7 @@ export default function CoursesPage({
     setFilterCategory(categoryKey);
     const target = document.getElementById('academy-courses');
     if (target) {
-      const top = target.getBoundingClientRect().top + window.scrollY - 150;
+      const top = target.getBoundingClientRect().top + window.scrollY - 96;
       window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
     }
   };
@@ -1286,11 +1286,10 @@ export default function CoursesPage({
           SECTION 2: SINGLE-ROW WARM SAND FILTER & SEARCH TOOLBAR
           ========================================================================= */}
       <div 
-        className="sticky top-[72px] lg:top-[76px] z-30 bg-[#FBF8F3]/95 backdrop-blur-md border-y border-[#E8DFD3] w-full"
+        className="border-y border-[#E8DFD3] w-full"
         style={{
-          position: 'sticky',
-          top: '76px',
-          zIndex: 30,
+          position: 'relative',
+          zIndex: 1,
           backgroundColor: '#FBF8F3',
           borderTop: '1px solid #E8DFD3',
           borderBottom: '1px solid #E8DFD3',
@@ -1468,7 +1467,7 @@ export default function CoursesPage({
         id="academy-courses" 
         className="bg-[#FBF8F3] py-14 lg:py-16"
         style={{
-          scrollMarginTop: '150px',
+          scrollMarginTop: '96px',
           backgroundColor: '#FBF8F3',
           padding: '44px 0 32px',
           width: '100%',
