@@ -112,10 +112,7 @@
   --transition-normal: 0.25s ease;
 }
 
-/* Global Smooth Scroll (Lenis + native fallback) */
-html {
-  scroll-behavior: smooth;
-}
+/* Global Smooth Scroll (Lenis handles wheel/trackpad; keep native scrollbar instant) */
 
 html.lenis,
 html.lenis body {
@@ -171,9 +168,8 @@ html.lenis body {
 
 html {
   font-size: 16px;
-  scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+  overflow-x: clip;
   width: 100%;
 }
 
@@ -185,7 +181,7 @@ body {
   color: #231418;
   min-height: 100vh;
   line-height: 1.5;
-  overflow-x: hidden;
+  overflow-x: clip;
   width: 100%;
 }
 
