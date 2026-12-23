@@ -755,6 +755,7 @@ export default function CoursesPage({
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'space-between',
+          height: '100%',
           boxShadow: '0 4px 20px rgba(35, 20, 24, 0.04)',
           boxSizing: 'border-box'
         }}
@@ -765,16 +766,19 @@ export default function CoursesPage({
             style={{
               backgroundColor: '#F5EFE6',
               borderBottom: '1px solid #E8DFD3',
-              padding: '12px 24px',
+              padding: '12px 20px',
+              minHeight: '56px',
+              gap: '10px',
               display: 'flex',
               alignItems: 'center',
-              justifyContent: 'space-between'
+              justifyContent: 'space-between',
+              boxSizing: 'border-box'
             }}
           >
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[#991B1B]" style={{ fontSize: '10px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.12em', color: '#991B1B' }}>
+            <span className="text-[10px] font-bold uppercase tracking-wider text-[#991B1B]" style={{ fontSize: '10px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', color: '#991B1B', lineHeight: 1.35 }}>
               {item.category}
             </span>
-            <span className="font-mono text-xs font-semibold text-[#231418] tabular-nums" style={{ fontSize: '12px', fontFamily: "'JetBrains Mono', monospace", fontWeight: 600, color: '#231418', fontVariantNumeric: 'tabular-nums' }}>
+            <span className="font-mono text-xs font-semibold text-[#231418] tabular-nums" style={{ fontSize: '11.5px', fontFamily: "'JetBrains Mono', monospace", fontWeight: 600, color: '#231418', fontVariantNumeric: 'tabular-nums', textAlign: 'right', lineHeight: 1.35 }}>
               {item.speedTarget}
             </span>
           </div>
@@ -2015,7 +2019,7 @@ export default function CoursesPage({
               }}
             >
               {filteredCourses.map((course, idx) => (
-                <FadeUp key={course.id} delay={idx * 0.05}>
+                <FadeUp key={course.id} delay={idx * 0.05} style={{ height: '100%' }}>
                   {renderStandardCard(course)}
                 </FadeUp>
               ))}
