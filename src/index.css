@@ -134,6 +134,14 @@ html.lenis body {
   overflow: hidden;
 }
 
+/* Promote fixed/sticky shells to GPU compositor layers for 120fps scrolling */
+.saas-topbar,
+.saas-sidebar,
+.shorthand-navbar-root {
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+
 /* Global Text Selection */
 ::selection {
   background-color: #231418 !important;

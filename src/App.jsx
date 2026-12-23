@@ -118,10 +118,9 @@ export default function App() {
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined;
 
     const lenis = new Lenis({
-      duration: 1.05,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      lerp: 0.14,
       smoothWheel: true,
-      wheelMultiplier: 0.95,
+      wheelMultiplier: 1.1,
       touchMultiplier: 1.5,
       prevent: (node) => Boolean(
         node.closest?.(
