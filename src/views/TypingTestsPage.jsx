@@ -253,7 +253,6 @@ export default function TypingTestsPage({
           ========================================================================= */}
       {!hasActivePass ? (
         <div
-          className="typing-empty-results-box"
           style={{
             backgroundColor: '#FFFFFF',
             border: '1px dashed #E5E0D8',
