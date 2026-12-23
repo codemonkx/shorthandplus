@@ -1466,7 +1466,7 @@ export default function CoursesPage({
         style={{
           scrollMarginTop: '150px',
           backgroundColor: '#FBF8F3',
-          padding: '64px 0',
+          padding: '44px 0 32px',
           width: '100%',
           boxSizing: 'border-box'
         }}
@@ -2008,7 +2008,9 @@ export default function CoursesPage({
             <div 
               style={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))',
+                gridTemplateColumns: filteredCourses.length === 4
+                  ? 'repeat(auto-fit, minmax(265px, 1fr))'
+                  : 'repeat(auto-fill, minmax(320px, 1fr))',
                 gap: '24px'
               }}
             >
@@ -2031,7 +2033,7 @@ export default function CoursesPage({
         className="bg-[#FBF8F3] py-14 lg:py-16"
         style={{
           backgroundColor: '#FBF8F3',
-          padding: '64px 0',
+          padding: '16px 0 56px',
           width: '100%',
           boxSizing: 'border-box'
         }}
@@ -2045,7 +2047,7 @@ export default function CoursesPage({
             marginRight: 'auto',
             paddingLeft: '24px',
             paddingRight: '24px',
-            paddingTop: '48px',
+            paddingTop: '36px',
             borderTop: '1px solid #E8DFD3',
             boxSizing: 'border-box'
           }}
