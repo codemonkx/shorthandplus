@@ -338,7 +338,8 @@ export default function CoursesPage({
     setFilterCategory(categoryKey);
     const target = document.getElementById('academy-courses');
     if (target) {
-      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const top = target.getBoundingClientRect().top + window.scrollY - 150;
+      window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
     }
   };
 
@@ -1463,6 +1464,7 @@ export default function CoursesPage({
         id="academy-courses" 
         className="bg-[#FBF8F3] py-14 lg:py-16"
         style={{
+          scrollMarginTop: '150px',
           backgroundColor: '#FBF8F3',
           padding: '64px 0',
           width: '100%',
