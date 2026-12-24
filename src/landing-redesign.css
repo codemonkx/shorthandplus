@@ -4670,6 +4670,7 @@
 }
 
 .admin-nav-tab {
+  position: relative !important;
   border-radius: 10px !important;
   padding: 8px 12px !important;
   font-size: 12.5px !important;
@@ -4679,20 +4680,20 @@
   white-space: nowrap !important;
   flex: 1 1 0% !important;
   min-width: max-content !important;
-  transition: all 0.15s ease !important;
+  transition: color 0.2s ease !important;
 }
 
 .admin-nav-tab:hover {
-  background: rgba(251, 248, 243, 0.7) !important;
+  background: rgba(251, 248, 243, 0.5) !important;
   color: #231418 !important;
 }
 
 .admin-nav-tab.active {
-  background: #FFFFFF !important;
+  background: transparent !important;
   color: #231418 !important;
   font-weight: 600 !important;
-  border: 1px solid #E0D5C7 !important;
-  box-shadow: 0 2px 8px rgba(35, 20, 24, 0.05) !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
 }
 
 .admin-tab-count-pill {

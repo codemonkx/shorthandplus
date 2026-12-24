@@ -2463,62 +2463,46 @@ export default function AdminPortalView({
 
         {/* Tab Controls */}
         <div className="admin-tabs-nav-bar">
-          <button 
-            type="button"
-            className={`admin-nav-tab ${activeTab === 'overview' ? 'active' : ''}`}
-            onClick={() => setActiveTab('overview')}
-          >
-            <LayoutDashboard size={15} />
-            <span>Candidates</span>
-            <span className="admin-tab-count-pill">{students.length}</span>
-          </button>
-          <button 
-            type="button"
-            className={`admin-nav-tab ${activeTab === 'classes' ? 'active' : ''}`}
-            onClick={() => setActiveTab('classes')}
-          >
-            <Video size={15} />
-            <span>Live Classes</span>
-            <span className="admin-tab-count-pill font-mono">
-              {onlineClasses.filter(c => c.isLive).length > 0 ? `${onlineClasses.filter(c => c.isLive).length} Live` : onlineClasses.length}
-            </span>
-          </button>
-          <button 
-            type="button"
-            className={`admin-nav-tab ${activeTab === 'courses' ? 'active' : ''}`}
-            onClick={() => setActiveTab('courses')}
-          >
-            <GraduationCap size={15} />
-            <span>Courses</span>
-            <span className="admin-tab-count-pill font-mono">{coursesList.length}</span>
-          </button>
-          <button 
-            type="button"
-            className={`admin-nav-tab ${activeTab === 'tests' ? 'active' : ''}`}
-            onClick={() => setActiveTab('tests')}
-          >
-            <Headphones size={15} />
-            <span>Test Vault</span>
-            <span className="admin-tab-count-pill">{tests.length + typingTests.length}</span>
-          </button>
-          <button 
-            type="button"
-            className={`admin-nav-tab ${activeTab === 'finance' ? 'active' : ''}`}
-            onClick={() => setActiveTab('finance')}
-          >
-            <CreditCard size={15} />
-            <span>Transactions</span>
-            <span className="admin-tab-count-pill">UPI</span>
-          </button>
-          <button 
-            type="button"
-            className={`admin-nav-tab ${activeTab === 'announcements' ? 'active' : ''}`}
-            onClick={() => setActiveTab('announcements')}
-          >
-            <Bell size={15} />
-            <span>Notices &amp; Diplomas</span>
-            <span className="admin-tab-count-pill">Govt</span>
-          </button>
+          {[
+            { id: 'overview', label: 'Candidates', Icon: LayoutDashboard, badge: students.length, mono: false },
+            { id: 'classes', label: 'Live Classes', Icon: Video, badge: onlineClasses.filter(c => c.isLive).length > 0 ? `${onlineClasses.filter(c => c.isLive).length} Live` : onlineClasses.length, mono: true },
+            { id: 'courses', label: 'Courses', Icon: GraduationCap, badge: coursesList.length, mono: true },
+            { id: 'tests', label: 'Test Vault', Icon: Headphones, badge: tests.length + typingTests.length, mono: false },
+            { id: 'finance', label: 'Transactions', Icon: CreditCard, badge: 'UPI', mono: false },
+            { id: 'announcements', label: 'Notices & Diplomas', Icon: Bell, badge: 'Govt', mono: false }
+          ].map((tab) => {
+            const TabIcon = tab.Icon;
+            const isActive = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                className={`admin-nav-tab ${isActive ? 'active' : ''}`}
+                onClick={() => setActiveTab(tab.id)}
+              >
+                {isActive && (
+                  <motion.span
+                    layoutId="admin-nav-active-pill"
+                    transition={{ type: 'spring', stiffness: 450, damping: 34 }}
+                    style={{
+                      position: 'absolute',
+                      inset: 0,
+                      borderRadius: '10px',
+                      backgroundColor: '#FFFFFF',
+                      border: '1px solid #E0D5C7',
+                      boxShadow: '0 2px 8px rgba(35, 20, 24, 0.05)',
+                      zIndex: 0
+                    }}
+                  />
+                )}
+                <TabIcon size={15} style={{ position: 'relative', zIndex: 1 }} />
+                <span style={{ position: 'relative', zIndex: 1 }}>{tab.label}</span>
+                <span className={`admin-tab-count-pill${tab.mono ? ' font-mono' : ''}`} style={{ position: 'relative', zIndex: 1 }}>
+                  {tab.badge}
+                </span>
+              </button>
+            );
+          })}
         </div>
 
         {/* TAB 1: Candidate Registry (Default) */}
