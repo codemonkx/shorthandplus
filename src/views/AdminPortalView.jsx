@@ -4481,7 +4481,7 @@ export default function AdminPortalView({
                         }}
                       >
                         {/* Zone 1 — Program Title, Summary & Editorial Tags */}
-                        <div style={{ flex: '1 1 380px', minWidth: 0 }}>
+                        <div style={{ flex: '1 1 320px', minWidth: 0 }}>
                           <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
                             <span style={{ backgroundColor: '#EFE7DC', color: '#594A4D', borderRadius: '9999px', padding: '2px 10px', fontSize: '10.5px', fontWeight: 600, whiteSpace: 'nowrap' }}>
                               {course.badge || course.category}
@@ -4510,8 +4510,8 @@ export default function AdminPortalView({
                         </div>
 
                         {/* Zone 2 — Speed, Duration & Delivery Mode */}
-                        <div style={{ width: '230px', flexShrink: 0 }}>
-                          <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: '12px', fontWeight: 700, color: '#231418', whiteSpace: 'nowrap' }}>
+                        <div style={{ flex: '0 1 250px', minWidth: '210px', maxWidth: '260px', overflow: 'hidden' }}>
+                          <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: '12px', fontWeight: 700, color: '#231418', lineHeight: 1.35, wordBreak: 'break-word' }}>
                             {course.speedTarget || '80 – 100 WPM'} {course.duration ? `· ${course.duration}` : ''}
                           </div>
                           <div style={{ fontSize: '11.5px', color: '#8A7B7E', marginTop: '3px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={course.mode}>
@@ -4520,11 +4520,11 @@ export default function AdminPortalView({
                         </div>
 
                         {/* Zone 3 — Fee */}
-                        <div style={{ width: '130px', flexShrink: 0, textAlign: 'right' }}>
-                          <div style={{ fontSize: '15px', fontWeight: 700, color: '#231418', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
+                        <div style={{ flex: '0 0 auto', minWidth: '125px', maxWidth: '165px', textAlign: 'right' }}>
+                          <div style={{ fontSize: '14.5px', fontWeight: 700, color: '#231418', fontVariantNumeric: 'tabular-nums', lineHeight: 1.25 }}>
                             {feeValue}
                           </div>
-                          <div style={{ fontSize: '11px', color: '#8A7B7E', marginTop: '2px', whiteSpace: 'nowrap' }}>
+                          <div style={{ fontSize: '11px', color: '#8A7B7E', marginTop: '2px', lineHeight: 1.25 }}>
                             {billingCycle}
                           </div>
                         </div>
