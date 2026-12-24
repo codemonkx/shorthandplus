@@ -4769,6 +4769,16 @@
   background-color: #FAF7F2 !important;
 }
 
+.admin-bento-stat-card {
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.admin-bento-stat-card:hover {
+  transform: translateY(-2px);
+  border-color: #DFD4C6 !important;
+  box-shadow: 0 8px 24px rgba(35, 20, 24, 0.06) !important;
+}
+
 /* --- Bento KPI Grid for Top-Nav Admin Dashboard --- */
 .admin-bento-kpi-grid {
   display: grid;

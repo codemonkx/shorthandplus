@@ -2321,33 +2321,34 @@ export default function AdminPortalView({
 
           {/* Bento Card 2: Live Classroom Pulse */}
           <div
-            className="admin-kpi-card"
+            className="admin-bento-stat-card"
             onClick={() => setActiveTab('classes')}
             style={{
               backgroundColor: '#FFFFFF',
               border: '1px solid #E8DFD3',
               borderRadius: '18px',
-              padding: '20px',
+              padding: '20px 22px',
               display: 'flex',
               flexDirection: 'column',
+              alignItems: 'stretch',
               justifyContent: 'space-between',
               cursor: 'pointer',
               boxShadow: '0 4px 18px rgba(35, 20, 24, 0.03)'
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <div style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
               <span style={{ fontSize: '10.5px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.12em', color: '#8A7B7E' }}>
                 Live Classes
               </span>
-              <span style={{ width: '32px', height: '32px', borderRadius: '50%', backgroundColor: '#EFE7DC', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
+              <span style={{ width: '32px', height: '32px', borderRadius: '50%', backgroundColor: '#EFE7DC', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                 <Video size={15} color="#991B1B" />
               </span>
             </div>
-            <div style={{ marginTop: '10px' }}>
+            <div style={{ marginTop: '14px' }}>
               <div className="font-mono" style={{ fontSize: '1.65rem', fontWeight: 700, color: '#231418', lineHeight: 1.1 }}>
                 {onlineClasses.length} Batches
               </div>
-              <div style={{ fontSize: '12px', fontWeight: 600, color: liveClassCount > 0 ? '#991B1B' : '#594A4D', marginTop: '4px' }}>
+              <div style={{ fontSize: '12px', fontWeight: 600, color: liveClassCount > 0 ? '#991B1B' : '#594A4D', marginTop: '5px' }}>
                 {liveClassCount > 0 ? `${liveClassCount} Live on Google Meet` : 'All scheduled'}
               </div>
             </div>
@@ -2355,33 +2356,34 @@ export default function AdminPortalView({
 
           {/* Bento Card 3: Assessment Bank */}
           <div
-            className="admin-kpi-card"
+            className="admin-bento-stat-card"
             onClick={() => setActiveTab('tests')}
             style={{
               backgroundColor: '#FFFFFF',
               border: '1px solid #E8DFD3',
               borderRadius: '18px',
-              padding: '20px',
+              padding: '20px 22px',
               display: 'flex',
               flexDirection: 'column',
+              alignItems: 'stretch',
               justifyContent: 'space-between',
               cursor: 'pointer',
               boxShadow: '0 4px 18px rgba(35, 20, 24, 0.03)'
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <div style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
               <span style={{ fontSize: '10.5px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.12em', color: '#8A7B7E' }}>
                 Assessment Bank
               </span>
-              <span style={{ width: '32px', height: '32px', borderRadius: '50%', backgroundColor: '#EFE7DC', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
+              <span style={{ width: '32px', height: '32px', borderRadius: '50%', backgroundColor: '#EFE7DC', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                 <Headphones size={15} color="#991B1B" />
               </span>
             </div>
-            <div style={{ marginTop: '10px' }}>
+            <div style={{ marginTop: '14px' }}>
               <div className="font-mono" style={{ fontSize: '1.65rem', fontWeight: 700, color: '#231418', lineHeight: 1.1 }}>
                 {(backendStats?.totalAudioTests ?? tests.length) + (backendStats?.totalTypingTests ?? typingTests.length)} Tests
               </div>
-              <div style={{ fontSize: '12px', fontWeight: 500, color: '#594A4D', marginTop: '4px' }}>
+              <div style={{ fontSize: '12px', fontWeight: 500, color: '#594A4D', marginTop: '5px' }}>
                 {backendStats?.totalAudioTests ?? tests.length} Audio · {backendStats?.totalTypingTests ?? typingTests.length} Typing
               </div>
             </div>
@@ -2619,18 +2621,27 @@ export default function AdminPortalView({
                           </span>
                         </td>
                         <td>
-                          <span className={`admin-pass-chip ${getPassBadgeClass(s.plan)}`} title={s.plan}>
-                            <Crown size={12} />
-                            <span>{formatPassName(s.plan)}</span>
-                          </span>
+                          {!s.plan || s.plan === 'No Active Plan' || s.plan === 'Trial Pass' ? (
+                            <span style={{ fontSize: '12px', color: '#8A7B7E', fontWeight: 500 }}>No Active Plan</span>
+                          ) : (
+                            <span className={`admin-pass-chip ${getPassBadgeClass(s.plan)}`} title={s.plan}>
+                              <Crown size={12} />
+                              <span>{formatPassName(s.plan)}</span>
+                            </span>
+                          )}
                         </td>
                         <td>
                           <div className="admin-validity-widget">
-                            <div className="validity-text-row">
-                              <span className={`validity-days-badge ${s.daysRemaining === 0 ? 'badge-expired' : s.daysRemaining <= 10 ? 'badge-urgent' : s.daysRemaining <= 30 ? 'badge-warning' : 'badge-good'}`}>
-                                {s.daysRemaining === 0 ? 'Expired' : `${s.daysRemaining}d left`}
-                              </span>
-                            </div>
+                            <span
+                              className="font-mono"
+                              style={{
+                                fontSize: '12px',
+                                fontWeight: 600,
+                                color: s.daysRemaining === 0 ? '#8A7B7E' : s.daysRemaining <= 10 ? '#991B1B' : '#231418'
+                              }}
+                            >
+                              {s.daysRemaining === 0 ? 'No pass' : `${s.daysRemaining}d left`}
+                            </span>
                             {s.daysRemaining > 0 && (
                               <div className="admin-validity-track">
                                 <div 
@@ -2658,65 +2669,98 @@ export default function AdminPortalView({
                           </span>
                         </td>
                         <td>
-                          <div className="admin-actions-cluster">
-                            <button 
-                              className="admin-btn-action btn-extend"
+                          <div
+                            style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '2px',
+                              padding: '3px',
+                              backgroundColor: '#FAF7F2',
+                              border: '1px solid #E8DFD3',
+                              borderRadius: '10px'
+                            }}
+                          >
+                            <button
+                              type="button"
                               onClick={() => extendStudentPlan(s.id)}
                               title="Extend validity +30 days (Saved to Database)"
-                              style={{ 
-                                padding: '5px 10px', 
-                                fontSize: '11.5px', 
-                                borderRadius: '9999px',
-                                backgroundColor: '#F4EFE7',
-                                color: '#594A4D',
-                                border: '1px solid #E5DBD0',
+                              style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '4px',
+                                padding: '5px 9px',
+                                fontSize: '11.5px',
+                                fontWeight: 600,
+                                borderRadius: '7px',
+                                backgroundColor: 'transparent',
+                                color: '#231418',
+                                border: 'none',
+                                cursor: 'pointer',
                                 whiteSpace: 'nowrap'
                               }}
                             >
                               <Clock size={11} />
                               <span>+30d</span>
                             </button>
-                            <button 
-                              className="admin-btn-action"
+                            <button
+                              type="button"
                               onClick={() => resetStudentPassword(s.id, s.name)}
                               title="Reset student password"
-                              style={{ 
-                                backgroundColor: '#FFFFFF', 
-                                color: '#594A4D', 
-                                border: '1px solid #DFD4C6', 
-                                borderRadius: '9999px',
-                                padding: '5px 10px', 
+                              style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '4px',
+                                padding: '5px 9px',
                                 fontSize: '11.5px',
+                                fontWeight: 600,
+                                borderRadius: '7px',
+                                backgroundColor: 'transparent',
+                                color: '#594A4D',
+                                border: 'none',
+                                cursor: 'pointer',
                                 whiteSpace: 'nowrap'
                               }}
                             >
                               <Key size={11} />
                               <span>Reset</span>
                             </button>
-                            <button 
-                              className={`admin-btn-action ${s.status === 'Active' && s.daysRemaining > 0 ? 'btn-suspend' : 'btn-activate'}`}
+                            <button
+                              type="button"
                               onClick={() => toggleStudentStatus(s.id)}
                               title={s.status === 'Active' ? 'Suspend candidate account' : 'Activate candidate account'}
-                              style={{ 
-                                padding: '5px 10px', 
-                                fontSize: '11.5px', 
-                                borderRadius: '9999px',
+                              style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                padding: '5px 10px',
+                                fontSize: '11.5px',
+                                fontWeight: 600,
+                                borderRadius: '7px',
                                 backgroundColor: s.status === 'Active' && s.daysRemaining > 0 ? '#FCEEEE' : '#EBF5EF',
                                 color: s.status === 'Active' && s.daysRemaining > 0 ? '#991B1B' : '#1F6B48',
-                                border: `1px solid ${s.status === 'Active' && s.daysRemaining > 0 ? '#EED2D2' : '#CBE3D4'}`,
+                                border: 'none',
+                                cursor: 'pointer',
                                 whiteSpace: 'nowrap'
                               }}
                             >
                               {s.status === 'Active' && s.daysRemaining > 0 ? 'Suspend' : 'Activate'}
                             </button>
-                            <button 
+                            <button
                               type="button"
-                              className="admin-btn-action btn-delete"
                               onClick={() => deleteStudent(s.id, s.name)}
                               title={`Permanently remove ${s.name} from portal`}
-                              style={{ borderRadius: '9999px', padding: '5px 7px' }}
+                              style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                padding: '5px 7px',
+                                borderRadius: '7px',
+                                backgroundColor: 'transparent',
+                                color: '#991B1B',
+                                border: 'none',
+                                cursor: 'pointer'
+                              }}
                             >
-                              <Trash2 size={11} />
+                              <Trash2 size={12} />
                             </button>
                           </div>
                         </td>
