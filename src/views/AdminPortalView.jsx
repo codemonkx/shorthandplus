@@ -3452,7 +3452,7 @@ export default function AdminPortalView({
 
                 {/* TAB 4: Announcements & Diplomas */}
         {activeTab === 'announcements' && (
-          <div className="saas-card admin-content-card" style={{ padding: '1.75rem 2rem', borderRadius: '16px', border: '1px solid #E8DFD3' }}>
+          <div className="saas-card" style={{ padding: '1.75rem 2rem', borderRadius: '16px', border: '1px solid #E8DFD3', boxSizing: 'border-box' }}>
             
             {/* Header Control Row */}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1rem', marginBottom: '1.5rem', borderBottom: '1px solid #EDE5DA', paddingBottom: '1.25rem' }}>
@@ -3638,14 +3638,14 @@ export default function AdminPortalView({
                       transition: 'transform 0.15s ease'
                     }}
                   >
-                    <div>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                        <span style={{ fontSize: '10.5px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#991B1B' }}>
+                    <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px', marginBottom: '10px' }}>
+                        <span style={{ fontSize: '10.5px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#991B1B', lineHeight: 1.35 }}>
                           {alert.dept}
                         </span>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
                           {alert.urgent && (
-                            <span style={{ fontSize: '10px', fontWeight: 700, color: '#991B1B', background: '#FCEEEE', border: '1px solid #EED2D2', padding: '2px 8px', borderRadius: '9999px' }}>
+                            <span style={{ fontSize: '10px', fontWeight: 700, color: '#991B1B', background: '#FCEEEE', border: '1px solid #EED2D2', padding: '2px 8px', borderRadius: '9999px', whiteSpace: 'nowrap' }}>
                               Urgent
                             </span>
                           )}
@@ -3659,21 +3659,22 @@ export default function AdminPortalView({
                             borderRadius: '9999px',
                             display: 'inline-flex',
                             alignItems: 'center',
-                            gap: '5px'
+                            gap: '5px',
+                            whiteSpace: 'nowrap'
                           }}>
                             {alert.status === 'Live & Broadcasted' && (
-                              <span style={{ width: '5px', height: '5px', borderRadius: '50%', background: '#1F6B48', display: 'inline-block' }} />
+                              <span style={{ width: '5px', height: '5px', borderRadius: '50%', background: '#1F6B48', display: 'inline-block', flexShrink: 0 }} />
                             )}
                             {alert.status}
                           </span>
                         </div>
                       </div>
 
-                      <h4 style={{ fontSize: '1rem', fontWeight: 700, color: '#231418', margin: '0 0 10px', lineHeight: 1.35 }}>
+                      <h4 style={{ fontSize: '1rem', fontWeight: 700, color: '#231418', margin: '0 0 12px', lineHeight: 1.35 }}>
                         {alert.title}
                       </h4>
 
-                      <div style={{ background: '#FAF7F2', borderRadius: '12px', padding: '10px 12px', display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px', marginBottom: '1rem', border: '1px solid #EDE5DA' }}>
+                      <div style={{ background: '#FAF7F2', borderRadius: '12px', padding: '10px 12px', display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px', marginTop: 'auto', marginBottom: '1rem', border: '1px solid #EDE5DA', minHeight: '64px', alignItems: 'start' }}>
                         <div>
                           <span style={{ display: 'block', fontSize: '10px', color: '#8A7B7E', textTransform: 'uppercase', fontWeight: 600 }}>Vacancies</span>
                           <strong style={{ fontSize: '0.82rem', color: '#231418' }}>{alert.posts}</strong>
