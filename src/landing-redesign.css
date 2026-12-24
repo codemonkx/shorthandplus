@@ -4725,7 +4725,48 @@
 
 .admin-content-card .table-header-control-row {
   border-bottom: 1px solid #EFEAE2 !important;
-  padding: 18px 24px !important;
+  padding: 20px 24px !important;
+}
+
+.admin-content-card .section-title-sm {
+  font-size: 1.125rem !important;
+  font-weight: 700 !important;
+  color: #231418 !important;
+  letter-spacing: -0.015em !important;
+  margin: 0 0 3px 0 !important;
+}
+
+.admin-content-card .section-sub-sm {
+  font-size: 0.84rem !important;
+  color: #594A4D !important;
+  margin: 0 !important;
+}
+
+.admin-kpi-card {
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease !important;
+}
+
+.admin-kpi-card:hover {
+  transform: translateY(-2px);
+  border-color: #DFD4C6 !important;
+  box-shadow: 0 8px 24px rgba(35, 20, 24, 0.06) !important;
+}
+
+.admin-content-card .corporate-table thead th {
+  background: #FAF7F2 !important;
+  color: #8A7B7E !important;
+  font-size: 10.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.08em !important;
+  border-bottom: 1px solid #EDE5DA !important;
+}
+
+.admin-content-card .corporate-table tbody tr {
+  transition: background-color 0.14s ease !important;
+}
+
+.admin-content-card .corporate-table tbody tr:hover {
+  background-color: #FAF7F2 !important;
 }
 
 .admin-search-box {

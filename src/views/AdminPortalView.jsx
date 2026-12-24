@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Users, 
   Headphones, 
@@ -2506,6 +2506,14 @@ export default function AdminPortalView({
           })}
         </div>
 
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={activeTab}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+          >
         {/* TAB 1: Candidate Registry (Default) */}
         {activeTab === 'overview' && (
           <div className="saas-card admin-content-card">
@@ -4650,6 +4658,8 @@ export default function AdminPortalView({
 
           </div>
         )}
+          </motion.div>
+        </AnimatePresence>
       </div>
 
       {/* MODAL 1: Upload New Dictation Test */}
