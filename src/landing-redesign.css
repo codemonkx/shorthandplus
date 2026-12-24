@@ -4965,23 +4965,25 @@
 }
 
 .admin-roll-capsule {
-  background: #FBF8F3 !important;
-  border: 1px solid #E2DCD3 !important;
-  color: #231418 !important;
-  border-radius: 9999px !important;
+  background: transparent !important;
+  border: none !important;
+  color: #594A4D !important;
+  border-radius: 0 !important;
   font-family: 'JetBrains Mono', monospace !important;
-  font-size: 11px !important;
-  padding: 2px 8px !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  padding: 0 !important;
   white-space: nowrap !important;
 }
 
 .admin-exam-capsule {
-  background: #FAF6F0 !important;
-  border: 1px solid #E5DBD0 !important;
+  background: transparent !important;
+  border: none !important;
   color: #594A4D !important;
-  border-radius: 9999px !important;
-  font-size: 11px !important;
-  padding: 2px 8px !important;
+  border-radius: 0 !important;
+  font-size: 12.5px !important;
+  font-weight: 500 !important;
+  padding: 0 !important;
   white-space: nowrap !important;
 }
 

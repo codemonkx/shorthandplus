@@ -3607,7 +3607,7 @@ export default function AdminPortalView({
 
             {/* TAB CONTENT A: Recruitment Alerts */}
             {bulletinSubTab === 'alerts' && (
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))', gap: '1.15rem' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(420px, 1fr))', gap: '1.15rem' }}>
                 {filteredAlerts.map((alert) => (
                   <div 
                     key={alert.id}

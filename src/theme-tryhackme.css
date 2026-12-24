@@ -2726,10 +2726,13 @@ tbody td {
 }
 
 .admin-speed-badge {
-  display: inline-block !important;
+  display: inline-flex !important;
+  align-items: center !important;
   white-space: nowrap !important;
-  font-size: 0.82rem !important;
+  font-size: 11.5px !important;
   font-weight: 700 !important;
+  padding: 3px 10px !important;
+  border-radius: 9999px !important;
   padding: 0.2rem 0.55rem !important;
   border-radius: 6px !important;
   background: #FFFFFF !important;
