@@ -66,6 +66,7 @@ import {
 } from 'lucide-react';
 import CustomSelect from '../components/CustomSelect';
 import EditorialSelect from '../components/EditorialSelect';
+import EditorialDatePicker from '../components/EditorialDatePicker';
 import { showEditorialToast } from '../components/EditorialToast';
 import { showEditorialConfirm } from '../components/EditorialConfirmModal';
 import { STENO_TESTS, TYPING_TESTS, PRICING_PLANS, INITIAL_ACADEMY_COURSES } from '../data/mockData';
@@ -5652,12 +5653,9 @@ export default function AdminPortalView({
                     <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#7A675E', marginBottom: '5px' }}>
                       Scheduled Date *
                     </label>
-                    <input 
-                      type="date" 
-                      style={{ width: '100%', backgroundColor: '#FFFFFF', color: '#231418', border: '1px solid #E5E0D8', borderRadius: '10px', padding: '8px 12px', fontSize: '13px', fontWeight: 500, outline: 'none', boxSizing: 'border-box', fontFamily: "'JetBrains Mono', monospace" }}
+                    <EditorialDatePicker
                       value={newClassScheduledDate}
-                      onChange={(e) => setNewClassScheduledDate(e.target.value)}
-                      required
+                      onChange={(val) => setNewClassScheduledDate(val)}
                     />
                   </div>
                   <div>
@@ -6059,11 +6057,10 @@ export default function AdminPortalView({
                     <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#594A4D', marginBottom: '6px' }}>
                       Scheduled Date
                     </label>
-                    <input 
-                      type="date" 
-                      style={{ width: '100%', backgroundColor: '#FFFFFF', color: '#231418', border: '1px solid #DFD4C6', borderRadius: '12px', padding: '10px 14px', fontSize: '13.5px', fontWeight: 500, outline: 'none', boxSizing: 'border-box', fontFamily: "'JetBrains Mono', monospace" }}
-                      value={editingClass.scheduledDate || ''} 
-                      onChange={(e) => setEditingClass({ ...editingClass, scheduledDate: e.target.value })} 
+                    <EditorialDatePicker
+                      value={editingClass.scheduledDate || ''}
+                      onChange={(val) => setEditingClass({ ...editingClass, scheduledDate: val })}
+                      style={{ borderRadius: '12px', padding: '10px 14px', fontSize: '13.5px' }}
                     />
                   </div>
                   <div>
