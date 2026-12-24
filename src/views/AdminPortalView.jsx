@@ -28,6 +28,7 @@ import {
   Eye, 
   Check, 
   X, 
+  Menu,
   XCircle,
   Lock, 
   Key, 
@@ -183,6 +184,7 @@ export default function AdminPortalView({
   const [showPasscode, setShowPasscode] = useState(false);
   const [passcodeError, setPasscodeError] = useState('');
   const [isVerifying, setIsVerifying] = useState(false);
+  const [adminMobileNavOpen, setAdminMobileNavOpen] = useState(false);
 
   // Google Sign-In state for Admin clearance
   const [showGoogleChooser, setShowGoogleChooser] = useState(false);
@@ -2025,485 +2027,361 @@ export default function AdminPortalView({
     );
   }
 
+  const liveClassCount = onlineClasses.filter((c) => c.isLive).length;
+  const adminNavGroups = [
+    {
+      group: 'Operations',
+      items: [
+        { id: 'overview', label: 'Candidates', Icon: LayoutDashboard, badge: students.length },
+        { id: 'classes', label: 'Live Classes', Icon: Video, badge: liveClassCount > 0 ? `${liveClassCount} Live` : onlineClasses.length }
+      ]
+    },
+    {
+      group: 'Curriculum',
+      items: [
+        { id: 'courses', label: 'Courses', Icon: GraduationCap, badge: coursesList.length },
+        { id: 'tests', label: 'Test Vault', Icon: Headphones, badge: tests.length + typingTests.length }
+      ]
+    },
+    {
+      group: 'Records & Notices',
+      items: [
+        { id: 'finance', label: 'Transactions', Icon: CreditCard, badge: 'UPI' },
+        { id: 'announcements', label: 'Notices & Diplomas', Icon: Bell, badge: 'Govt' }
+      ]
+    }
+  ];
+
+  const sectionMeta = {
+    overview: {
+      eyebrow: 'Operations · Candidate Registry',
+      title: 'Candidate Registry.',
+      subtitle: 'Manage enrolled stenography & typing aspirants, active passes, and scorecards.'
+    },
+    classes: {
+      eyebrow: 'Operations · Broadcast Studio',
+      title: 'Live Classroom Studio.',
+      subtitle: 'Schedule Google Meet batches, toggle live broadcasts, and manage daily links.'
+    },
+    courses: {
+      eyebrow: 'Curriculum · Academy Programs',
+      title: 'Courses & Batches.',
+      subtitle: 'Publish and edit courses, fees, and syllabi synced live to /courses.'
+    },
+    tests: {
+      eyebrow: 'Curriculum · Exam Engine',
+      title: 'Dictation & Typing Vault.',
+      subtitle: 'Curate shorthand audio dictations, transcripts, and typing speed drills.'
+    },
+    finance: {
+      eyebrow: 'Records · Revenue & UPI',
+      title: 'Financial Ledger.',
+      subtitle: 'Track pass activations, Razorpay orders, and verified student transactions.'
+    },
+    announcements: {
+      eyebrow: 'Notices · Govt & Diplomas',
+      title: 'Recruitment & Diplomas.',
+      subtitle: 'Broadcast official exam alerts and issue student DCA, ADCA & speed certificates.'
+    }
+  }[activeTab] || {
+    eyebrow: 'Director Console',
+    title: 'Admin Workspace.',
+    subtitle: 'Manage academy operations.'
+  };
+
   return (
-    <div className="admin-portal-wrapper">
-      
-      {/* Top Admin Navigation Header — Clean Warm Cream Floating Bar */}
-      <div className="sticky top-3 z-30 max-w-7xl mx-auto px-6 mb-5 w-full box-border" style={{ position: 'sticky', top: '12px', zIndex: 30, maxWidth: '1280px', margin: '0 auto 20px', padding: '0 24px', width: '100%', boxSizing: 'border-box' }}>
-        <header 
-          className="h-14 bg-[#FFFFFF]/95 backdrop-blur-md border border-[#E5DBD0] rounded-full px-4 sm:px-5 flex items-center justify-between gap-4 shadow-[0_6px_24px_rgba(35,20,24,0.06)] w-full"
-          style={{
-            height: '56px',
-            backgroundColor: 'rgba(255, 255, 255, 0.95)',
-            backdropFilter: 'blur(12px)',
-            WebkitBackdropFilter: 'blur(12px)',
-            border: '1px solid #E5DBD0',
-            borderRadius: '9999px',
-            padding: '0 20px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: '16px',
-            boxShadow: '0 6px 24px rgba(35, 20, 24, 0.06)',
-            boxSizing: 'border-box',
-            width: '100%'
-          }}
-        >
-          {/* Left Brand & Role (Single Crisp Line) */}
-          <div className="flex items-center gap-3 min-w-0" style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
-            <img 
-              src="/assets/logo-big-s.png" 
-              alt="Shorthand Plus" 
-              className="w-7 h-7 object-contain shrink-0"
-              style={{
-                width: '28px',
-                height: '28px',
-                objectFit: 'contain',
-                flexShrink: 0
-              }}
-              onError={(e) => {
-                e.currentTarget.style.display = 'none';
-              }}
-            />
-            <span 
-              className="text-sm font-bold tracking-tight text-[#231418] whitespace-nowrap font-sans"
-              style={{
-                fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
-                fontSize: '14px',
-                fontWeight: 700,
-                letterSpacing: '-0.01em',
-                color: '#231418',
-                whiteSpace: 'nowrap'
-              }}
-            >
-              SHORTHAND PLUS
-            </span>
+    <div className="admin-editorial-shell">
+      {/* Mobile Drawer Backdrop */}
+      {adminMobileNavOpen && (
+        <div
+          className="admin-rail-backdrop"
+          onClick={() => setAdminMobileNavOpen(false)}
+        />
+      )}
 
-            <span className="hidden sm:block h-4 w-px bg-[#E0D5C7]" style={{ height: '16px', width: '1px', backgroundColor: '#E0D5C7', flexShrink: 0 }} />
-
-            <span 
-              className="hidden sm:inline text-xs font-medium text-[#594A4D] whitespace-nowrap font-sans"
-              style={{
-                fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
-                fontSize: '12px',
-                fontWeight: 500,
-                color: '#594A4D',
-                whiteSpace: 'nowrap'
-              }}
-            >
-              Director Console
-            </span>
-
-            <span 
-              className="hidden md:inline-flex items-center gap-1.5 bg-[#EFE7DC] text-[#594A4D] text-[10px] font-semibold uppercase tracking-[0.12em] px-2.5 py-0.5 rounded-full"
-              style={{
-                backgroundColor: '#EFE7DC',
-                color: '#594A4D',
-                fontSize: '10px',
-                fontWeight: 600,
-                letterSpacing: '0.12em',
-                textTransform: 'uppercase',
-                padding: '2px 10px',
-                borderRadius: '9999px',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px'
-              }}
-            >
-              <span 
-                style={{ 
-                  width: '5px', 
-                  height: '5px', 
-                  borderRadius: '50%', 
-                  backgroundColor: '#1F6B48', 
-                  display: 'inline-block',
-                  flexShrink: 0
-                }} 
+      {/* Left Fixed Editorial Navigation Rail */}
+      <aside className={`admin-editorial-rail ${adminMobileNavOpen ? 'open' : ''}`}>
+        {/* Brand Block */}
+        <div style={{ padding: '22px 20px 18px', borderBottom: '1px solid #EFEAE2' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
+              <img
+                src="/assets/logo-big-s.png"
+                alt="Shorthand Plus"
+                style={{ width: '30px', height: '30px', objectFit: 'contain', flexShrink: 0 }}
+                onError={(e) => {
+                  e.currentTarget.style.display = 'none';
+                }}
               />
-              <span>Super Admin</span>
-            </span>
+              <div style={{ minWidth: 0 }}>
+                <div style={{ fontSize: '13.5px', fontWeight: 800, letterSpacing: '-0.01em', color: '#231418', lineHeight: 1.2 }}>
+                  SHORTHAND PLUS
+                </div>
+                <div style={{ fontSize: '11px', color: '#7A675E', fontWeight: 500 }}>
+                  Director Console
+                </div>
+              </div>
+            </div>
+            <button
+              type="button"
+              className="admin-rail-close-btn"
+              onClick={() => setAdminMobileNavOpen(false)}
+              aria-label="Close navigation"
+            >
+              <X size={16} />
+            </button>
           </div>
 
-          {/* Right Action Controls (Clean, Compact & Aligned) */}
-          <div className="flex items-center gap-2 shrink-0" style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
-            <button 
-              type="button"
-              onClick={() => setCurrentTab('online-classes')}
-              className="text-xs font-medium text-[#594A4D] hover:text-[#231418] px-3 py-1.5 rounded-full hover:bg-[#EFE7DC]/70 transition-colors inline-flex items-center gap-1.5 whitespace-nowrap font-sans"
-              style={{
-                fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
-                fontSize: '12px',
-                fontWeight: 500,
-                color: '#594A4D',
-                backgroundColor: 'transparent',
-                border: 'none',
-                padding: '6px 12px',
-                borderRadius: '9999px',
-                cursor: 'pointer',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                whiteSpace: 'nowrap',
-                transition: 'all 0.15s ease'
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.backgroundColor = 'rgba(239, 231, 220, 0.7)';
-                e.currentTarget.style.color = '#231418';
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.backgroundColor = 'transparent';
-                e.currentTarget.style.color = '#594A4D';
-              }}
-              title="Open Candidate Portal"
-            >
-              <span>Candidate Portal</span>
-            </button>
+          <div style={{ marginTop: '12px', display: 'inline-flex', alignItems: 'center', gap: '6px', backgroundColor: '#FAF7F2', border: '1px solid #E8DFD3', borderRadius: '9999px', padding: '3px 10px', fontSize: '10px', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: '#594A4D' }}>
+            <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#1F6B48', display: 'inline-block' }} />
+            <span>Super Admin</span>
+          </div>
+        </div>
 
-            <span className="h-4 w-px bg-[#E5DBD0]" style={{ height: '16px', width: '1px', backgroundColor: '#E5DBD0', flexShrink: 0 }} />
+        {/* Grouped Vertical Navigation */}
+        <nav style={{ flex: 1, padding: '16px 14px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '18px' }}>
+          {adminNavGroups.map((grp) => (
+            <div key={grp.group}>
+              <div style={{ fontSize: '10px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.14em', color: '#8A7B7E', padding: '0 10px 6px' }}>
+                {grp.group}
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
+                {grp.items.map((item) => {
+                  const ItemIcon = item.Icon;
+                  const isActive = activeTab === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => {
+                        setActiveTab(item.id);
+                        setAdminMobileNavOpen(false);
+                      }}
+                      style={{
+                        position: 'relative',
+                        width: '100%',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: '10px',
+                        padding: '9px 12px',
+                        borderRadius: '11px',
+                        border: 'none',
+                        backgroundColor: 'transparent',
+                        color: isActive ? '#FAF6F0' : '#594A4D',
+                        fontSize: '13px',
+                        fontWeight: isActive ? 600 : 500,
+                        cursor: 'pointer',
+                        textAlign: 'left',
+                        transition: 'color 0.18s ease'
+                      }}
+                    >
+                      {isActive && (
+                        <motion.span
+                          layoutId="admin-rail-active"
+                          transition={{ type: 'spring', stiffness: 450, damping: 34 }}
+                          style={{
+                            position: 'absolute',
+                            inset: 0,
+                            borderRadius: '11px',
+                            backgroundColor: '#231418',
+                            zIndex: 0
+                          }}
+                        />
+                      )}
+                      <span style={{ position: 'relative', zIndex: 1, display: 'inline-flex', alignItems: 'center', gap: '9px', minWidth: 0 }}>
+                        <ItemIcon size={15} style={{ flexShrink: 0 }} />
+                        <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.label}</span>
+                      </span>
+                      <span
+                        className="font-mono"
+                        style={{
+                          position: 'relative',
+                          zIndex: 1,
+                          fontSize: '10.5px',
+                          fontWeight: 700,
+                          padding: '2px 8px',
+                          borderRadius: '9999px',
+                          backgroundColor: isActive ? '#991B1B' : '#EFE7DC',
+                          color: isActive ? '#FFFFFF' : '#594A4D',
+                          flexShrink: 0
+                        }}
+                      >
+                        {item.badge}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </nav>
 
-            {/* 2. Lock Button */}
-            <button 
+        {/* Bottom Utility Dock */}
+        <div style={{ padding: '14px', borderTop: '1px solid #EFEAE2', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+          <button
+            type="button"
+            onClick={() => setCurrentTab('online-classes')}
+            style={{
+              width: '100%',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              padding: '8px 12px',
+              borderRadius: '10px',
+              border: '1px solid #E8DFD3',
+              backgroundColor: '#FAF7F2',
+              color: '#231418',
+              fontSize: '12px',
+              fontWeight: 600,
+              cursor: 'pointer'
+            }}
+          >
+            <span>Candidate Portal</span>
+            <ArrowUpRight size={14} style={{ color: '#7A675E' }} />
+          </button>
+
+          <div style={{ display: 'grid', gridTemplateColumns: onLogout ? '1fr 1fr' : '1fr', gap: '8px' }}>
+            <button
               type="button"
-              className="bg-[#FBF8F3] hover:bg-[#EFE7DC] border border-[#E0D5C7] text-[#231418] px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors inline-flex items-center gap-1.5 whitespace-nowrap font-sans"
               onClick={handleLockConsole}
               style={{
-                fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
-                backgroundColor: '#FBF8F3',
-                border: '1px solid #E0D5C7',
-                color: '#231418',
-                padding: '6px 14px',
-                borderRadius: '9999px',
-                fontSize: '12px',
-                fontWeight: 600,
-                cursor: 'pointer',
                 display: 'inline-flex',
                 alignItems: 'center',
+                justifyContent: 'center',
                 gap: '6px',
-                whiteSpace: 'nowrap',
-                transition: 'all 0.15s ease'
+                padding: '8px 10px',
+                borderRadius: '10px',
+                border: '1px solid #DFD4C6',
+                backgroundColor: '#FFFFFF',
+                color: '#231418',
+                fontSize: '12px',
+                fontWeight: 600,
+                cursor: 'pointer'
               }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.backgroundColor = '#EFE7DC';
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.backgroundColor = '#FBF8F3';
-              }}
-              title="Lock Console & Clear Clearance Session"
             >
               <Lock size={13} />
               <span>Lock</span>
             </button>
-
-            {/* 3. Sign Out Button */}
             {onLogout && (
-              <button 
+              <button
                 type="button"
-                className="bg-[#231418] hover:bg-[#991B1B] text-[#FAF6F0] px-4 py-1.5 rounded-full text-xs font-semibold transition-colors inline-flex items-center gap-1.5 whitespace-nowrap font-sans"
                 onClick={onLogout}
                 style={{
-                  fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
-                  backgroundColor: '#231418',
-                  border: '1px solid #231418',
-                  color: '#FAF6F0',
-                  padding: '6px 16px',
-                  borderRadius: '9999px',
-                  fontSize: '12px',
-                  fontWeight: 600,
-                  cursor: 'pointer',
                   display: 'inline-flex',
                   alignItems: 'center',
+                  justifyContent: 'center',
                   gap: '6px',
-                  whiteSpace: 'nowrap',
-                  transition: 'all 0.15s ease'
+                  padding: '8px 10px',
+                  borderRadius: '10px',
+                  border: '1px solid #991B1B',
+                  backgroundColor: '#991B1B',
+                  color: '#FFFFFF',
+                  fontSize: '12px',
+                  fontWeight: 600,
+                  cursor: 'pointer'
                 }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.backgroundColor = '#991B1B';
-                  e.currentTarget.style.borderColor = '#991B1B';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.backgroundColor = '#231418';
-                  e.currentTarget.style.borderColor = '#231418';
-                }}
-                title="Sign Out to Homepage"
               >
                 <LogOut size={13} />
                 <span>Sign Out</span>
               </button>
             )}
           </div>
-        </header>
-      </div>
+        </div>
+      </aside>
 
-      {/* Main Admin Body */}
-      <div className="admin-body-container">
-        
-        {/* KPI Summary Cards: Total Students, Total Audio Tests, Total Typing Tests */}
-        <div className="admin-kpi-grid">
-          <div 
-            className="saas-card admin-kpi-card bg-white border border-[#E8DFD3] rounded-2xl px-5 py-4 flex items-center gap-4 shadow-[0_4px_16px_rgba(35,20,24,0.03)]"
+      {/* Main Editorial Workspace */}
+      <div className="admin-editorial-main">
+        {/* Mobile Top Header */}
+        <div className="admin-mobile-topbar">
+          <button
+            type="button"
+            onClick={() => setAdminMobileNavOpen(true)}
             style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '8px',
               backgroundColor: '#FFFFFF',
               border: '1px solid #E8DFD3',
-              borderRadius: '16px',
-              padding: '16px 20px',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '16px',
-              boxShadow: '0 4px 16px rgba(35, 20, 24, 0.03)',
-              boxSizing: 'border-box'
+              borderRadius: '10px',
+              padding: '7px 12px',
+              color: '#231418',
+              fontSize: '12.5px',
+              fontWeight: 600,
+              cursor: 'pointer'
             }}
           >
-            <div 
-              className="kpi-icon-wrap w-11 h-11 rounded-full bg-[#EFE7DC] text-[#991B1B] flex items-center justify-center shrink-0"
-              style={{
-                width: '44px',
-                height: '44px',
-                borderRadius: '50%',
-                backgroundColor: '#EFE7DC',
-                color: '#991B1B',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                flexShrink: 0
-              }}
-            >
-              <Users size={20} color="#991B1B" />
-            </div>
-            <div className="kpi-info-col" style={{ display: 'flex', flexDirection: 'column' }}>
-              <span 
-                className="kpi-label-text font-sans text-[10px] font-semibold uppercase tracking-[0.14em] text-[#8A7B7E]"
-                style={{
-                  fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
-                  fontSize: '10px',
-                  fontWeight: 600,
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.14em',
-                  color: '#8A7B7E'
-                }}
-              >
-                Total Students
-              </span>
-              <div 
-                className="kpi-val-number font-sans font-bold text-2xl sm:text-[1.75rem] tracking-[-0.02em] leading-none text-[#231418] tabular-nums mt-1"
-                style={{
-                  fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
-                  fontSize: 'clamp(1.5rem, 2vw, 1.75rem)',
-                  fontWeight: 700,
-                  letterSpacing: '-0.02em',
-                  lineHeight: 1,
-                  color: '#231418',
-                  fontVariantNumeric: 'tabular-nums',
-                  marginTop: '4px'
-                }}
-              >
-                {backendStats?.totalStudents ?? students.length}
-              </div>
-              <span 
-                className="kpi-trend font-sans text-xs font-medium text-[#1F6B48] mt-1.5"
-                style={{
-                  fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
-                  fontSize: '12px',
-                  fontWeight: 500,
-                  color: '#1F6B48',
-                  marginTop: '6px'
-                }}
-              >
-                {backendStats?.activeSubscriptions ?? students.filter(s => s.status === 'Active' || s.status === 'active').length} Active Enrolled
-              </span>
-            </div>
-          </div>
-
-          <div 
-            className="saas-card admin-kpi-card bg-white border border-[#E8DFD3] rounded-2xl px-5 py-4 flex items-center gap-4 shadow-[0_4px_16px_rgba(35,20,24,0.03)]"
-            style={{
-              backgroundColor: '#FFFFFF',
-              border: '1px solid #E8DFD3',
-              borderRadius: '16px',
-              padding: '16px 20px',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '16px',
-              boxShadow: '0 4px 16px rgba(35, 20, 24, 0.03)',
-              boxSizing: 'border-box'
-            }}
-          >
-            <div 
-              className="kpi-icon-wrap w-11 h-11 rounded-full bg-[#EFE7DC] text-[#991B1B] flex items-center justify-center shrink-0"
-              style={{
-                width: '44px',
-                height: '44px',
-                borderRadius: '50%',
-                backgroundColor: '#EFE7DC',
-                color: '#991B1B',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                flexShrink: 0
-              }}
-            >
-              <Headphones size={20} color="#991B1B" />
-            </div>
-            <div className="kpi-info-col" style={{ display: 'flex', flexDirection: 'column' }}>
-              <span 
-                className="kpi-label-text font-sans text-[10px] font-semibold uppercase tracking-[0.14em] text-[#8A7B7E]"
-                style={{
-                  fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
-                  fontSize: '10px',
-                  fontWeight: 600,
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.14em',
-                  color: '#8A7B7E'
-                }}
-              >
-                Total Audio Tests
-              </span>
-              <div 
-                className="kpi-val-number font-sans font-bold text-2xl sm:text-[1.75rem] tracking-[-0.02em] leading-none text-[#231418] tabular-nums mt-1"
-                style={{
-                  fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
-                  fontSize: 'clamp(1.5rem, 2vw, 1.75rem)',
-                  fontWeight: 700,
-                  letterSpacing: '-0.02em',
-                  lineHeight: 1,
-                  color: '#231418',
-                  fontVariantNumeric: 'tabular-nums',
-                  marginTop: '4px'
-                }}
-              >
-                {backendStats?.totalAudioTests ?? tests.length} Tests
-              </div>
-              <span 
-                className="kpi-trend font-sans text-xs font-medium text-[#594A4D] mt-1.5"
-                style={{
-                  fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
-                  fontSize: '12px',
-                  fontWeight: 500,
-                  color: '#594A4D',
-                  marginTop: '6px'
-                }}
-              >
-                {tests.map(t => t.speed || t.speed_str).filter(Boolean).slice(0, 3).join(', ') || '80, 100 WPM'} Active Audio
-              </span>
-            </div>
-          </div>
-
-          <div 
-            className="saas-card admin-kpi-card bg-white border border-[#E8DFD3] rounded-2xl px-5 py-4 flex items-center gap-4 shadow-[0_4px_16px_rgba(35,20,24,0.03)]"
-            style={{
-              backgroundColor: '#FFFFFF',
-              border: '1px solid #E8DFD3',
-              borderRadius: '16px',
-              padding: '16px 20px',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '16px',
-              boxShadow: '0 4px 16px rgba(35, 20, 24, 0.03)',
-              boxSizing: 'border-box'
-            }}
-          >
-            <div 
-              className="kpi-icon-wrap w-11 h-11 rounded-full bg-[#EFE7DC] text-[#991B1B] flex items-center justify-center shrink-0"
-              style={{
-                width: '44px',
-                height: '44px',
-                borderRadius: '50%',
-                backgroundColor: '#EFE7DC',
-                color: '#991B1B',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                flexShrink: 0
-              }}
-            >
-              <Keyboard size={20} color="#991B1B" />
-            </div>
-            <div className="kpi-info-col" style={{ display: 'flex', flexDirection: 'column' }}>
-              <span 
-                className="kpi-label-text font-sans text-[10px] font-semibold uppercase tracking-[0.14em] text-[#8A7B7E]"
-                style={{
-                  fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
-                  fontSize: '10px',
-                  fontWeight: 600,
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.14em',
-                  color: '#8A7B7E'
-                }}
-              >
-                Total Typing Tests
-              </span>
-              <div 
-                className="kpi-val-number font-sans font-bold text-2xl sm:text-[1.75rem] tracking-[-0.02em] leading-none text-[#231418] tabular-nums mt-1"
-                style={{
-                  fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
-                  fontSize: 'clamp(1.5rem, 2vw, 1.75rem)',
-                  fontWeight: 700,
-                  letterSpacing: '-0.02em',
-                  lineHeight: 1,
-                  color: '#231418',
-                  fontVariantNumeric: 'tabular-nums',
-                  marginTop: '4px'
-                }}
-              >
-                {backendStats?.totalTypingTests ?? typingTests.length} Tests
-              </div>
-              <span 
-                className="kpi-trend font-sans text-xs font-medium text-[#594A4D] mt-1.5"
-                style={{
-                  fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
-                  fontSize: '12px',
-                  fontWeight: 500,
-                  color: '#594A4D',
-                  marginTop: '6px'
-                }}
-              >
-                {typingTests.map(t => (t.language && t.language.includes('Hindi')) ? 'Hindi' : 'English').filter((v, i, a) => a.indexOf(v) === i).join(' & ')} Practice Sets
-              </span>
-            </div>
-          </div>
+            <Menu size={16} />
+            <span>Menu</span>
+          </button>
+          <span style={{ fontSize: '13px', fontWeight: 700, color: '#231418' }}>Director Console</span>
         </div>
 
-        {/* Tab Controls */}
-        <div className="admin-tabs-nav-bar">
-          {[
-            { id: 'overview', label: 'Candidates', Icon: LayoutDashboard, badge: students.length, mono: false },
-            { id: 'classes', label: 'Live Classes', Icon: Video, badge: onlineClasses.filter(c => c.isLive).length > 0 ? `${onlineClasses.filter(c => c.isLive).length} Live` : onlineClasses.length, mono: true },
-            { id: 'courses', label: 'Courses', Icon: GraduationCap, badge: coursesList.length, mono: true },
-            { id: 'tests', label: 'Test Vault', Icon: Headphones, badge: tests.length + typingTests.length, mono: false },
-            { id: 'finance', label: 'Transactions', Icon: CreditCard, badge: 'UPI', mono: false },
-            { id: 'announcements', label: 'Notices & Diplomas', Icon: Bell, badge: 'Govt', mono: false }
-          ].map((tab) => {
-            const TabIcon = tab.Icon;
-            const isActive = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                className={`admin-nav-tab ${isActive ? 'active' : ''}`}
-                onClick={() => setActiveTab(tab.id)}
-              >
-                {isActive && (
-                  <motion.span
-                    layoutId="admin-nav-active-pill"
-                    transition={{ type: 'spring', stiffness: 450, damping: 34 }}
-                    style={{
-                      position: 'absolute',
-                      inset: 0,
-                      borderRadius: '10px',
-                      backgroundColor: '#FFFFFF',
-                      border: '1px solid #E0D5C7',
-                      boxShadow: '0 2px 8px rgba(35, 20, 24, 0.05)',
-                      zIndex: 0
-                    }}
-                  />
-                )}
-                <TabIcon size={15} style={{ position: 'relative', zIndex: 1 }} />
-                <span style={{ position: 'relative', zIndex: 1 }}>{tab.label}</span>
-                <span className={`admin-tab-count-pill${tab.mono ? ' font-mono' : ''}`} style={{ position: 'relative', zIndex: 1 }}>
-                  {tab.badge}
-                </span>
-              </button>
-            );
-          })}
+        {/* Editorial Section Masthead + Inline Telemetry Strip */}
+        <div
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'flex-end',
+            justifyContent: 'space-between',
+            gap: '16px',
+            marginBottom: '22px',
+            paddingBottom: '18px',
+            borderBottom: '1px solid #E8DFD3'
+          }}
+        >
+          <div style={{ minWidth: 0 }}>
+            <div style={{ fontSize: '10.5px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.16em', color: '#991B1B', marginBottom: '4px' }}>
+              {sectionMeta.eyebrow}
+            </div>
+            <h1
+              style={{
+                fontFamily: "'Instrument Serif', Georgia, serif",
+                fontSize: 'clamp(1.85rem, 2.8vw, 2.35rem)',
+                fontWeight: 400,
+                lineHeight: 1.08,
+                letterSpacing: '-0.015em',
+                color: '#231418',
+                margin: '0 0 4px'
+              }}
+            >
+              {sectionMeta.title}
+            </h1>
+            <p style={{ fontSize: '13px', color: '#594A4D', margin: 0 }}>
+              {sectionMeta.subtitle}
+            </p>
+          </div>
+
+          {/* Compact 3-Metric Telemetry Strip */}
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px' }}>
+            <div style={{ backgroundColor: '#FFFFFF', border: '1px solid #E8DFD3', borderRadius: '12px', padding: '8px 14px', display: 'flex', alignItems: 'center', gap: '10px' }}>
+              <Users size={15} color="#991B1B" />
+              <div>
+                <div style={{ fontSize: '10px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#8A7B7E' }}>Students</div>
+                <div className="font-mono" style={{ fontSize: '14px', fontWeight: 700, color: '#231418' }}>
+                  {backendStats?.totalStudents ?? students.length} <span style={{ fontSize: '11px', fontWeight: 500, color: '#1F6B48' }}>({backendStats?.activeSubscriptions ?? students.filter(s => s.status === 'Active' || s.status === 'active').length} active)</span>
+                </div>
+              </div>
+            </div>
+            <div style={{ backgroundColor: '#FFFFFF', border: '1px solid #E8DFD3', borderRadius: '12px', padding: '8px 14px', display: 'flex', alignItems: 'center', gap: '10px' }}>
+              <Headphones size={15} color="#991B1B" />
+              <div>
+                <div style={{ fontSize: '10px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#8A7B7E' }}>Audio Tests</div>
+                <div className="font-mono" style={{ fontSize: '14px', fontWeight: 700, color: '#231418' }}>
+                  {backendStats?.totalAudioTests ?? tests.length}
+                </div>
+              </div>
+            </div>
+            <div style={{ backgroundColor: '#FFFFFF', border: '1px solid #E8DFD3', borderRadius: '12px', padding: '8px 14px', display: 'flex', alignItems: 'center', gap: '10px' }}>
+              <Keyboard size={15} color="#991B1B" />
+              <div>
+                <div style={{ fontSize: '10px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#8A7B7E' }}>Typing Tests</div>
+                <div className="font-mono" style={{ fontSize: '14px', fontWeight: 700, color: '#231418' }}>
+                  {backendStats?.totalTypingTests ?? typingTests.length}
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
 
         <AnimatePresence mode="wait">
