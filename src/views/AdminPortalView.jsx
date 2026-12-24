@@ -2977,25 +2977,83 @@ export default function AdminPortalView({
           <div className="saas-card admin-content-card">
             {/* Vault Type Sub-navigation Toggle */}
             <div style={{ padding: '20px 24px 0 24px' }}>
-              <div className="vault-subnav-toggle" style={{ margin: 0 }}>
-              <button 
-                type="button"
-                className={`vault-subnav-btn ${vaultViewMode === 'audio' ? 'active' : ''}`}
-                onClick={() => setVaultViewMode('audio')}
+              <div
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  padding: '4px',
+                  backgroundColor: '#FAF7F2',
+                  border: '1px solid #E8DFD3',
+                  borderRadius: '9999px'
+                }}
               >
-                <Headphones size={15} />
-                <span>Audio Dictations (Shorthand)</span>
-                <span className="vault-subnav-badge">{tests.length}</span>
-              </button>
-              <button 
-                type="button"
-                className={`vault-subnav-btn typing-active ${vaultViewMode === 'typing' ? 'active' : ''}`}
-                onClick={() => setVaultViewMode('typing')}
-              >
-                <Keyboard size={15} />
-                <span>Typing Exercises (Text Only)</span>
-                <span className="vault-subnav-badge">{typingTests.length}</span>
-              </button>
+                <button
+                  type="button"
+                  onClick={() => setVaultViewMode('audio')}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                    padding: '7px 16px',
+                    borderRadius: '9999px',
+                    border: 'none',
+                    cursor: 'pointer',
+                    fontSize: '12.5px',
+                    fontWeight: 600,
+                    backgroundColor: vaultViewMode === 'audio' ? '#231418' : 'transparent',
+                    color: vaultViewMode === 'audio' ? '#FAF6F0' : '#594A4D',
+                    transition: 'all 0.15s ease'
+                  }}
+                >
+                  <Headphones size={14} />
+                  <span>Audio Dictations (Shorthand)</span>
+                  <span
+                    style={{
+                      fontSize: '11px',
+                      fontWeight: 700,
+                      padding: '1px 8px',
+                      borderRadius: '9999px',
+                      backgroundColor: vaultViewMode === 'audio' ? '#991B1B' : '#EFE7DC',
+                      color: vaultViewMode === 'audio' ? '#FFFFFF' : '#594A4D'
+                    }}
+                  >
+                    {tests.length}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setVaultViewMode('typing')}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                    padding: '7px 16px',
+                    borderRadius: '9999px',
+                    border: 'none',
+                    cursor: 'pointer',
+                    fontSize: '12.5px',
+                    fontWeight: 600,
+                    backgroundColor: vaultViewMode === 'typing' ? '#231418' : 'transparent',
+                    color: vaultViewMode === 'typing' ? '#FAF6F0' : '#594A4D',
+                    transition: 'all 0.15s ease'
+                  }}
+                >
+                  <Keyboard size={14} />
+                  <span>Typing Exercises (Text Only)</span>
+                  <span
+                    style={{
+                      fontSize: '11px',
+                      fontWeight: 700,
+                      padding: '1px 8px',
+                      borderRadius: '9999px',
+                      backgroundColor: vaultViewMode === 'typing' ? '#991B1B' : '#EFE7DC',
+                      color: vaultViewMode === 'typing' ? '#FFFFFF' : '#594A4D'
+                    }}
+                  >
+                    {typingTests.length}
+                  </span>
+                </button>
               </div>
             </div>
 
