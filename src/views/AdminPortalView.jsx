@@ -2028,28 +2028,17 @@ export default function AdminPortalView({
   }
 
   const liveClassCount = onlineClasses.filter((c) => c.isLive).length;
-  const adminNavGroups = [
-    {
-      group: 'Operations',
-      items: [
-        { id: 'overview', label: 'Candidates', Icon: LayoutDashboard, badge: students.length },
-        { id: 'classes', label: 'Live Classes', Icon: Video, badge: liveClassCount > 0 ? `${liveClassCount} Live` : onlineClasses.length }
-      ]
-    },
-    {
-      group: 'Curriculum',
-      items: [
-        { id: 'courses', label: 'Courses', Icon: GraduationCap, badge: coursesList.length },
-        { id: 'tests', label: 'Test Vault', Icon: Headphones, badge: tests.length + typingTests.length }
-      ]
-    },
-    {
-      group: 'Records & Notices',
-      items: [
-        { id: 'finance', label: 'Transactions', Icon: CreditCard, badge: 'UPI' },
-        { id: 'announcements', label: 'Notices & Diplomas', Icon: Bell, badge: 'Govt' }
-      ]
-    }
+  const activeEnrolledCount = backendStats?.activeSubscriptions ?? students.filter((s) => s.status === 'Active' || s.status === 'active').length;
+  const totalStudentsCount = backendStats?.totalStudents ?? students.length;
+  const totalRevenueAmount = backendStats?.totalRevenue ?? transactions.reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
+
+  const adminTabs = [
+    { id: 'overview', label: 'Candidates', Icon: LayoutDashboard, badge: students.length },
+    { id: 'classes', label: 'Live Classes', Icon: Video, badge: liveClassCount > 0 ? `${liveClassCount} Live` : onlineClasses.length },
+    { id: 'courses', label: 'Courses', Icon: GraduationCap, badge: coursesList.length },
+    { id: 'tests', label: 'Test Vault', Icon: Headphones, badge: tests.length + typingTests.length },
+    { id: 'finance', label: 'Transactions', Icon: CreditCard, badge: 'UPI' },
+    { id: 'announcements', label: 'Notices & Diplomas', Icon: Bell, badge: 'Govt' }
   ];
 
   const sectionMeta = {
@@ -2090,298 +2079,328 @@ export default function AdminPortalView({
   };
 
   return (
-    <div className="admin-editorial-shell">
-      {/* Mobile Drawer Backdrop */}
-      {adminMobileNavOpen && (
-        <div
-          className="admin-rail-backdrop"
-          onClick={() => setAdminMobileNavOpen(false)}
-        />
-      )}
-
-      {/* Left Fixed Editorial Navigation Rail */}
-      <aside className={`admin-editorial-rail ${adminMobileNavOpen ? 'open' : ''}`}>
-        {/* Brand Block */}
-        <div style={{ padding: '22px 20px 18px', borderBottom: '1px solid #EFEAE2' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
+    <div style={{ minHeight: '100vh', width: '100%', backgroundColor: '#FBF8F3', color: '#231418' }}>
+      {/* Top Horizontal SaaS Header Chrome (Stripe / Linear Inspired, Warm Editorial Palette) */}
+      <header style={{ backgroundColor: '#FFFFFF', borderBottom: '1px solid #E8DFD3', width: '100%' }}>
+        <div style={{ maxWidth: '1320px', margin: '0 auto', padding: '0 24px', boxSizing: 'border-box' }}>
+          {/* Row 1: Brand Identity & Utility Actions */}
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', height: '62px', borderBottom: '1px solid #F2ECE3' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
               <img
                 src="/assets/logo-big-s.png"
                 alt="Shorthand Plus"
-                style={{ width: '30px', height: '30px', objectFit: 'contain', flexShrink: 0 }}
+                style={{ width: '28px', height: '28px', objectFit: 'contain', flexShrink: 0 }}
                 onError={(e) => {
                   e.currentTarget.style.display = 'none';
                 }}
               />
-              <div style={{ minWidth: 0 }}>
-                <div style={{ fontSize: '13.5px', fontWeight: 800, letterSpacing: '-0.01em', color: '#231418', lineHeight: 1.2 }}>
-                  SHORTHAND PLUS
-                </div>
-                <div style={{ fontSize: '11px', color: '#7A675E', fontWeight: 500 }}>
-                  Director Console
-                </div>
-              </div>
+              <span style={{ fontSize: '14px', fontWeight: 800, letterSpacing: '-0.01em', color: '#231418', whiteSpace: 'nowrap' }}>
+                SHORTHAND PLUS
+              </span>
+              <span style={{ height: '16px', width: '1px', backgroundColor: '#E5DBD0', flexShrink: 0 }} />
+              <span style={{ fontSize: '12.5px', fontWeight: 500, color: '#594A4D', whiteSpace: 'nowrap' }}>
+                Director Console
+              </span>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', backgroundColor: '#FAF7F2', border: '1px solid #E8DFD3', borderRadius: '9999px', padding: '2px 10px', fontSize: '10px', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: '#594A4D', whiteSpace: 'nowrap' }}>
+                <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#1F6B48', display: 'inline-block' }} />
+                <span>Super Admin</span>
+              </span>
             </div>
-            <button
-              type="button"
-              className="admin-rail-close-btn"
-              onClick={() => setAdminMobileNavOpen(false)}
-              aria-label="Close navigation"
-            >
-              <X size={16} />
-            </button>
-          </div>
 
-          <div style={{ marginTop: '12px', display: 'inline-flex', alignItems: 'center', gap: '6px', backgroundColor: '#FAF7F2', border: '1px solid #E8DFD3', borderRadius: '9999px', padding: '3px 10px', fontSize: '10px', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: '#594A4D' }}>
-            <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#1F6B48', display: 'inline-block' }} />
-            <span>Super Admin</span>
-          </div>
-        </div>
-
-        {/* Grouped Vertical Navigation */}
-        <nav style={{ flex: 1, padding: '16px 14px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '18px' }}>
-          {adminNavGroups.map((grp) => (
-            <div key={grp.group}>
-              <div style={{ fontSize: '10px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.14em', color: '#8A7B7E', padding: '0 10px 6px' }}>
-                {grp.group}
-              </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
-                {grp.items.map((item) => {
-                  const ItemIcon = item.Icon;
-                  const isActive = activeTab === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => {
-                        setActiveTab(item.id);
-                        setAdminMobileNavOpen(false);
-                      }}
-                      style={{
-                        position: 'relative',
-                        width: '100%',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        gap: '10px',
-                        padding: '9px 12px',
-                        borderRadius: '11px',
-                        border: 'none',
-                        backgroundColor: 'transparent',
-                        color: isActive ? '#FAF6F0' : '#594A4D',
-                        fontSize: '13px',
-                        fontWeight: isActive ? 600 : 500,
-                        cursor: 'pointer',
-                        textAlign: 'left',
-                        transition: 'color 0.18s ease'
-                      }}
-                    >
-                      {isActive && (
-                        <motion.span
-                          layoutId="admin-rail-active"
-                          transition={{ type: 'spring', stiffness: 450, damping: 34 }}
-                          style={{
-                            position: 'absolute',
-                            inset: 0,
-                            borderRadius: '11px',
-                            backgroundColor: '#231418',
-                            zIndex: 0
-                          }}
-                        />
-                      )}
-                      <span style={{ position: 'relative', zIndex: 1, display: 'inline-flex', alignItems: 'center', gap: '9px', minWidth: 0 }}>
-                        <ItemIcon size={15} style={{ flexShrink: 0 }} />
-                        <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.label}</span>
-                      </span>
-                      <span
-                        className="font-mono"
-                        style={{
-                          position: 'relative',
-                          zIndex: 1,
-                          fontSize: '10.5px',
-                          fontWeight: 700,
-                          padding: '2px 8px',
-                          borderRadius: '9999px',
-                          backgroundColor: isActive ? '#991B1B' : '#EFE7DC',
-                          color: isActive ? '#FFFFFF' : '#594A4D',
-                          flexShrink: 0
-                        }}
-                      >
-                        {item.badge}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          ))}
-        </nav>
-
-        {/* Bottom Utility Dock */}
-        <div style={{ padding: '14px', borderTop: '1px solid #EFEAE2', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-          <button
-            type="button"
-            onClick={() => setCurrentTab('online-classes')}
-            style={{
-              width: '100%',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              padding: '8px 12px',
-              borderRadius: '10px',
-              border: '1px solid #E8DFD3',
-              backgroundColor: '#FAF7F2',
-              color: '#231418',
-              fontSize: '12px',
-              fontWeight: 600,
-              cursor: 'pointer'
-            }}
-          >
-            <span>Candidate Portal</span>
-            <ArrowUpRight size={14} style={{ color: '#7A675E' }} />
-          </button>
-
-          <div style={{ display: 'grid', gridTemplateColumns: onLogout ? '1fr 1fr' : '1fr', gap: '8px' }}>
-            <button
-              type="button"
-              onClick={handleLockConsole}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '6px',
-                padding: '8px 10px',
-                borderRadius: '10px',
-                border: '1px solid #DFD4C6',
-                backgroundColor: '#FFFFFF',
-                color: '#231418',
-                fontSize: '12px',
-                fontWeight: 600,
-                cursor: 'pointer'
-              }}
-            >
-              <Lock size={13} />
-              <span>Lock</span>
-            </button>
-            {onLogout && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
               <button
                 type="button"
-                onClick={onLogout}
+                onClick={() => setCurrentTab('online-classes')}
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: '6px',
-                  padding: '8px 10px',
-                  borderRadius: '10px',
-                  border: '1px solid #991B1B',
-                  backgroundColor: '#991B1B',
-                  color: '#FFFFFF',
+                  gap: '5px',
+                  padding: '6px 12px',
+                  borderRadius: '9999px',
+                  border: '1px solid #E8DFD3',
+                  backgroundColor: '#FAF7F2',
+                  color: '#231418',
                   fontSize: '12px',
                   fontWeight: 600,
-                  cursor: 'pointer'
+                  cursor: 'pointer',
+                  whiteSpace: 'nowrap'
                 }}
               >
-                <LogOut size={13} />
-                <span>Sign Out</span>
+                <span>Candidate Portal</span>
+                <ArrowUpRight size={13} style={{ color: '#7A675E' }} />
               </button>
-            )}
-          </div>
-        </div>
-      </aside>
 
-      {/* Main Editorial Workspace */}
-      <div className="admin-editorial-main">
-        {/* Mobile Top Header */}
-        <div className="admin-mobile-topbar">
-          <button
-            type="button"
-            onClick={() => setAdminMobileNavOpen(true)}
+              <button
+                type="button"
+                onClick={handleLockConsole}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '5px',
+                  padding: '6px 13px',
+                  borderRadius: '9999px',
+                  border: '1px solid #DFD4C6',
+                  backgroundColor: '#FFFFFF',
+                  color: '#231418',
+                  fontSize: '12px',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                  whiteSpace: 'nowrap'
+                }}
+              >
+                <Lock size={13} />
+                <span>Lock</span>
+              </button>
+
+              {onLogout && (
+                <button
+                  type="button"
+                  onClick={onLogout}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '5px',
+                    padding: '6px 14px',
+                    borderRadius: '9999px',
+                    border: '1px solid #231418',
+                    backgroundColor: '#231418',
+                    color: '#FAF6F0',
+                    fontSize: '12px',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                    whiteSpace: 'nowrap'
+                  }}
+                >
+                  <LogOut size={13} />
+                  <span>Sign Out</span>
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Row 2: Horizontal Navigation Bar with Smooth Underline Indicator */}
+          <nav style={{ display: 'flex', alignItems: 'center', gap: '6px', overflowX: 'auto', padding: '8px 0' }}>
+            {adminTabs.map((tab) => {
+              const TabIcon = tab.Icon;
+              const isActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveTab(tab.id)}
+                  style={{
+                    position: 'relative',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                    padding: '8px 14px',
+                    borderRadius: '9999px',
+                    border: 'none',
+                    backgroundColor: 'transparent',
+                    color: isActive ? '#FAF6F0' : '#594A4D',
+                    fontSize: '12.5px',
+                    fontWeight: isActive ? 600 : 500,
+                    cursor: 'pointer',
+                    whiteSpace: 'nowrap',
+                    transition: 'color 0.18s ease',
+                    flexShrink: 0
+                  }}
+                >
+                  {isActive && (
+                    <motion.span
+                      layoutId="admin-top-nav-pill"
+                      transition={{ type: 'spring', stiffness: 450, damping: 34 }}
+                      style={{
+                        position: 'absolute',
+                        inset: 0,
+                        borderRadius: '9999px',
+                        backgroundColor: '#231418',
+                        zIndex: 0
+                      }}
+                    />
+                  )}
+                  <TabIcon size={14} style={{ position: 'relative', zIndex: 1 }} />
+                  <span style={{ position: 'relative', zIndex: 1 }}>{tab.label}</span>
+                  <span
+                    className="font-mono"
+                    style={{
+                      position: 'relative',
+                      zIndex: 1,
+                      fontSize: '10.5px',
+                      fontWeight: 700,
+                      padding: '1px 8px',
+                      borderRadius: '9999px',
+                      backgroundColor: isActive ? '#991B1B' : '#EFE7DC',
+                      color: isActive ? '#FFFFFF' : '#594A4D'
+                    }}
+                  >
+                    {tab.badge}
+                  </span>
+                </button>
+              );
+            })}
+          </nav>
+        </div>
+      </header>
+
+      {/* Main Dashboard Container */}
+      <div style={{ maxWidth: '1320px', margin: '0 auto', padding: '26px 24px 56px', boxSizing: 'border-box' }}>
+        {/* Asymmetrical Bento KPI Grid */}
+        <div className="admin-bento-kpi-grid" style={{ marginBottom: '26px' }}>
+          {/* Bento Card 1 (2-Col Span): Academy Revenue & Enrollment Pulse */}
+          <div
+            className="admin-bento-hero-card"
             style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '8px',
               backgroundColor: '#FFFFFF',
               border: '1px solid #E8DFD3',
-              borderRadius: '10px',
-              padding: '7px 12px',
-              color: '#231418',
-              fontSize: '12.5px',
-              fontWeight: 600,
-              cursor: 'pointer'
+              borderRadius: '18px',
+              padding: '20px 24px',
+              display: 'flex',
+              flexWrap: 'wrap',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '20px',
+              boxShadow: '0 4px 18px rgba(35, 20, 24, 0.03)'
             }}
           >
-            <Menu size={16} />
-            <span>Menu</span>
-          </button>
-          <span style={{ fontSize: '13px', fontWeight: 700, color: '#231418' }}>Director Console</span>
+            <div>
+              <div style={{ fontSize: '10.5px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.14em', color: '#991B1B', marginBottom: '6px' }}>
+                Academy Revenue &amp; Enrollment
+              </div>
+              <div style={{ display: 'flex', alignItems: 'baseline', gap: '14px', flexWrap: 'wrap' }}>
+                <span className="font-mono" style={{ fontSize: '2rem', fontWeight: 700, color: '#231418', letterSpacing: '-0.02em', lineHeight: 1 }}>
+                  ₹{Number(totalRevenueAmount || 0).toLocaleString('en-IN')}
+                </span>
+                <span style={{ fontSize: '12px', fontWeight: 600, color: '#1F6B48', backgroundColor: '#EBF5EF', border: '1px solid #CBE3D4', borderRadius: '9999px', padding: '3px 10px' }}>
+                  {activeEnrolledCount} Active / {totalStudentsCount} Students
+                </span>
+              </div>
+              <p style={{ fontSize: '12.5px', color: '#594A4D', margin: '8px 0 0' }}>
+                Real-time SQLite ledger across passes, courses, and candidate assessments.
+              </p>
+            </div>
+
+            {/* Subtle Editorial Mini-Bars + Quick Action */}
+            <div style={{ display: 'flex', alignItems: 'flex-end', gap: '16px' }}>
+              <div style={{ display: 'flex', alignItems: 'flex-end', gap: '5px', height: '44px', padding: '0 4px' }} aria-hidden="true">
+                {[38, 56, 48, 72, 64, 88, 100].map((h, i) => (
+                  <span
+                    key={i}
+                    style={{
+                      width: '7px',
+                      height: `${h}%`,
+                      borderRadius: '4px',
+                      backgroundColor: i === 6 ? '#991B1B' : i >= 4 ? '#231418' : '#E8DFD3'
+                    }}
+                  />
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveTab('finance')}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  padding: '8px 14px',
+                  borderRadius: '9999px',
+                  border: '1px solid #DFD4C6',
+                  backgroundColor: '#FAF7F2',
+                  color: '#231418',
+                  fontSize: '12px',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                  whiteSpace: 'nowrap'
+                }}
+              >
+                <span>Ledger</span>
+                <ArrowRight size={13} />
+              </button>
+            </div>
+          </div>
+
+          {/* Bento Card 2: Live Classroom Pulse */}
+          <div
+            className="admin-kpi-card"
+            onClick={() => setActiveTab('classes')}
+            style={{
+              backgroundColor: '#FFFFFF',
+              border: '1px solid #E8DFD3',
+              borderRadius: '18px',
+              padding: '20px',
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'space-between',
+              cursor: 'pointer',
+              boxShadow: '0 4px 18px rgba(35, 20, 24, 0.03)'
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <span style={{ fontSize: '10.5px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.12em', color: '#8A7B7E' }}>
+                Live Classes
+              </span>
+              <span style={{ width: '32px', height: '32px', borderRadius: '50%', backgroundColor: '#EFE7DC', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
+                <Video size={15} color="#991B1B" />
+              </span>
+            </div>
+            <div style={{ marginTop: '10px' }}>
+              <div className="font-mono" style={{ fontSize: '1.65rem', fontWeight: 700, color: '#231418', lineHeight: 1.1 }}>
+                {onlineClasses.length} Batches
+              </div>
+              <div style={{ fontSize: '12px', fontWeight: 600, color: liveClassCount > 0 ? '#991B1B' : '#594A4D', marginTop: '4px' }}>
+                {liveClassCount > 0 ? `${liveClassCount} Live on Google Meet` : 'All scheduled'}
+              </div>
+            </div>
+          </div>
+
+          {/* Bento Card 3: Assessment Bank */}
+          <div
+            className="admin-kpi-card"
+            onClick={() => setActiveTab('tests')}
+            style={{
+              backgroundColor: '#FFFFFF',
+              border: '1px solid #E8DFD3',
+              borderRadius: '18px',
+              padding: '20px',
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'space-between',
+              cursor: 'pointer',
+              boxShadow: '0 4px 18px rgba(35, 20, 24, 0.03)'
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <span style={{ fontSize: '10.5px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.12em', color: '#8A7B7E' }}>
+                Assessment Bank
+              </span>
+              <span style={{ width: '32px', height: '32px', borderRadius: '50%', backgroundColor: '#EFE7DC', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
+                <Headphones size={15} color="#991B1B" />
+              </span>
+            </div>
+            <div style={{ marginTop: '10px' }}>
+              <div className="font-mono" style={{ fontSize: '1.65rem', fontWeight: 700, color: '#231418', lineHeight: 1.1 }}>
+                {(backendStats?.totalAudioTests ?? tests.length) + (backendStats?.totalTypingTests ?? typingTests.length)} Tests
+              </div>
+              <div style={{ fontSize: '12px', fontWeight: 500, color: '#594A4D', marginTop: '4px' }}>
+                {backendStats?.totalAudioTests ?? tests.length} Audio · {backendStats?.totalTypingTests ?? typingTests.length} Typing
+              </div>
+            </div>
+          </div>
         </div>
 
-        {/* Editorial Section Masthead + Inline Telemetry Strip */}
-        <div
-          style={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            alignItems: 'flex-end',
-            justifyContent: 'space-between',
-            gap: '16px',
-            marginBottom: '22px',
-            paddingBottom: '18px',
-            borderBottom: '1px solid #E8DFD3'
-          }}
-        >
-          <div style={{ minWidth: 0 }}>
-            <div style={{ fontSize: '10.5px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.16em', color: '#991B1B', marginBottom: '4px' }}>
+        {/* Active Section Masthead */}
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', gap: '12px', marginBottom: '18px' }}>
+          <div>
+            <div style={{ fontSize: '10.5px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.14em', color: '#991B1B', marginBottom: '2px' }}>
               {sectionMeta.eyebrow}
             </div>
-            <h1
-              style={{
-                fontFamily: "'Instrument Serif', Georgia, serif",
-                fontSize: 'clamp(1.85rem, 2.8vw, 2.35rem)',
-                fontWeight: 400,
-                lineHeight: 1.08,
-                letterSpacing: '-0.015em',
-                color: '#231418',
-                margin: '0 0 4px'
-              }}
-            >
+            <h1 style={{ fontFamily: "'Instrument Serif', Georgia, serif", fontSize: 'clamp(1.75rem, 2.5vw, 2.2rem)', fontWeight: 400, lineHeight: 1.1, color: '#231418', margin: 0 }}>
               {sectionMeta.title}
             </h1>
-            <p style={{ fontSize: '13px', color: '#594A4D', margin: 0 }}>
-              {sectionMeta.subtitle}
-            </p>
           </div>
-
-          {/* Compact 3-Metric Telemetry Strip */}
-          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px' }}>
-            <div style={{ backgroundColor: '#FFFFFF', border: '1px solid #E8DFD3', borderRadius: '12px', padding: '8px 14px', display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <Users size={15} color="#991B1B" />
-              <div>
-                <div style={{ fontSize: '10px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#8A7B7E' }}>Students</div>
-                <div className="font-mono" style={{ fontSize: '14px', fontWeight: 700, color: '#231418' }}>
-                  {backendStats?.totalStudents ?? students.length} <span style={{ fontSize: '11px', fontWeight: 500, color: '#1F6B48' }}>({backendStats?.activeSubscriptions ?? students.filter(s => s.status === 'Active' || s.status === 'active').length} active)</span>
-                </div>
-              </div>
-            </div>
-            <div style={{ backgroundColor: '#FFFFFF', border: '1px solid #E8DFD3', borderRadius: '12px', padding: '8px 14px', display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <Headphones size={15} color="#991B1B" />
-              <div>
-                <div style={{ fontSize: '10px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#8A7B7E' }}>Audio Tests</div>
-                <div className="font-mono" style={{ fontSize: '14px', fontWeight: 700, color: '#231418' }}>
-                  {backendStats?.totalAudioTests ?? tests.length}
-                </div>
-              </div>
-            </div>
-            <div style={{ backgroundColor: '#FFFFFF', border: '1px solid #E8DFD3', borderRadius: '12px', padding: '8px 14px', display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <Keyboard size={15} color="#991B1B" />
-              <div>
-                <div style={{ fontSize: '10px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#8A7B7E' }}>Typing Tests</div>
-                <div className="font-mono" style={{ fontSize: '14px', fontWeight: 700, color: '#231418' }}>
-                  {backendStats?.totalTypingTests ?? typingTests.length}
-                </div>
-              </div>
-            </div>
-          </div>
+          <p style={{ fontSize: '13px', color: '#594A4D', margin: 0 }}>
+            {sectionMeta.subtitle}
+          </p>
         </div>
 
         <AnimatePresence mode="wait">
