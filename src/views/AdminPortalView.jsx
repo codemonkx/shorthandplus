@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
+import { motion } from 'framer-motion';
 import { 
   Users, 
   Headphones, 
@@ -2992,6 +2993,7 @@ export default function AdminPortalView({
                   type="button"
                   onClick={() => setVaultViewMode('audio')}
                   style={{
+                    position: 'relative',
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: '8px',
@@ -3001,21 +3003,37 @@ export default function AdminPortalView({
                     cursor: 'pointer',
                     fontSize: '12.5px',
                     fontWeight: 600,
-                    backgroundColor: vaultViewMode === 'audio' ? '#231418' : 'transparent',
+                    backgroundColor: 'transparent',
                     color: vaultViewMode === 'audio' ? '#FAF6F0' : '#594A4D',
-                    transition: 'all 0.15s ease'
+                    transition: 'color 0.2s ease'
                   }}
                 >
-                  <Headphones size={14} />
-                  <span>Audio Dictations (Shorthand)</span>
+                  {vaultViewMode === 'audio' && (
+                    <motion.span
+                      layoutId="vault-subnav-active-pill"
+                      transition={{ type: 'spring', stiffness: 450, damping: 34 }}
+                      style={{
+                        position: 'absolute',
+                        inset: 0,
+                        borderRadius: '9999px',
+                        backgroundColor: '#231418',
+                        zIndex: 0
+                      }}
+                    />
+                  )}
+                  <Headphones size={14} style={{ position: 'relative', zIndex: 1 }} />
+                  <span style={{ position: 'relative', zIndex: 1 }}>Audio Dictations (Shorthand)</span>
                   <span
                     style={{
+                      position: 'relative',
+                      zIndex: 1,
                       fontSize: '11px',
                       fontWeight: 700,
                       padding: '1px 8px',
                       borderRadius: '9999px',
                       backgroundColor: vaultViewMode === 'audio' ? '#991B1B' : '#EFE7DC',
-                      color: vaultViewMode === 'audio' ? '#FFFFFF' : '#594A4D'
+                      color: vaultViewMode === 'audio' ? '#FFFFFF' : '#594A4D',
+                      transition: 'background-color 0.2s ease, color 0.2s ease'
                     }}
                   >
                     {tests.length}
@@ -3025,6 +3043,7 @@ export default function AdminPortalView({
                   type="button"
                   onClick={() => setVaultViewMode('typing')}
                   style={{
+                    position: 'relative',
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: '8px',
@@ -3034,21 +3053,37 @@ export default function AdminPortalView({
                     cursor: 'pointer',
                     fontSize: '12.5px',
                     fontWeight: 600,
-                    backgroundColor: vaultViewMode === 'typing' ? '#231418' : 'transparent',
+                    backgroundColor: 'transparent',
                     color: vaultViewMode === 'typing' ? '#FAF6F0' : '#594A4D',
-                    transition: 'all 0.15s ease'
+                    transition: 'color 0.2s ease'
                   }}
                 >
-                  <Keyboard size={14} />
-                  <span>Typing Exercises (Text Only)</span>
+                  {vaultViewMode === 'typing' && (
+                    <motion.span
+                      layoutId="vault-subnav-active-pill"
+                      transition={{ type: 'spring', stiffness: 450, damping: 34 }}
+                      style={{
+                        position: 'absolute',
+                        inset: 0,
+                        borderRadius: '9999px',
+                        backgroundColor: '#231418',
+                        zIndex: 0
+                      }}
+                    />
+                  )}
+                  <Keyboard size={14} style={{ position: 'relative', zIndex: 1 }} />
+                  <span style={{ position: 'relative', zIndex: 1 }}>Typing Exercises (Text Only)</span>
                   <span
                     style={{
+                      position: 'relative',
+                      zIndex: 1,
                       fontSize: '11px',
                       fontWeight: 700,
                       padding: '1px 8px',
                       borderRadius: '9999px',
                       backgroundColor: vaultViewMode === 'typing' ? '#991B1B' : '#EFE7DC',
-                      color: vaultViewMode === 'typing' ? '#FFFFFF' : '#594A4D'
+                      color: vaultViewMode === 'typing' ? '#FFFFFF' : '#594A4D',
+                      transition: 'background-color 0.2s ease, color 0.2s ease'
                     }}
                   >
                     {typingTests.length}
