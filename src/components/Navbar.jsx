@@ -308,7 +308,7 @@ export default function Navbar({
               >
                 {user.name ? user.name.charAt(0).toUpperCase() : 'U'}
               </div>
-              <span>{user.name ? user.name.split(' ')[0] : 'Account'}</span>
+              <span className="sp-nav-user-name">{user.name ? user.name.split(' ')[0] : 'Account'}</span>
               <ChevronDown size={12} style={{ transition: 'transform 0.2s', transform: userDropdownOpen ? 'rotate(180deg)' : 'none' }} />
             </motion.button>
 

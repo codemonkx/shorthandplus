@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
+import { withAuthToken } from '../services/api';
 import { 
   PenTool, 
   Eraser, 
@@ -545,7 +546,7 @@ export default function ShorthandCanvas({
 
         <audio
           ref={audioRef}
-          src={audioUrl}
+          src={withAuthToken(audioUrl)}
           onTimeUpdate={(e) => {
             setAudioCurrentTime(e.target.currentTime);
             if (e.target.duration && !isNaN(e.target.duration)) {

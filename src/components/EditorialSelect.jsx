@@ -11,6 +11,7 @@ export default function EditorialSelect({
   disabled = false,
   menuMinWidth = '185px',
   placement = 'down',
+  align = 'left',
   id
 }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -98,12 +99,12 @@ export default function EditorialSelect({
 
       {isOpen && (
         <div
-          className="editorial-select-menu"
+          className={`editorial-select-menu ${align === 'right' ? 'is-align-right' : ''}`}
           role="listbox"
           style={{
             minWidth: menuMinWidth,
             ...(placement === 'up'
-              ? { top: 'auto', bottom: '100%', marginTop: 0, marginBottom: '6px' }
+              ? { top: 'auto', bottom: '100%', marginTop: 0, marginBottom: '8px' }
               : {})
           }}
         >

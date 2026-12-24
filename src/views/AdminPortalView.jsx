@@ -28,7 +28,9 @@ import {
   Eye, 
   Check, 
   X, 
-  Menu,
+  Menu, 
+  PanelLeftClose,
+  PanelLeftOpen,
   XCircle,
   Lock, 
   Key, 
@@ -71,7 +73,7 @@ import EditorialDatePicker from '../components/EditorialDatePicker';
 import { showEditorialToast } from '../components/EditorialToast';
 import { showEditorialConfirm } from '../components/EditorialConfirmModal';
 import { STENO_TESTS, TYPING_TESTS, PRICING_PLANS, INITIAL_ACADEMY_COURSES } from '../data/mockData';
-import api, { setToken } from '../services/api';
+import api, { setToken, withAuthToken } from '../services/api';
 import confetti from 'canvas-confetti';
 
 const GoogleIcon = () => (
@@ -185,6 +187,8 @@ export default function AdminPortalView({
   const [passcodeError, setPasscodeError] = useState('');
   const [isVerifying, setIsVerifying] = useState(false);
   const [adminMobileNavOpen, setAdminMobileNavOpen] = useState(false);
+  const [selectedCandidate, setSelectedCandidate] = useState(null);
+  const candidateSearchRef = useRef(null);
 
   // Google Sign-In state for Admin clearance
   const [showGoogleChooser, setShowGoogleChooser] = useState(false);
@@ -279,11 +283,37 @@ export default function AdminPortalView({
   const [activeTab, setActiveTab] = useState(() => {
     try {
       const params = new URLSearchParams(window.location.search);
-      return params.get('adminTab') || 'overview';
+      const tabParam = params.get('adminTab');
+      return tabParam && tabParam !== 'overview' ? tabParam : 'candidates';
     } catch {
-      return 'overview';
+      return 'candidates';
     }
-  }); // 'overview' | 'students' | 'tests' | 'finance' | 'announcements'
+  }); // 'candidates' | 'classes' | 'courses' | 'tests' | 'finance' | 'announcements'
+
+  useEffect(() => {
+    function handleAdminHotkeys(e) {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setActiveTab('candidates');
+        setTimeout(() => {
+          candidateSearchRef.current?.focus();
+        }, 40);
+      } else if (e.key === 'Escape') {
+        setSelectedCandidate(null);
+      }
+    }
+    window.addEventListener('keydown', handleAdminHotkeys);
+    return () => window.removeEventListener('keydown', handleAdminHotkeys);
+  }, []);
+
+  useEffect(() => {
+    if (!selectedCandidate) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [selectedCandidate]);
   const [students, setStudents] = useState([]);
   const [backendStats, setBackendStats] = useState(null);
   const [localTransactions, setLocalTransactions] = useState([]);
@@ -2031,380 +2061,147 @@ export default function AdminPortalView({
   const activeEnrolledCount = backendStats?.activeSubscriptions ?? students.filter((s) => s.status === 'Active' || s.status === 'active').length;
   const totalStudentsCount = backendStats?.totalStudents ?? students.length;
   const totalRevenueAmount = backendStats?.totalRevenue ?? transactions.reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
+  const audioTestCount = backendStats?.totalAudioTests ?? tests.length;
+  const typingTestCount = backendStats?.totalTypingTests ?? typingTests.length;
+  const enrollmentPct = totalStudentsCount > 0 ? Math.min(100, Math.round((activeEnrolledCount / totalStudentsCount) * 100)) : 0;
 
-  const adminTabs = [
-    { id: 'overview', label: 'Candidates', Icon: LayoutDashboard, badge: students.length },
-    { id: 'classes', label: 'Live Classes', Icon: Video, badge: liveClassCount > 0 ? `${liveClassCount} Live` : onlineClasses.length },
-    { id: 'courses', label: 'Courses', Icon: GraduationCap, badge: coursesList.length },
-    { id: 'tests', label: 'Test Vault', Icon: Headphones, badge: tests.length + typingTests.length },
-    { id: 'finance', label: 'Transactions', Icon: CreditCard, badge: 'UPI' },
-    { id: 'announcements', label: 'Notices & Diplomas', Icon: Bell, badge: 'Govt' }
+  const dockTabs = [
+    { id: 'candidates', label: 'Candidates', Icon: Users },
+    { id: 'classes', label: 'Live', Icon: Video, hasLiveDot: liveClassCount > 0 },
+    { id: 'courses', label: 'Courses', Icon: GraduationCap },
+    { id: 'tests', label: 'Vault', Icon: Headphones },
+    { id: 'finance', label: 'Ledger', Icon: CreditCard },
+    { id: 'announcements', label: 'Notices', Icon: Bell }
   ];
 
-  const sectionMeta = {
-    overview: {
-      eyebrow: 'Operations · Candidate Registry',
-      title: 'Candidate Registry.',
-      subtitle: 'Manage enrolled stenography & typing aspirants, active passes, and scorecards.'
-    },
-    classes: {
-      eyebrow: 'Operations · Broadcast Studio',
-      title: 'Live Classroom Studio.',
-      subtitle: 'Schedule Google Meet batches, toggle live broadcasts, and manage daily links.'
-    },
-    courses: {
-      eyebrow: 'Curriculum · Academy Programs',
-      title: 'Courses & Batches.',
-      subtitle: 'Publish and edit courses, fees, and syllabi synced live to /courses.'
-    },
-    tests: {
-      eyebrow: 'Curriculum · Exam Engine',
-      title: 'Dictation & Typing Vault.',
-      subtitle: 'Curate shorthand audio dictations, transcripts, and typing speed drills.'
-    },
-    finance: {
-      eyebrow: 'Records · Revenue & UPI',
-      title: 'Financial Ledger.',
-      subtitle: 'Track pass activations, Razorpay orders, and verified student transactions.'
-    },
-    announcements: {
-      eyebrow: 'Notices · Govt & Diplomas',
-      title: 'Recruitment & Diplomas.',
-      subtitle: 'Broadcast official exam alerts and issue student DCA, ADCA & speed certificates.'
-    }
-  }[activeTab] || {
-    eyebrow: 'Director Console',
-    title: 'Admin Workspace.',
-    subtitle: 'Manage academy operations.'
-  };
-
   return (
-    <div style={{ minHeight: '100vh', width: '100%', backgroundColor: '#FBF8F3', color: '#231418' }}>
-      {/* Top Horizontal SaaS Header Chrome (Stripe / Linear Inspired, Warm Editorial Palette) */}
-      <header style={{ backgroundColor: '#FFFFFF', borderBottom: '1px solid #E8DFD3', width: '100%' }}>
-        <div style={{ maxWidth: '1320px', margin: '0 auto', padding: '0 24px', boxSizing: 'border-box' }}>
-          {/* Row 1: Brand Identity & Utility Actions */}
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', height: '62px', borderBottom: '1px solid #F2ECE3' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
-              <img
-                src="/assets/logo-big-s.png"
-                alt="Shorthand Plus"
-                style={{ width: '28px', height: '28px', objectFit: 'contain', flexShrink: 0 }}
-                onError={(e) => {
-                  e.currentTarget.style.display = 'none';
-                }}
-              />
-              <span style={{ fontSize: '14px', fontWeight: 800, letterSpacing: '-0.01em', color: '#231418', whiteSpace: 'nowrap' }}>
+    <div className="midnight-console">
+      {/* Sticky Frosted Warm-Cream Top Bar */}
+      <header className="mc-topbar">
+        <div className="mc-topbar-inner">
+          {/* Left: Exact Shorthand Plus Logo Mark + Title */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexShrink: 0 }}>
+            <img
+              src="/assets/logo-big-s.png"
+              alt="Shorthand Plus"
+              style={{
+                width: '32px',
+                height: '32px',
+                objectFit: 'contain',
+                flexShrink: 0,
+                display: 'block'
+              }}
+            />
+            <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px' }}>
+              <span className="mc-brand-title" style={{ fontSize: '14px', fontWeight: 800, color: '#231418', letterSpacing: '-0.02em', textTransform: 'uppercase', whiteSpace: 'nowrap' }}>
                 SHORTHAND PLUS
               </span>
-              <span style={{ height: '16px', width: '1px', backgroundColor: '#E5DBD0', flexShrink: 0 }} />
-              <span style={{ fontSize: '12.5px', fontWeight: 500, color: '#594A4D', whiteSpace: 'nowrap' }}>
-                Director Console
+              <span className="mc-hide-sm" style={{ fontSize: '11px', fontWeight: 600, color: '#8A7B7E', letterSpacing: '0.08em', textTransform: 'uppercase', whiteSpace: 'nowrap' }}>
+                Director
               </span>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', backgroundColor: '#FAF7F2', border: '1px solid #E8DFD3', borderRadius: '9999px', padding: '2px 10px', fontSize: '10px', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: '#594A4D', whiteSpace: 'nowrap' }}>
-                <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#1F6B48', display: 'inline-block' }} />
-                <span>Super Admin</span>
-              </span>
-            </div>
-
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
-              <button
-                type="button"
-                onClick={() => setCurrentTab('online-classes')}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '5px',
-                  padding: '6px 12px',
-                  borderRadius: '9999px',
-                  border: '1px solid #E8DFD3',
-                  backgroundColor: '#FAF7F2',
-                  color: '#231418',
-                  fontSize: '12px',
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                  whiteSpace: 'nowrap'
-                }}
-              >
-                <span>Candidate Portal</span>
-                <ArrowUpRight size={13} style={{ color: '#7A675E' }} />
-              </button>
-
-              <button
-                type="button"
-                onClick={handleLockConsole}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '5px',
-                  padding: '6px 13px',
-                  borderRadius: '9999px',
-                  border: '1px solid #DFD4C6',
-                  backgroundColor: '#FFFFFF',
-                  color: '#231418',
-                  fontSize: '12px',
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                  whiteSpace: 'nowrap'
-                }}
-              >
-                <Lock size={13} />
-                <span>Lock</span>
-              </button>
-
-              {onLogout && (
-                <button
-                  type="button"
-                  onClick={onLogout}
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '5px',
-                    padding: '6px 14px',
-                    borderRadius: '9999px',
-                    border: '1px solid #231418',
-                    backgroundColor: '#231418',
-                    color: '#FAF6F0',
-                    fontSize: '12px',
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                    whiteSpace: 'nowrap'
-                  }}
-                >
-                  <LogOut size={13} />
-                  <span>Sign Out</span>
-                </button>
-              )}
             </div>
           </div>
 
-          {/* Row 2: Horizontal Navigation Bar with Smooth Underline Indicator */}
-          <nav style={{ display: 'flex', alignItems: 'center', gap: '6px', overflowX: 'auto', padding: '8px 0' }}>
-            {adminTabs.map((tab) => {
-              const TabIcon = tab.Icon;
-              const isActive = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setActiveTab(tab.id)}
-                  style={{
-                    position: 'relative',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '8px',
-                    padding: '8px 14px',
-                    borderRadius: '9999px',
-                    border: 'none',
-                    backgroundColor: 'transparent',
-                    color: isActive ? '#FAF6F0' : '#594A4D',
-                    fontSize: '12.5px',
-                    fontWeight: isActive ? 600 : 500,
-                    cursor: 'pointer',
-                    whiteSpace: 'nowrap',
-                    transition: 'color 0.18s ease',
-                    flexShrink: 0
-                  }}
-                >
-                  {isActive && (
-                    <motion.span
-                      layoutId="admin-top-nav-pill"
-                      transition={{ type: 'spring', stiffness: 450, damping: 34 }}
-                      style={{
-                        position: 'absolute',
-                        inset: 0,
-                        borderRadius: '9999px',
-                        backgroundColor: '#231418',
-                        zIndex: 0
-                      }}
-                    />
-                  )}
-                  <TabIcon size={14} style={{ position: 'relative', zIndex: 1 }} />
-                  <span style={{ position: 'relative', zIndex: 1 }}>{tab.label}</span>
-                  <span
-                    className="font-mono"
-                    style={{
-                      position: 'relative',
-                      zIndex: 1,
-                      fontSize: '10.5px',
-                      fontWeight: 700,
-                      padding: '1px 8px',
-                      borderRadius: '9999px',
-                      backgroundColor: isActive ? '#991B1B' : '#EFE7DC',
-                      color: isActive ? '#FFFFFF' : '#594A4D'
-                    }}
+          {/* Center: Floating Pill Dock */}
+          <nav className="mc-topbar-dock-wrap" aria-label="Admin sections">
+            <div className="mc-dock">
+              {dockTabs.map((tab) => {
+                const TabIcon = tab.Icon;
+                const isActive = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`mc-dock-btn ${isActive ? 'is-active' : ''}`}
                   >
-                    {tab.badge}
-                  </span>
-                </button>
-              );
-            })}
+                    <TabIcon size={14} style={{ color: isActive ? '#991B1B' : '#8A7B7E', flexShrink: 0 }} />
+                    <span>{tab.label}</span>
+                    {tab.hasLiveDot && <span className="mc-pulse-dot" />}
+                  </button>
+                );
+              })}
+            </div>
           </nav>
+
+          {/* Right: Compact Utility Cluster */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
+            <button
+              type="button"
+              className="mc-icon-btn"
+              onClick={() => {
+                setActiveTab('candidates');
+                setTimeout(() => candidateSearchRef.current?.focus(), 40);
+              }}
+              title="Quick search candidates (⌘K / Ctrl+K)"
+              aria-label="Quick search candidates"
+            >
+              <Search size={14} />
+            </button>
+
+            <button
+              type="button"
+              className="mc-btn-ghost"
+              onClick={() => setCurrentTab('online-classes')}
+              title="Open Student Portal"
+            >
+              <span className="mc-hide-sm">Portal</span>
+              <ArrowUpRight size={13} />
+            </button>
+
+            <button
+              type="button"
+              className="mc-icon-btn"
+              onClick={handleLockConsole}
+              title="Lock Director Console"
+              aria-label="Lock Director Console"
+            >
+              <Lock size={14} />
+            </button>
+
+            {onLogout && (
+              <button
+                type="button"
+                className="mc-btn-rose"
+                onClick={onLogout}
+                title="Sign Out"
+                style={{ padding: '7px 12px' }}
+              >
+                <LogOut size={13} />
+                <span className="mc-hide-sm">Sign Out</span>
+              </button>
+            )}
+          </div>
         </div>
       </header>
 
-      {/* Main Dashboard Container */}
-      <div style={{ maxWidth: '1320px', margin: '0 auto', padding: '26px 24px 56px', boxSizing: 'border-box' }}>
-        {/* Asymmetrical Bento KPI Grid */}
-        <div className="admin-bento-kpi-grid" style={{ marginBottom: '26px' }}>
-          {/* Bento Card 1 (2-Col Span): Academy Revenue & Enrollment Pulse */}
-          <div
-            className="admin-bento-hero-card"
-            style={{
-              backgroundColor: '#FFFFFF',
-              border: '1px solid #E8DFD3',
-              borderRadius: '18px',
-              padding: '20px 24px',
-              display: 'flex',
-              flexWrap: 'wrap',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: '20px',
-              boxShadow: '0 4px 18px rgba(35, 20, 24, 0.03)'
-            }}
-          >
-            <div>
-              <div style={{ fontSize: '10.5px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.14em', color: '#991B1B', marginBottom: '6px' }}>
-                Academy Revenue &amp; Enrollment
-              </div>
-              <div style={{ display: 'flex', alignItems: 'baseline', gap: '14px', flexWrap: 'wrap' }}>
-                <span className="font-mono" style={{ fontSize: '2rem', fontWeight: 700, color: '#231418', letterSpacing: '-0.02em', lineHeight: 1 }}>
-                  ₹{Number(totalRevenueAmount || 0).toLocaleString('en-IN')}
-                </span>
-                <span style={{ fontSize: '12px', fontWeight: 600, color: '#1F6B48', backgroundColor: '#EBF5EF', border: '1px solid #CBE3D4', borderRadius: '9999px', padding: '3px 10px' }}>
-                  {activeEnrolledCount} Active / {totalStudentsCount} Students
-                </span>
-              </div>
-              <p style={{ fontSize: '12.5px', color: '#594A4D', margin: '8px 0 0' }}>
-                Real-time SQLite ledger across passes, courses, and candidate assessments.
-              </p>
-            </div>
-
-            {/* Subtle Editorial Mini-Bars + Quick Action */}
-            <div style={{ display: 'flex', alignItems: 'flex-end', gap: '16px' }}>
-              <div style={{ display: 'flex', alignItems: 'flex-end', gap: '5px', height: '44px', padding: '0 4px' }} aria-hidden="true">
-                {[38, 56, 48, 72, 64, 88, 100].map((h, i) => (
-                  <span
-                    key={i}
-                    style={{
-                      width: '7px',
-                      height: `${h}%`,
-                      borderRadius: '4px',
-                      backgroundColor: i === 6 ? '#991B1B' : i >= 4 ? '#231418' : '#E8DFD3'
-                    }}
-                  />
-                ))}
-              </div>
+      {/* Mobile / Tablet Horizontally Scrollable Pill Strip */}
+      <div className="mc-mobile-dock-bar">
+        <div className="mc-dock" style={{ flexShrink: 0 }}>
+          {dockTabs.map((tab) => {
+            const TabIcon = tab.Icon;
+            const isActive = activeTab === tab.id;
+            return (
               <button
+                key={`mob-${tab.id}`}
                 type="button"
-                onClick={() => setActiveTab('finance')}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  padding: '8px 14px',
-                  borderRadius: '9999px',
-                  border: '1px solid #DFD4C6',
-                  backgroundColor: '#FAF7F2',
-                  color: '#231418',
-                  fontSize: '12px',
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                  whiteSpace: 'nowrap'
+                onClick={(e) => {
+                  setActiveTab(tab.id);
+                  e.currentTarget.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
                 }}
+                className={`mc-dock-btn ${isActive ? 'is-active' : ''}`}
               >
-                <span>Ledger</span>
-                <ArrowRight size={13} />
+                <TabIcon size={14} style={{ color: isActive ? '#991B1B' : '#8A7B7E', flexShrink: 0 }} />
+                <span>{tab.label}</span>
+                {tab.hasLiveDot && <span className="mc-pulse-dot" />}
               </button>
-            </div>
-          </div>
-
-          {/* Bento Card 2: Live Classroom Pulse */}
-          <div
-            className="admin-bento-stat-card"
-            onClick={() => setActiveTab('classes')}
-            style={{
-              backgroundColor: '#FFFFFF',
-              border: '1px solid #E8DFD3',
-              borderRadius: '18px',
-              padding: '20px 22px',
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'stretch',
-              justifyContent: 'space-between',
-              cursor: 'pointer',
-              boxShadow: '0 4px 18px rgba(35, 20, 24, 0.03)'
-            }}
-          >
-            <div style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
-              <span style={{ fontSize: '10.5px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.12em', color: '#8A7B7E' }}>
-                Live Classes
-              </span>
-              <span style={{ width: '32px', height: '32px', borderRadius: '50%', backgroundColor: '#EFE7DC', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                <Video size={15} color="#991B1B" />
-              </span>
-            </div>
-            <div style={{ marginTop: '14px' }}>
-              <div className="font-mono" style={{ fontSize: '1.65rem', fontWeight: 700, color: '#231418', lineHeight: 1.1 }}>
-                {onlineClasses.length} Batches
-              </div>
-              <div style={{ fontSize: '12px', fontWeight: 600, color: liveClassCount > 0 ? '#991B1B' : '#594A4D', marginTop: '5px' }}>
-                {liveClassCount > 0 ? `${liveClassCount} Live on Google Meet` : 'All scheduled'}
-              </div>
-            </div>
-          </div>
-
-          {/* Bento Card 3: Assessment Bank */}
-          <div
-            className="admin-bento-stat-card"
-            onClick={() => setActiveTab('tests')}
-            style={{
-              backgroundColor: '#FFFFFF',
-              border: '1px solid #E8DFD3',
-              borderRadius: '18px',
-              padding: '20px 22px',
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'stretch',
-              justifyContent: 'space-between',
-              cursor: 'pointer',
-              boxShadow: '0 4px 18px rgba(35, 20, 24, 0.03)'
-            }}
-          >
-            <div style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
-              <span style={{ fontSize: '10.5px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.12em', color: '#8A7B7E' }}>
-                Assessment Bank
-              </span>
-              <span style={{ width: '32px', height: '32px', borderRadius: '50%', backgroundColor: '#EFE7DC', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                <Headphones size={15} color="#991B1B" />
-              </span>
-            </div>
-            <div style={{ marginTop: '14px' }}>
-              <div className="font-mono" style={{ fontSize: '1.65rem', fontWeight: 700, color: '#231418', lineHeight: 1.1 }}>
-                {(backendStats?.totalAudioTests ?? tests.length) + (backendStats?.totalTypingTests ?? typingTests.length)} Tests
-              </div>
-              <div style={{ fontSize: '12px', fontWeight: 500, color: '#594A4D', marginTop: '5px' }}>
-                {backendStats?.totalAudioTests ?? tests.length} Audio · {backendStats?.totalTypingTests ?? typingTests.length} Typing
-              </div>
-            </div>
-          </div>
+            );
+          })}
         </div>
+      </div>
 
-        {/* Active Section Masthead */}
-        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', gap: '12px', marginBottom: '18px' }}>
-          <div>
-            <div style={{ fontSize: '10.5px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.14em', color: '#991B1B', marginBottom: '2px' }}>
-              {sectionMeta.eyebrow}
-            </div>
-            <h1 style={{ fontFamily: "'Instrument Serif', Georgia, serif", fontSize: 'clamp(1.75rem, 2.5vw, 2.2rem)', fontWeight: 400, lineHeight: 1.1, color: '#231418', margin: 0 }}>
-              {sectionMeta.title}
-            </h1>
-          </div>
-          <p style={{ fontSize: '13px', color: '#594A4D', margin: 0 }}>
-            {sectionMeta.subtitle}
-          </p>
-        </div>
-
+      {/* Main Widescreen Studio Canvas */}
+      <main className="mc-canvas">
         <AnimatePresence mode="wait">
           <motion.div
             key={activeTab}
@@ -2413,26 +2210,171 @@ export default function AdminPortalView({
             exit={{ opacity: 0, y: -4 }}
             transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
           >
-        {/* TAB 1: Candidate Registry (Default) */}
-        {activeTab === 'overview' && (
-          <div className="saas-card admin-content-card">
-            <div className="table-header-control-row">
-              <div className="search-filter-pair">
-                <div className="admin-search-box" style={{ borderRadius: '10px' }}>
-                  <Search size={15} style={{ color: '#7A675E', flexShrink: 0 }} />
-                  <input 
+
+        {/* TAB 1: Candidate Registry */}
+        {activeTab === 'candidates' && (
+          <div>
+            {/* Clean Section Header Row */}
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '12px', marginBottom: '18px' }}>
+              <div>
+                <div style={{ display: 'flex', alignItems: 'baseline', gap: '12px', flexWrap: 'wrap' }}>
+                  <h1 style={{ fontSize: '1.5rem', fontWeight: 700, letterSpacing: '-0.025em', color: '#231418', margin: 0, lineHeight: 1.2 }}>
+                    Candidate Registry
+                  </h1>
+                  <span style={{ fontSize: '12.5px', color: '#8A7B7E', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
+                    {totalStudentsCount} total · {activeEnrolledCount} active
+                  </span>
+                </div>
+                <p style={{ fontSize: '13px', color: '#594A4D', margin: '4px 0 0' }}>
+                  Manage enrolled aspirants, active passes, and shorthand scorecards.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                className="mc-btn-primary"
+                onClick={() => {
+                  api.admin.downloadResultsCsv().catch((err) => {
+                    showEditorialToast({
+                      title: 'CSV Export Failed',
+                      message: err.message || 'Please log in as Director to export CSV.',
+                      variant: 'warning'
+                    });
+                  });
+                }}
+                title="Download complete examination results register as CSV"
+              >
+                <Download size={14} />
+                <span>Export CSV</span>
+              </button>
+            </div>
+
+            {/* Open-Canvas Toolbar (Sits Directly on Cream Canvas) */}
+            <div
+              style={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                alignItems: 'flex-end',
+                justifyContent: 'space-between',
+                gap: '16px',
+                borderBottom: '1px solid #E5DBD0'
+              }}
+            >
+              {/* Left: Minimal Underline Tabs (Plain Tabular Counts, Flush Crimson Indicator) */}
+              <div className="mc-filter-tabs">
+                {[
+                  { id: 'All', label: 'All', count: countAll },
+                  { id: 'Active', label: 'Active', count: countActive },
+                  { id: 'Expiring', label: 'Expiring (≤30d)', count: countExpiring },
+                  { id: 'Expired', label: 'Expired', count: countExpired }
+                ].map((tab) => {
+                  const isSelected = statusFilter === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setStatusFilter(tab.id)}
+                      style={{
+                        position: 'relative',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '7px',
+                        padding: '12px 2px',
+                        border: 'none',
+                        borderBottom: isSelected ? '2px solid #991B1B' : '2px solid transparent',
+                        backgroundColor: 'transparent',
+                        color: isSelected ? '#231418' : '#594A4D',
+                        fontSize: '13.5px',
+                        fontWeight: isSelected ? 700 : 500,
+                        cursor: 'pointer',
+                        whiteSpace: 'nowrap',
+                        marginBottom: '-1px'
+                      }}
+                    >
+                      <span>{tab.label}</span>
+                      <span
+                        style={{
+                          fontSize: '12px',
+                          fontWeight: isSelected ? 700 : 500,
+                          fontVariantNumeric: 'tabular-nums',
+                          color: isSelected ? '#991B1B' : '#8A7B7E'
+                        }}
+                      >
+                        {tab.count}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Right: Clean White Search Input + Keycap + All Plans Dropdown */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', paddingBottom: '10px', flexWrap: 'wrap' }}>
+                <div
+                  className="mc-cand-search-wrap"
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                    backgroundColor: '#FFFFFF',
+                    border: '1px solid #DFD4C6',
+                    borderRadius: '10px',
+                    padding: '6px 10px 6px 12px',
+                    minWidth: '275px'
+                  }}
+                >
+                  <Search size={14} style={{ color: '#8A7B7E', flexShrink: 0 }} />
+                  <input
+                    ref={candidateSearchRef}
                     type="text"
-                    placeholder="Search candidate by name, roll no, email, exam..."
+                    className="mc-input"
+                    placeholder="Search name, roll no, exam..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
+                    style={{
+                      border: 'none',
+                      padding: 0,
+                      backgroundColor: 'transparent',
+                      fontSize: '13px',
+                      color: '#231418',
+                      width: '100%'
+                    }}
                   />
-                  {searchQuery && <button onClick={() => setSearchQuery('')} className="clear-btn">×</button>}
+                  {searchQuery ? (
+                    <button
+                      type="button"
+                      onClick={() => setSearchQuery('')}
+                      aria-label="Clear search"
+                      style={{ background: 'none', border: 'none', color: '#8A7B7E', cursor: 'pointer', padding: 0, display: 'inline-flex', flexShrink: 0 }}
+                    >
+                      <X size={13} />
+                    </button>
+                  ) : (
+                    <kbd
+                      className="mc-hide-sm"
+                      style={{
+                        fontSize: '10.5px',
+                        fontWeight: 600,
+                        color: '#8A7B7E',
+                        backgroundColor: '#FAF7F2',
+                        border: '1px solid #E8DFD3',
+                        borderRadius: '5px',
+                        padding: '1px 5px',
+                        fontFamily: 'inherit',
+                        flexShrink: 0
+                      }}
+                    >
+                      ⌘K
+                    </kbd>
+                  )}
                 </div>
+
                 <EditorialSelect
                   value={filterPlan}
                   onChange={(val) => setFilterPlan(val)}
+                  align="right"
+                  menuMinWidth="200px"
                   options={[
-                    { value: 'All', label: 'All Subscription Plans' },
+                    { value: 'All', label: 'All Plans' },
                     { value: '12-Month', label: '12-Month Annual' },
                     { value: '6-Month', label: '6-Month Scholar' },
                     { value: 'Monthly', label: 'Monthly Pass' },
@@ -2440,368 +2382,234 @@ export default function AdminPortalView({
                   ]}
                 />
               </div>
-
-              <div className="admin-header-actions-right" style={{ display: 'flex', gap: '0.65rem' }}>
-                <button
-                  type="button"
-                  onClick={() => {
-                    api.admin.downloadResultsCsv().catch((err) => {
-                      showEditorialToast({
-                        title: 'CSV Export Failed',
-                        message: err.message || 'Please log in as Director to export CSV.',
-                        variant: 'warning'
-                      });
-                    });
-                  }}
-                  className="btn-add-candidate-glow"
-                  style={{ 
-                    backgroundColor: '#231418', 
-                    color: '#FAF6F0', 
-                    border: '1px solid #231418', 
-                    borderRadius: '9999px',
-                    padding: '8px 18px',
-                    fontSize: '12px',
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                    display: 'inline-flex', 
-                    alignItems: 'center', 
-                    gap: '6px',
-                    transition: 'all 0.15s ease'
-                  }}
-                  onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#3A2228'}
-                  onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#231418'}
-                  title="Download complete examination results register as CSV"
-                >
-                  <Download size={14} />
-                  <span>Export Results (CSV)</span>
-                </button>
-              </div>
             </div>
 
-            {/* Quick Status Chips Bar */}
-            <div className="admin-status-chips-bar">
-              <div className="chips-group">
-                <button 
-                  type="button"
-                  className={`status-chip-btn ${statusFilter === 'All' ? 'active' : ''}`}
-                  onClick={() => setStatusFilter('All')}
-                >
-                  <span>All Aspirants</span>
-                  <span className="chip-count">{countAll}</span>
-                </button>
-                <button 
-                  type="button"
-                  className={`status-chip-btn chip-active-state ${statusFilter === 'Active' ? 'active' : ''}`}
-                  onClick={() => setStatusFilter('Active')}
-                >
-                  <span className="chip-dot dot-emerald" />
-                  <span>Active</span>
-                  <span className="chip-count">{countActive}</span>
-                </button>
-                <button 
-                  type="button"
-                  className={`status-chip-btn chip-expiring-state ${statusFilter === 'Expiring' ? 'active' : ''}`}
-                  onClick={() => setStatusFilter('Expiring')}
-                >
-                  <span className="chip-dot dot-amber" />
-                  <span>Expiring Soon (≤30d)</span>
-                  <span className="chip-count">{countExpiring}</span>
-                </button>
-                <button 
-                  type="button"
-                  className={`status-chip-btn chip-expired-state ${statusFilter === 'Expired' ? 'active' : ''}`}
-                  onClick={() => setStatusFilter('Expired')}
-                >
-                  <span className="chip-dot dot-rose" />
-                  <span>Expired / Suspended</span>
-                  <span className="chip-count">{countExpired}</span>
-                </button>
-              </div>
-
-              <div className="filter-result-pill font-mono">
-                <span>Showing <strong>{filteredStudents.length === 0 ? 0 : candidateStartIndex + 1}–{candidateEndIndex}</strong> of <strong>{filteredStudents.length}</strong> Candidates</span>
-              </div>
+            {/* Bare Column Labels (Desktop lg+) */}
+            <div className="mc-cand-grid mc-cand-labels">
+              <div>Candidate</div>
+              <div>Roll &amp; Exam</div>
+              <div>Plan &amp; Validity</div>
+              <div>Performance</div>
+              <div>Status</div>
+              <div style={{ textAlign: 'right' }}>Actions</div>
             </div>
 
-            <div className="table-responsive">
-              <table className="corporate-table candidate-registry-table">
-                <thead>
-                  <tr>
-                    <th>
-                      <div className="th-content">
-                        <Users size={13} />
-                        <span>Candidate</span>
-                      </div>
-                    </th>
-                    <th>
-                      <div className="th-content">
-                        <Key size={13} />
-                        <span>Roll No</span>
-                      </div>
-                    </th>
-                    <th>
-                      <div className="th-content">
-                        <Award size={13} />
-                        <span>Target Exam</span>
-                      </div>
-                    </th>
-                    <th>
-                      <div className="th-content">
-                        <CreditCard size={13} />
-                        <span>Pass Plan</span>
-                      </div>
-                    </th>
-                    <th>
-                      <div className="th-content">
-                        <Clock size={13} />
-                        <span>Validity</span>
-                      </div>
-                    </th>
-                    <th>
-                      <div className="th-content">
-                        <Gauge size={13} />
-                        <span>Speed</span>
-                      </div>
-                    </th>
-                    <th>
-                      <div className="th-content">
-                        <Activity size={13} />
-                        <span>Status</span>
-                      </div>
-                    </th>
-                    <th style={{ textAlign: 'right' }}>
-                      <div className="th-content" style={{ justifyContent: 'flex-end' }}>
-                        <span>Actions</span>
-                      </div>
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filteredStudents.length === 0 ? (
-                    <tr>
-                      <td colSpan={8} className="empty-table-cell">
-                        <div className="empty-state-box">
-                          <AlertCircle size={32} className="text-muted" />
-                          <h4>No matching candidates found</h4>
-                          <p>Try refining your search keyword or clearing filters.</p>
-                          <button 
-                            className="btn btn-secondary btn-sm"
-                            onClick={() => { setSearchQuery(''); setFilterPlan('All'); setStatusFilter('All'); }}
-                          >
-                            Reset All Filters
-                          </button>
+            {/* Standalone White Candidate Row Strips */}
+            {filteredStudents.length === 0 ? (
+              <div style={{ padding: '56px 20px', textAlign: 'center' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
+                  <AlertCircle size={28} style={{ color: '#8A7B7E' }} />
+                  <div style={{ fontSize: '14.5px', fontWeight: 600, color: '#231418' }}>No matching candidates found</div>
+                  <p style={{ fontSize: '13px', color: '#594A4D', margin: '0 0 6px' }}>
+                    Try adjusting your search query or status filter.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => { setSearchQuery(''); setFilterPlan('All'); setStatusFilter('All'); }}
+                    className="mc-btn-ghost"
+                  >
+                    Clear filters
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginTop: '4px' }}>
+                {paginatedStudents.map((s) => {
+                  const isActiveSub = s.status === 'Active' && s.daysRemaining > 0;
+                  const isExpiringSoon = isActiveSub && s.daysRemaining <= 30;
+                  const statusStyle = isExpiringSoon
+                    ? { dot: '#B45309', text: '#9A5B13', bg: '#FDF5E7', border: '#EFDAB6', label: 'Expiring' }
+                    : isActiveSub
+                      ? { dot: '#1F6B48', text: '#1F6B48', bg: '#EBF5EF', border: '#CBE3D4', label: 'Active' }
+                      : { dot: '#991B1B', text: '#991B1B', bg: '#FCEEEE', border: '#EED2D2', label: s.status === 'Suspended' ? 'Suspended' : 'Expired' };
+                  const accVal = Math.max(0, Math.min(100, Number(s.accuracy) || 0));
+                  const accColor = accVal >= 90 ? '#1F6B48' : accVal >= 75 ? '#B45309' : '#991B1B';
+                  const hasPlan = Boolean(s.plan && s.plan !== 'No Active Plan' && s.plan !== 'Trial Pass');
+
+                  return (
+                    <div
+                      key={`stud-${s.id}`}
+                      className="mc-cand-grid mc-cand-row"
+                      onClick={() => setSelectedCandidate(s)}
+                      role="button"
+                      tabIndex={0}
+                      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') setSelectedCandidate(s); }}
+                    >
+                      {/* 1. Candidate */}
+                      <div className="mc-cand-span2" style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
+                        <div
+                          style={{
+                            width: '36px',
+                            height: '36px',
+                            borderRadius: '50%',
+                            background: '#EFE7DC',
+                            border: '1px solid #DFD4C6',
+                            color: '#231418',
+                            fontSize: '13px',
+                            fontWeight: 700,
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            flexShrink: 0
+                          }}
+                        >
+                          {(s.name || '?').charAt(0).toUpperCase()}
                         </div>
-                      </td>
-                    </tr>
-                  ) : (
-                    paginatedStudents.map((s) => (
-                      <tr key={`stud-${s.id}`}>
-                        <td>
-                          <div className="admin-user-cell">
-                            <div className="admin-avatar-bubble">
-                              {s.name.charAt(0)}
-                            </div>
-                            <div className="admin-user-info">
-                              <span className="admin-user-fullname" title={s.name}>{s.name}</span>
-                              <span className="admin-user-email-text" title={s.email}>
-                                <Mail size={11} className="admin-inline-mail-icon" />
-                                <span className="admin-email-text">{s.email}</span>
-                              </span>
-                            </div>
-                          </div>
-                        </td>
-                        <td>
-                          <span className="admin-roll-capsule">
-                            {s.rollNo}
-                          </span>
-                        </td>
-                        <td>
-                          <span className="admin-exam-capsule" title={s.targetExam}>
-                            {formatExamName(s.targetExam)}
-                          </span>
-                        </td>
-                        <td>
-                          {!s.plan || s.plan === 'No Active Plan' || s.plan === 'Trial Pass' ? (
-                            <span style={{ fontSize: '12px', color: '#8A7B7E', fontWeight: 500 }}>No Active Plan</span>
-                          ) : (
-                            <span className={`admin-pass-chip ${getPassBadgeClass(s.plan)}`} title={s.plan}>
-                              <Crown size={12} />
-                              <span>{formatPassName(s.plan)}</span>
-                            </span>
-                          )}
-                        </td>
-                        <td>
-                          <div className="admin-validity-widget">
-                            <span
-                              className="font-mono"
-                              style={{
-                                fontSize: '12px',
-                                fontWeight: 600,
-                                color: s.daysRemaining === 0 ? '#8A7B7E' : s.daysRemaining <= 10 ? '#991B1B' : '#231418'
-                              }}
-                            >
-                              {s.daysRemaining === 0 ? 'No pass' : `${s.daysRemaining}d left`}
-                            </span>
-                            {s.daysRemaining > 0 && (
-                              <div className="admin-validity-track">
-                                <div 
-                                  className={`admin-validity-progress ${s.daysRemaining <= 10 ? 'prog-red' : s.daysRemaining <= 30 ? 'prog-amber' : 'prog-green'}`} 
-                                  style={{ width: `${Math.min(100, Math.round((s.daysRemaining / 365) * 100))}%` }} 
-                                />
-                              </div>
-                            )}
-                          </div>
-                        </td>
-                        <td>
-                          <div className="admin-speed-widget">
-                            <div className="speed-main-val">
-                              <Gauge size={12} style={{ color: '#d97706' }} />
-                              <span className="speed-number">{s.speed}</span>
-                              <span className="speed-unit">WPM</span>
-                            </div>
-                            <span className="accuracy-subval">{s.accuracy}%</span>
-                          </div>
-                        </td>
-                        <td>
-                          <span className={`admin-status-indicator ${s.status === 'Active' && s.daysRemaining > 0 ? 'is-active' : 'is-inactive'}`}>
-                            <span className="pulse-dot" />
-                            <span>{s.daysRemaining === 0 ? 'Expired' : s.status}</span>
-                          </span>
-                        </td>
-                        <td>
-                          <div
-                            style={{
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              gap: '2px',
-                              padding: '3px',
-                              backgroundColor: '#FAF7F2',
-                              border: '1px solid #E8DFD3',
-                              borderRadius: '10px'
-                            }}
-                          >
-                            <button
-                              type="button"
-                              onClick={() => extendStudentPlan(s.id)}
-                              title="Extend validity +30 days (Saved to Database)"
-                              style={{
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                gap: '4px',
-                                padding: '5px 9px',
-                                fontSize: '11.5px',
-                                fontWeight: 600,
-                                borderRadius: '7px',
-                                backgroundColor: 'transparent',
-                                color: '#231418',
-                                border: 'none',
-                                cursor: 'pointer',
-                                whiteSpace: 'nowrap'
-                              }}
-                            >
-                              <Clock size={11} />
-                              <span>+30d</span>
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => resetStudentPassword(s.id, s.name)}
-                              title="Reset student password"
-                              style={{
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                gap: '4px',
-                                padding: '5px 9px',
-                                fontSize: '11.5px',
-                                fontWeight: 600,
-                                borderRadius: '7px',
-                                backgroundColor: 'transparent',
-                                color: '#594A4D',
-                                border: 'none',
-                                cursor: 'pointer',
-                                whiteSpace: 'nowrap'
-                              }}
-                            >
-                              <Key size={11} />
-                              <span>Reset</span>
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => toggleStudentStatus(s.id)}
-                              title={s.status === 'Active' ? 'Suspend candidate account' : 'Activate candidate account'}
-                              style={{
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                padding: '5px 10px',
-                                fontSize: '11.5px',
-                                fontWeight: 600,
-                                borderRadius: '7px',
-                                backgroundColor: s.status === 'Active' && s.daysRemaining > 0 ? '#FCEEEE' : '#EBF5EF',
-                                color: s.status === 'Active' && s.daysRemaining > 0 ? '#991B1B' : '#1F6B48',
-                                border: 'none',
-                                cursor: 'pointer',
-                                whiteSpace: 'nowrap'
-                              }}
-                            >
-                              {s.status === 'Active' && s.daysRemaining > 0 ? 'Suspend' : 'Activate'}
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => deleteStudent(s.id, s.name)}
-                              title={`Permanently remove ${s.name} from portal`}
-                              style={{
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                padding: '5px 7px',
-                                borderRadius: '7px',
-                                backgroundColor: 'transparent',
-                                color: '#991B1B',
-                                border: 'none',
-                                cursor: 'pointer'
-                              }}
-                            >
-                              <Trash2 size={12} />
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
+                        <div style={{ minWidth: 0 }}>
+                          <div style={{ fontSize: '13.5px', fontWeight: 600, color: '#231418', lineHeight: 1.25 }}>{s.name}</div>
+                          <div style={{ fontSize: '12px', color: '#8A7B7E', lineHeight: 1.3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{s.email}</div>
+                        </div>
+                      </div>
 
-            {/* Candidate Pagination Controls */}
+                      {/* 2. Roll & Exam */}
+                      <div style={{ minWidth: 0 }}>
+                        <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: '12.5px', fontWeight: 600, color: '#231418', fontVariantNumeric: 'tabular-nums', lineHeight: 1.3 }}>
+                          {s.rollNo}
+                        </div>
+                        <div style={{ fontSize: '12px', color: '#594A4D', lineHeight: 1.3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                          {formatExamName(s.targetExam)}
+                        </div>
+                      </div>
+
+                      {/* 3. Plan & Validity */}
+                      <div style={{ minWidth: 0 }}>
+                        <div style={{ fontSize: '13px', fontWeight: 500, color: hasPlan ? '#231418' : '#594A4D', lineHeight: 1.3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                          {hasPlan ? formatPassName(s.plan) : 'No active plan'}
+                        </div>
+                        <div style={{ fontSize: '12px', color: '#8A7B7E', fontVariantNumeric: 'tabular-nums', lineHeight: 1.3 }}>
+                          {s.daysRemaining === 0 ? 'No active pass' : `${s.daysRemaining} days remaining`}
+                        </div>
+                      </div>
+
+                      {/* 4. Performance */}
+                      <div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12.5px', fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
+                          <span style={{ color: '#231418', whiteSpace: 'nowrap' }}>{s.speed} WPM</span>
+                          <span style={{ color: '#DFD4C6' }}>·</span>
+                          <span style={{ color: accColor, whiteSpace: 'nowrap' }}>{accVal}%</span>
+                        </div>
+                        <div style={{ width: '76px', height: '4px', borderRadius: '9999px', backgroundColor: '#EFE7DC', marginTop: '6px', overflow: 'hidden' }}>
+                          <div style={{ width: `${accVal}%`, height: '100%', borderRadius: '9999px', backgroundColor: accColor }} />
+                        </div>
+                      </div>
+
+                      {/* 5. Status */}
+                      <div>
+                        <span
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '6px',
+                            padding: '3px 10px',
+                            borderRadius: '9999px',
+                            backgroundColor: statusStyle.bg,
+                            border: `1px solid ${statusStyle.border}`,
+                            color: statusStyle.text,
+                            fontSize: '12px',
+                            fontWeight: 600,
+                            whiteSpace: 'nowrap'
+                          }}
+                        >
+                          <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: statusStyle.dot, display: 'inline-block' }} />
+                          <span>{statusStyle.label}</span>
+                        </span>
+                      </div>
+
+                      {/* 6. Actions (1 Tonal Activate + 3 Borderless Ghost Buttons) */}
+                      <div className="mc-cand-span2 mc-cand-actions" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'flex-end', gap: '4px' }}>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            toggleStudentStatus(s.id);
+                          }}
+                          title={isActiveSub ? 'Suspend candidate account' : 'Activate candidate account'}
+                          style={{
+                            padding: '5px 11px',
+                            borderRadius: '8px',
+                            border: isActiveSub ? '1px solid #EED2D2' : '1px solid #CBE3D4',
+                            backgroundColor: isActiveSub ? '#FCEEEE' : '#EBF5EF',
+                            color: isActiveSub ? '#991B1B' : '#1F6B48',
+                            fontSize: '12px',
+                            fontWeight: 600,
+                            cursor: 'pointer',
+                            whiteSpace: 'nowrap',
+                            marginRight: '4px'
+                          }}
+                        >
+                          {isActiveSub ? 'Suspend' : 'Activate'}
+                        </button>
+
+                        <button
+                          type="button"
+                          className="mc-cand-ghost-btn"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            extendStudentPlan(s.id);
+                          }}
+                          title="Extend validity +30 days"
+                          aria-label={`Extend ${s.name} pass by 30 days`}
+                        >
+                          <Clock size={14} />
+                        </button>
+
+                        <button
+                          type="button"
+                          className="mc-cand-ghost-btn"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            resetStudentPassword(s.id, s.name);
+                          }}
+                          title="Reset password"
+                          aria-label={`Reset password for ${s.name}`}
+                        >
+                          <Key size={14} />
+                        </button>
+
+                        <button
+                          type="button"
+                          className="mc-cand-ghost-btn is-danger"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            deleteStudent(s.id, s.name);
+                          }}
+                          title={`Delete ${s.name}`}
+                          aria-label={`Delete ${s.name}`}
+                        >
+                          <Trash2 size={14} />
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            {/* Minimal Open Pagination Footer (Sits Directly on Cream Canvas) */}
             {filteredStudents.length > 0 && (
-              <div 
-                className="admin-table-pagination" 
+              <div
                 style={{
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
                   flexWrap: 'wrap',
-                  gap: '1rem',
-                  padding: '14px 24px',
-                  marginTop: 0,
-                  background: '#FFFFFF',
-                  borderRadius: '0 0 16px 16px',
-                  border: 'none',
-                  borderTop: '1px solid #EFEAE2'
+                  gap: '12px',
+                  paddingTop: '18px'
                 }}
               >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', fontSize: '12.5px', color: '#7A675E' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '14px', fontSize: '12.5px', color: '#594A4D', fontVariantNumeric: 'tabular-nums' }}>
                   <span>
-                    Showing <strong style={{ color: '#231418' }}>{candidateStartIndex + 1}–{candidateEndIndex}</strong> of <strong style={{ color: '#231418' }}>{filteredStudents.length}</strong> candidates
+                    Showing <strong style={{ color: '#231418' }}>{candidateStartIndex + 1}–{candidateEndIndex}</strong> of <strong style={{ color: '#231418' }}>{filteredStudents.length}</strong>
                   </span>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <span style={{ fontSize: '12px', color: '#7A675E' }}>Rows per page:</span>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <span>Rows:</span>
                     <EditorialSelect
                       value={candidatePageSize}
                       onChange={(val) => {
                         setCandidatePageSize(Number(val));
                         setCandidatePage(1);
                       }}
-                      menuMinWidth="84px"
+                      menuMinWidth="76px"
                       placement="up"
                       options={[
                         { value: 10, label: '10' },
@@ -2812,7 +2620,7 @@ export default function AdminPortalView({
                   </div>
                 </div>
 
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontVariantNumeric: 'tabular-nums' }}>
                   <button
                     type="button"
                     onClick={() => setCandidatePage(prev => Math.max(prev - 1, 1))}
@@ -2821,63 +2629,57 @@ export default function AdminPortalView({
                       display: 'inline-flex',
                       alignItems: 'center',
                       gap: '4px',
-                      padding: '0.4rem 0.85rem',
-                      borderRadius: '9999px',
-                      border: '1px solid #E0D5C7',
-                      background: candidatePage <= 1 ? '#F4EFE7' : '#FFFFFF',
-                      color: candidatePage <= 1 ? '#8A7B7E' : '#231418',
-                      fontSize: '0.82rem',
+                      padding: '5px 10px',
+                      borderRadius: '8px',
+                      border: 'none',
+                      backgroundColor: 'transparent',
+                      color: candidatePage <= 1 ? '#CBBCC0' : '#594A4D',
+                      fontSize: '12.5px',
                       fontWeight: 600,
-                      cursor: candidatePage <= 1 ? 'not-allowed' : 'pointer',
-                      transition: 'all 0.15s ease'
+                      cursor: candidatePage <= 1 ? 'not-allowed' : 'pointer'
                     }}
                   >
-                    <ChevronLeft size={14} />
+                    <ChevronLeft size={13} />
                     <span>Previous</span>
                   </button>
 
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                    {Array.from({ length: candidateTotalPages }, (_, i) => i + 1)
-                      .filter(p => p === 1 || p === candidateTotalPages || Math.abs(p - candidatePage) <= 1)
-                      .reduce((acc, p, idx, arr) => {
-                        if (idx > 0 && p - arr[idx - 1] > 1) {
-                          acc.push(-1);
-                        }
-                        acc.push(p);
-                        return acc;
-                      }, [])
-                      .map((p, idx) => {
-                        if (p === -1) {
-                          return <span key={`ellipsis-${idx}`} style={{ padding: '0 4px', color: '#8A7B7E', fontSize: '0.82rem' }}>...</span>;
-                        }
-                        const isActive = p === candidatePage;
-                        return (
-                          <button
-                            key={`cand-page-${p}`}
-                            type="button"
-                            onClick={() => setCandidatePage(p)}
-                            style={{
-                              minWidth: '32px',
-                              height: '32px',
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              borderRadius: '9999px',
-                              border: isActive ? '1px solid #231418' : '1px solid #E0D5C7',
-                              background: isActive ? '#231418' : '#FFFFFF',
-                              color: isActive ? '#FAF6F0' : '#231418',
-                              fontSize: '0.82rem',
-                              fontWeight: isActive ? 700 : 500,
-                              cursor: 'pointer',
-                              transition: 'all 0.15s ease'
-                            }}
-                          >
-                            {p}
-                          </button>
-                        );
-                      })
-                    }
-                  </div>
+                  {Array.from({ length: candidateTotalPages }, (_, i) => i + 1)
+                    .filter(p => p === 1 || p === candidateTotalPages || Math.abs(p - candidatePage) <= 1)
+                    .reduce((acc, p, idx, arr) => {
+                      if (idx > 0 && p - arr[idx - 1] > 1) acc.push(-1);
+                      acc.push(p);
+                      return acc;
+                    }, [])
+                    .map((p, idx) => {
+                      if (p === -1) {
+                        return <span key={`ellipsis-${idx}`} style={{ padding: '0 4px', color: '#8A7B7E', fontSize: '12px' }}>...</span>;
+                      }
+                      const isCurrent = p === candidatePage;
+                      return (
+                        <button
+                          key={`cand-page-${p}`}
+                          type="button"
+                          onClick={() => setCandidatePage(p)}
+                          style={{
+                            minWidth: '30px',
+                            height: '30px',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            borderRadius: '8px',
+                            border: isCurrent ? '1px solid #231418' : '1px solid transparent',
+                            backgroundColor: isCurrent ? '#231418' : 'transparent',
+                            color: isCurrent ? '#FAF6F0' : '#594A4D',
+                            fontSize: '12px',
+                            fontWeight: isCurrent ? 700 : 500,
+                            cursor: 'pointer'
+                          }}
+                        >
+                          {p}
+                        </button>
+                      );
+                    })
+                  }
 
                   <button
                     type="button"
@@ -2887,19 +2689,18 @@ export default function AdminPortalView({
                       display: 'inline-flex',
                       alignItems: 'center',
                       gap: '4px',
-                      padding: '0.4rem 0.85rem',
-                      borderRadius: '9999px',
-                      border: '1px solid #E0D5C7',
-                      background: candidatePage >= candidateTotalPages ? '#F4EFE7' : '#FFFFFF',
-                      color: candidatePage >= candidateTotalPages ? '#8A7B7E' : '#231418',
-                      fontSize: '0.82rem',
+                      padding: '5px 10px',
+                      borderRadius: '8px',
+                      border: 'none',
+                      backgroundColor: 'transparent',
+                      color: candidatePage >= candidateTotalPages ? '#CBBCC0' : '#594A4D',
+                      fontSize: '12.5px',
                       fontWeight: 600,
-                      cursor: candidatePage >= candidateTotalPages ? 'not-allowed' : 'pointer',
-                      transition: 'all 0.15s ease'
+                      cursor: candidatePage >= candidateTotalPages ? 'not-allowed' : 'pointer'
                     }}
                   >
                     <span>Next</span>
-                    <ChevronRight size={14} />
+                    <ChevronRight size={13} />
                   </button>
                 </div>
               </div>
@@ -2907,333 +2708,287 @@ export default function AdminPortalView({
           </div>
         )}
 
-        {/* TAB 2: Dictation & Test Vault Manager */}
+        {/* TAB 2: Dictation & Test Vault Manager (Audio & Typing Studio) */}
         {activeTab === 'tests' && (
-          <div className="saas-card admin-content-card">
-            {/* Vault Type Sub-navigation Toggle */}
-            <div style={{ padding: '20px 24px 0 24px' }}>
-              <div
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  padding: '4px',
-                  backgroundColor: '#FAF7F2',
-                  border: '1px solid #E8DFD3',
-                  borderRadius: '9999px'
-                }}
-              >
-                <button
-                  type="button"
-                  onClick={() => setVaultViewMode('audio')}
-                  style={{
-                    position: 'relative',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '8px',
-                    padding: '7px 16px',
-                    borderRadius: '9999px',
-                    border: 'none',
-                    cursor: 'pointer',
-                    fontSize: '12.5px',
-                    fontWeight: 600,
-                    backgroundColor: 'transparent',
-                    color: vaultViewMode === 'audio' ? '#FAF6F0' : '#594A4D',
-                    transition: 'color 0.2s ease'
-                  }}
-                >
-                  {vaultViewMode === 'audio' && (
-                    <motion.span
-                      layoutId="vault-subnav-active-pill"
-                      transition={{ type: 'spring', stiffness: 450, damping: 34 }}
-                      style={{
-                        position: 'absolute',
-                        inset: 0,
-                        borderRadius: '9999px',
-                        backgroundColor: '#231418',
-                        zIndex: 0
-                      }}
-                    />
-                  )}
-                  <Headphones size={14} style={{ position: 'relative', zIndex: 1 }} />
-                  <span style={{ position: 'relative', zIndex: 1 }}>Audio Dictations (Shorthand)</span>
-                  <span
-                    style={{
-                      position: 'relative',
-                      zIndex: 1,
-                      fontSize: '11px',
-                      fontWeight: 700,
-                      padding: '1px 8px',
-                      borderRadius: '9999px',
-                      backgroundColor: vaultViewMode === 'audio' ? '#991B1B' : '#EFE7DC',
-                      color: vaultViewMode === 'audio' ? '#FFFFFF' : '#594A4D',
-                      transition: 'background-color 0.2s ease, color 0.2s ease'
-                    }}
-                  >
-                    {tests.length}
+          <div>
+            {/* Workspace Header */}
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '12px', marginBottom: '18px' }}>
+              <div>
+                <div style={{ display: 'flex', alignItems: 'baseline', gap: '12px', flexWrap: 'wrap' }}>
+                  <h1 style={{ fontSize: '1.5rem', fontWeight: 700, letterSpacing: '-0.025em', color: '#231418', margin: 0, lineHeight: 1.2 }}>
+                    Test Vault
+                  </h1>
+                  <span style={{ fontSize: '12.5px', color: '#8A7B7E', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
+                    {tests.length} audio · {typingTests.length} typing
                   </span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setVaultViewMode('typing')}
-                  style={{
-                    position: 'relative',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '8px',
-                    padding: '7px 16px',
-                    borderRadius: '9999px',
-                    border: 'none',
-                    cursor: 'pointer',
-                    fontSize: '12.5px',
-                    fontWeight: 600,
-                    backgroundColor: 'transparent',
-                    color: vaultViewMode === 'typing' ? '#FAF6F0' : '#594A4D',
-                    transition: 'color 0.2s ease'
-                  }}
-                >
-                  {vaultViewMode === 'typing' && (
-                    <motion.span
-                      layoutId="vault-subnav-active-pill"
-                      transition={{ type: 'spring', stiffness: 450, damping: 34 }}
-                      style={{
-                        position: 'absolute',
-                        inset: 0,
-                        borderRadius: '9999px',
-                        backgroundColor: '#231418',
-                        zIndex: 0
-                      }}
-                    />
-                  )}
-                  <Keyboard size={14} style={{ position: 'relative', zIndex: 1 }} />
-                  <span style={{ position: 'relative', zIndex: 1 }}>Typing Exercises (Text Only)</span>
-                  <span
-                    style={{
-                      position: 'relative',
-                      zIndex: 1,
-                      fontSize: '11px',
-                      fontWeight: 700,
-                      padding: '1px 8px',
-                      borderRadius: '9999px',
-                      backgroundColor: vaultViewMode === 'typing' ? '#991B1B' : '#EFE7DC',
-                      color: vaultViewMode === 'typing' ? '#FFFFFF' : '#594A4D',
-                      transition: 'background-color 0.2s ease, color 0.2s ease'
-                    }}
-                  >
-                    {typingTests.length}
-                  </span>
-                </button>
+                </div>
+                <p style={{ fontSize: '13px', color: '#594A4D', margin: '4px 0 0' }}>
+                  {vaultViewMode === 'audio'
+                    ? 'Calibrated shorthand audio dictations (80–140 WPM) with 5-min reading rooms & master transcripts.'
+                    : 'Pure text benchmark passages for Court, SSC & Clerical on-screen typing speed drills.'}
+                </p>
               </div>
-            </div>
 
-            {vaultViewMode === 'audio' ? (
-              <>
-                <div className="table-header-control-row">
-                  <div>
-                    <h3 className="section-title-sm">Official Studio Audio Dictation Library</h3>
-                    <p className="section-sub-sm">Calibrated speeds (80, 100, 120, 140 WPM) with 5-min reading rooms & master transcripts.</p>
-                  </div>
-                  <button 
-                    className="btn btn-primary btn-sm"
-                    onClick={() => setNewTestModalOpen(true)}
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                <div className="mc-dock">
+                  <button
+                    type="button"
+                    onClick={() => setVaultViewMode('audio')}
+                    className={`mc-dock-btn ${vaultViewMode === 'audio' ? 'is-active' : ''}`}
                   >
-                    <Plus size={15} />
-                    <span>Upload New Audio Dictation</span>
+                    <Headphones size={13} style={{ color: vaultViewMode === 'audio' ? '#231418' : '#8A7B7E' }} />
+                    <span>Audio Dictations</span>
+                    <span style={{ fontSize: '11px', color: vaultViewMode === 'audio' ? '#231418' : '#8A7B7E', fontVariantNumeric: 'tabular-nums' }}>
+                      {tests.length}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setVaultViewMode('typing')}
+                    className={`mc-dock-btn ${vaultViewMode === 'typing' ? 'is-active' : ''}`}
+                  >
+                    <Keyboard size={13} style={{ color: vaultViewMode === 'typing' ? '#991B1B' : '#8A7B7E' }} />
+                    <span>Typing Exercises</span>
+                    <span style={{ fontSize: '11px', color: vaultViewMode === 'typing' ? '#991B1B' : '#8A7B7E', fontVariantNumeric: 'tabular-nums' }}>
+                      {typingTests.length}
+                    </span>
                   </button>
                 </div>
 
-                <div className="table-responsive">
-                  <table className="corporate-table">
-                    <thead>
-                      <tr>
-                        <th><div className="th-content"><Headphones size={13} /><span>Dictation Title</span></div></th>
-                        <th><div className="th-content"><Award size={13} /><span>Category</span></div></th>
-                        <th><div className="th-content"><Gauge size={13} /><span>Speed</span></div></th>
-                        <th><div className="th-content"><Globe size={13} /><span>Language</span></div></th>
-                        <th><div className="th-content"><Clock size={13} /><span>Words & Typing Duration</span></div></th>
-                        <th><div className="th-content"><span>Status</span></div></th>
-                        <th style={{ textAlign: 'right' }}><div className="th-content" style={{ justifyContent: 'flex-end' }}><span>Action</span></div></th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {tests.map((t) => (
-                        <tr key={`steno-test-${t.id}`}>
-                          <td>
-                            <div className="admin-dictation-cell">
-                              <div className="dictation-audio-bubble">
-                                <Headphones size={14} className="text-royal-blue" />
-                              </div>
-                              <div className="dictation-meta">
-                                <span className="dictation-title-text">{t.title}</span>
-                                <span className="dictation-id-sub">Ref Code: #{t.id}</span>
-                              </div>
-                            </div>
-                          </td>
-                          <td>
-                            <span className="admin-exam-capsule">
-                              {t.category}
-                            </span>
-                          </td>
-                          <td>
-                            <span className="admin-speed-badge font-mono">
-                              {t.speed}
-                            </span>
-                          </td>
-                          <td>
-                            <span className="admin-lang-pill">
-                              {t.language}
-                            </span>
-                          </td>
-                          <td>
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-                              <strong className="font-mono text-xs" style={{ color: '#231418' }}>{t.totalWords || 450} Words</strong>
-                              <span style={{ fontSize: '0.7rem', color: '#1F6B48', fontWeight: 700 }}>
-                                {t.typingDurationMins || 10} Mins Typing
-                              </span>
-                            </div>
-                          </td>
-                          <td>
-                            <button
-                              type="button"
-                              onClick={() => handleTogglePublish(t)}
-                              style={{
-                                background: (t.isPublished ?? 1) === 1 ? '#EBF5EF' : '#FAF7F2',
-                                color: (t.isPublished ?? 1) === 1 ? '#1F6B48' : '#594A4D',
-                                border: (t.isPublished ?? 1) === 1 ? '1px solid #CBE3D4' : '1px solid #E0D5C7',
-                                padding: '3px 10px',
-                                borderRadius: '9999px',
-                                fontSize: '0.72rem',
-                                fontWeight: 700,
-                                cursor: 'pointer',
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                gap: '5px'
-                              }}
-                              title={(t.isPublished ?? 1) === 1 ? "Published to students. Click to unpublish." : "Unpublished draft. Click to publish."}
-                            >
-                              <span style={{ width: '5px', height: '5px', borderRadius: '50%', background: (t.isPublished ?? 1) === 1 ? '#1F6B48' : '#8A7B7E' }} />
-                              <span>{(t.isPublished ?? 1) === 1 ? 'Published' : 'Draft'}</span>
-                            </button>
-                          </td>
-                          <td>
-                            <div className="admin-actions-cluster">
-                              <button 
-                                className="admin-btn-action btn-preview"
-                                onClick={() => onStartTest(t.id)}
-                                title="Launch dictation test simulation"
-                                style={{ borderRadius: '9999px', padding: '0 10px' }}
-                              >
-                                <Play size={12} />
-                                <span>Preview</span>
-                              </button>
-                              <button 
-                                type="button"
-                                className="admin-btn-action"
-                                onClick={() => handleOpenAttempts(t)}
-                                title="View candidate attempts and results"
-                                style={{ background: '#FAF7F2', border: '1px solid #DFD4C6', color: '#231418', display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '4px 10px', borderRadius: '9999px', fontSize: '0.74rem', fontWeight: 600, cursor: 'pointer' }}
-                              >
-                                <Users size={12} />
-                                <span>Attempts</span>
-                              </button>
-                              <button 
-                                type="button"
-                                className="admin-btn-action"
-                                onClick={() => handleOpenEditTest(t)}
-                                title="Edit test information and duration"
-                                style={{ background: '#FFFFFF', border: '1px solid #DFD4C6', color: '#231418', display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '4px 10px', borderRadius: '9999px', fontSize: '0.74rem', fontWeight: 600, cursor: 'pointer' }}
-                              >
-                                <Edit3 size={12} />
-                                <span>Edit</span>
-                              </button>
-                              <button 
-                                type="button"
-                                className="admin-btn-action btn-delete"
-                                onClick={() => handleDeleteTest(t.id, t.title)}
-                                title="Delete dictation from vault with confirmation"
-                                style={{ borderRadius: '9999px' }}
-                              >
-                                <Trash2 size={12} />
-                              </button>
-                            </div>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </>
-            ) : (
-              <>
-                <div className="table-header-control-row">
-                  <div>
-                    <h3 className="section-title-sm">Official Text-Only Typing Exercise Library</h3>
-                    <p className="section-sub-sm">Pure text benchmark passages for Court, SSC & Clerical on-screen typing speed drills (No audio required).</p>
-                  </div>
-                  <button 
-                    className="btn btn-primary btn-sm"
+                {vaultViewMode === 'audio' ? (
+                  <button
+                    type="button"
+                    className="mc-btn-primary"
+                    onClick={() => setNewTestModalOpen(true)}
+                  >
+                    <Plus size={14} />
+                    <span>Upload New Audio Dictation</span>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className="mc-btn-primary"
                     onClick={() => setNewTypingModalOpen(true)}
-                    style={{ backgroundColor: '#231418', color: '#FAF6F0', borderColor: '#231418', borderRadius: '9999px', display: 'inline-flex', alignItems: 'center', gap: '0.45rem', fontWeight: '600', padding: '8px 18px' }}
                   >
                     <Keyboard size={14} />
                     <span>Upload New Text Typing Test</span>
                   </button>
-                </div>
+                )}
+              </div>
+            </div>
 
-                <div className="table-responsive">
-                  <table className="corporate-table">
+            {vaultViewMode === 'audio' ? (
+              <div className="mc-card" style={{ overflow: 'hidden' }}>
+                <div className="mc-table-wrap">
+                  <table className="mc-table" style={{ minWidth: '860px' }}>
                     <thead>
-                      <tr>
-                        <th><div className="th-content"><Keyboard size={13} /><span>Exercise Name</span></div></th>
-                        <th><div className="th-content"><Award size={13} /><span>Target Authority</span></div></th>
-                        <th><div className="th-content"><Gauge size={13} /><span>Target Speed</span></div></th>
-                        <th><div className="th-content"><Globe size={13} /><span>Language</span></div></th>
-                        <th><div className="th-content"><Clock size={13} /><span>Duration</span></div></th>
-                        <th><div className="th-content"><FileText size={13} /><span>Words</span></div></th>
-                        <th><div className="th-content"><span>Passage Excerpt</span></div></th>
-                        <th style={{ textAlign: 'right' }}><div className="th-content" style={{ justifyContent: 'flex-end' }}><span>Action</span></div></th>
+                      <tr style={{ backgroundColor: '#FAF7F2' }}>
+                        <th style={{ padding: '12px 20px' }}>Dictation Track</th>
+                        <th>Category</th>
+                        <th>Speed</th>
+                        <th>Language</th>
+                        <th>Words &amp; Duration</th>
+                        <th>Status</th>
+                        <th style={{ padding: '12px 20px', textAlign: 'right' }}>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {tests.map((t) => {
+                        const isPub = (t.isPublished ?? 1) === 1;
+                        return (
+                          <tr key={`steno-test-${t.id}`}>
+                            <td style={{ padding: '14px 20px' }}>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                                <div
+                                  style={{
+                                    width: '36px',
+                                    height: '36px',
+                                    borderRadius: '50%',
+                                    background: '#EFE7DC',
+                                    border: '1px solid #DFD4C6',
+                                    color: '#231418',
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    flexShrink: 0
+                                  }}
+                                >
+                                  <Headphones size={15} />
+                                </div>
+                                <div style={{ minWidth: 0 }}>
+                                  <div style={{ fontSize: '13.5px', fontWeight: 600, color: '#231418', lineHeight: 1.3 }}>{t.title}</div>
+                                  <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: '11.5px', color: '#8A7B7E', marginTop: '2px' }}>
+                                    Ref #{t.id}
+                                  </div>
+                                </div>
+                              </div>
+                            </td>
+                            <td>
+                              <span style={{ fontSize: '12px', color: '#594A4D', background: '#FAF7F2', border: '1px solid #E8DFD3', padding: '3px 10px', borderRadius: '9999px', whiteSpace: 'nowrap' }}>
+                                {t.category}
+                              </span>
+                            </td>
+                            <td>
+                              <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: '12px', fontWeight: 700, color: '#231418', background: '#EFE7DC', border: '1px solid #DFD4C6', padding: '3px 10px', borderRadius: '9999px', whiteSpace: 'nowrap', display: 'inline-block' }}>
+                                {t.speed}
+                              </span>
+                            </td>
+                            <td>
+                              <span style={{ fontSize: '12px', color: '#594A4D', whiteSpace: 'nowrap' }}>
+                                {t.language}
+                              </span>
+                            </td>
+                            <td>
+                              <div style={{ fontSize: '12.5px', fontWeight: 600, color: '#231418', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
+                                {t.totalWords || 450} Words
+                              </div>
+                              <div style={{ fontSize: '11.5px', color: '#1F6B48', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
+                                {t.typingDurationMins || 10} Mins Typing
+                              </div>
+                            </td>
+                            <td>
+                              <button
+                                type="button"
+                                onClick={() => handleTogglePublish(t)}
+                                style={{
+                                  background: isPub ? '#EBF5EF' : '#EFE7DC',
+                                  color: isPub ? '#1F6B48' : '#594A4D',
+                                  border: isPub ? '1px solid #CBE3D4' : '1px solid #DFD4C6',
+                                  padding: '3px 10px',
+                                  borderRadius: '9999px',
+                                  fontSize: '11.5px',
+                                  fontWeight: 600,
+                                  cursor: 'pointer',
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: '5px',
+                                  whiteSpace: 'nowrap'
+                                }}
+                                title={isPub ? 'Published to students. Click to unpublish.' : 'Unpublished draft. Click to publish.'}
+                              >
+                                <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: isPub ? '#1F6B48' : '#8A7B7E' }} />
+                                <span>{isPub ? 'Published' : 'Draft'}</span>
+                              </button>
+                            </td>
+                            <td style={{ padding: '14px 20px', textAlign: 'right' }}>
+                              <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'flex-end', gap: '6px', whiteSpace: 'nowrap' }}>
+                                <button
+                                  type="button"
+                                  className="mc-btn-ghost"
+                                  style={{ padding: '5px 10px', fontSize: '12px' }}
+                                  onClick={() => onStartTest(t.id)}
+                                  title="Launch dictation test simulation"
+                                >
+                                  <Play size={12} color="#231418" />
+                                  <span>Preview</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  className="mc-btn-ghost"
+                                  style={{ padding: '5px 10px', fontSize: '12px' }}
+                                  onClick={() => handleOpenAttempts(t)}
+                                  title="View candidate attempts and results"
+                                >
+                                  <Users size={12} />
+                                  <span>Attempts</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  className="mc-btn-ghost"
+                                  style={{ padding: '5px 10px', fontSize: '12px' }}
+                                  onClick={() => handleOpenEditTest(t)}
+                                  title="Edit test information and duration"
+                                >
+                                  <Edit3 size={12} />
+                                  <span>Edit</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  className="mc-icon-btn is-danger"
+                                  onClick={() => handleDeleteTest(t.id, t.title)}
+                                  title="Delete dictation from vault with confirmation"
+                                  aria-label={`Delete ${t.title}`}
+                                >
+                                  <Trash2 size={13} />
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            ) : (
+              <div className="mc-card" style={{ overflow: 'hidden' }}>
+                <div className="mc-table-wrap">
+                  <table className="mc-table" style={{ minWidth: '860px' }}>
+                    <thead>
+                      <tr style={{ backgroundColor: '#FAF7F2' }}>
+                        <th style={{ padding: '12px 20px' }}>Exercise Name</th>
+                        <th>Authority</th>
+                        <th>Target Speed</th>
+                        <th>Language</th>
+                        <th>Duration</th>
+                        <th>Words</th>
+                        <th>Excerpt</th>
+                        <th style={{ padding: '12px 20px', textAlign: 'right' }}>Actions</th>
                       </tr>
                     </thead>
                     <tbody>
                       {typingTests.map((t) => (
                         <tr key={`typing-test-${t.id}`}>
-                          <td>
-                            <div className="admin-dictation-cell">
-                              <div className="dictation-audio-bubble" style={{ background: '#EFE7DC', borderColor: '#E0D5C7' }}>
-                                <Keyboard size={14} style={{ color: '#991B1B' }} />
+                          <td style={{ padding: '14px 20px' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                              <div
+                                style={{
+                                  width: '36px',
+                                  height: '36px',
+                                  borderRadius: '50%',
+                                  background: '#EFE7DC',
+                                  border: '1px solid #DFD4C6',
+                                  color: '#991B1B',
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                  flexShrink: 0
+                                }}
+                              >
+                                <Keyboard size={15} />
                               </div>
-                              <div className="dictation-meta">
-                                <span className="dictation-title-text">{t.name}</span>
-                                <span className="dictation-id-sub">Ref ID: #{t.id} • {t.category || 'General Drill'}</span>
+                              <div style={{ minWidth: 0 }}>
+                                <div style={{ fontSize: '13.5px', fontWeight: 600, color: '#231418', lineHeight: 1.3 }}>{t.name}</div>
+                                <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: '11.5px', color: '#8A7B7E', marginTop: '2px' }}>
+                                  Ref #{t.id} · {t.category || 'General Drill'}
+                                </div>
                               </div>
                             </div>
                           </td>
                           <td>
-                            <span className="admin-exam-capsule">
+                            <span style={{ fontSize: '12px', color: '#594A4D', background: '#FAF7F2', border: '1px solid #E8DFD3', padding: '3px 10px', borderRadius: '9999px', whiteSpace: 'nowrap' }}>
                               {t.authority || 'High Court / SSC'}
                             </span>
                           </td>
                           <td>
-                            <span className="admin-speed-badge font-mono" style={{ background: '#EBF5EF', color: '#1F6B48', borderColor: '#CBE3D4' }}>
+                            <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: '12px', fontWeight: 700, color: '#231418', background: '#EFE7DC', border: '1px solid #DFD4C6', padding: '3px 10px', borderRadius: '9999px', whiteSpace: 'nowrap', display: 'inline-block' }}>
                               {t.targetSpeed || '35 WPM'}
                             </span>
                           </td>
-                          <td>
-                            <span className="admin-lang-pill">
-                              {t.language}
+                          <td style={{ color: '#594A4D', whiteSpace: 'nowrap' }}>{t.language}</td>
+                          <td style={{ fontVariantNumeric: 'tabular-nums', color: '#594A4D', whiteSpace: 'nowrap' }}>{t.time}</td>
+                          <td style={{ fontVariantNumeric: 'tabular-nums', fontWeight: 600, color: '#231418', whiteSpace: 'nowrap' }}>{t.words}</td>
+                          <td style={{ maxWidth: '220px' }}>
+                            <span style={{ fontSize: '12px', color: '#8A7B7E', display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={t.passageText}>
+                              {t.passageText ? `${t.passageText.slice(0, 72)}...` : 'No excerpt'}
                             </span>
                           </td>
-                          <td className="font-mono text-slate-600 font-semibold">{t.time}</td>
-                          <td className="font-mono font-bold text-slate-700">{t.words}</td>
-                          <td>
-                            <span className="dictation-excerpt-text" title={t.passageText}>
-                              {t.passageText ? t.passageText.slice(0, 80) + '...' : 'No excerpt'}
-                            </span>
-                          </td>
-                          <td>
-                            <div className="admin-actions-cluster">
-                              <button 
-                                className="admin-btn-action btn-preview"
+                          <td style={{ padding: '14px 20px', textAlign: 'right' }}>
+                            <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'flex-end', gap: '6px', whiteSpace: 'nowrap' }}>
+                              <button
+                                type="button"
+                                className="mc-btn-ghost"
+                                style={{ padding: '5px 10px', fontSize: '12px' }}
                                 onClick={() => {
                                   if (onStartTypingTest) {
                                     onStartTypingTest(t);
@@ -3247,15 +3002,17 @@ export default function AdminPortalView({
                                 }}
                                 title="Launch test in Typing Studio"
                               >
-                                <Play size={12} />
+                                <Play size={12} color="#991B1B" />
                                 <span>Preview</span>
                               </button>
-                              <button 
-                                className="admin-btn-action btn-delete"
+                              <button
+                                type="button"
+                                className="mc-icon-btn is-danger"
                                 onClick={() => deleteTypingTest(t.id)}
                                 title="Delete exercise from vault"
+                                aria-label={`Delete ${t.name}`}
                               >
-                                <Trash2 size={12} />
+                                <Trash2 size={13} />
                               </button>
                             </div>
                           </td>
@@ -3264,698 +3021,619 @@ export default function AdminPortalView({
                     </tbody>
                   </table>
                 </div>
-              </>
+              </div>
             )}
           </div>
         )}
 
         {/* TAB 3: Subscription & Revenue Logs */}
+        {/* TAB 3: Subscription & Revenue Logs (Fintech Ledger) */}
         {activeTab === 'finance' && (
-          <div className="saas-card admin-content-card">
-            <div className="table-header-control-row">
+          <div>
+            {/* Workspace Header */}
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '12px', marginBottom: '18px' }}>
               <div>
-                <h3 className="section-title-sm">Subscription Pass Transactions & UPI Logs</h3>
-                <p className="section-sub-sm">All payments processed via UPI QR and direct gateway with instant activation.</p>
+                <div style={{ display: 'flex', alignItems: 'baseline', gap: '12px', flexWrap: 'wrap' }}>
+                  <h1 style={{ fontSize: '1.5rem', fontWeight: 700, letterSpacing: '-0.025em', color: '#231418', margin: 0, lineHeight: 1.2 }}>
+                    Financial Ledger
+                  </h1>
+                  <span style={{ fontSize: '12.5px', color: '#8A7B7E', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
+                    {transactions.length} transactions
+                  </span>
+                </div>
+                <p style={{ fontSize: '13px', color: '#594A4D', margin: '4px 0 0' }}>
+                  All payments processed via UPI QR and Razorpay gateway with instant activation.
+                </p>
               </div>
-              <div className="stat-pill-highlight font-mono">
-                <span>Total Revenue: </span>
-                <strong>₹{totalRevenue.toLocaleString('en-IN')}</strong>
-              </div>
-            </div>
 
-            <div className="table-responsive">
-              <table className="corporate-table">
-                <thead>
-                  <tr>
-                    <th><div className="th-content"><Key size={13} /><span>Txn ID</span></div></th>
-                    <th><div className="th-content"><Users size={13} /><span>Candidate</span></div></th>
-                    <th><div className="th-content"><span>Roll No</span></div></th>
-                    <th><div className="th-content"><CreditCard size={13} /><span>Plan Activated</span></div></th>
-                    <th><div className="th-content"><span>Amount</span></div></th>
-                    <th><div className="th-content"><span>Payment Channel</span></div></th>
-                    <th><div className="th-content"><Clock size={13} /><span>Date & Time</span></div></th>
-                    <th><div className="th-content"><CheckCircle2 size={13} /><span>Verification</span></div></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {paginatedTransactions.length === 0 ? (
-                    <tr>
-                      <td colSpan={8} className="empty-table-cell">
-                        <div className="empty-state-box">
-                          <CreditCard size={28} className="text-muted" />
-                          <h4>No payment transactions yet</h4>
-                          <p>Completed UPI and Razorpay pass purchases will appear here automatically.</p>
-                        </div>
-                      </td>
-                    </tr>
-                  ) : (
-                    paginatedTransactions.map((t) => (
-                      <tr key={`txn-${t.id}`}>
-                        <td><span className="admin-roll-capsule font-mono">{t.id}</span></td>
-                        <td>
-                          <div className="admin-user-cell">
-                            <div className="admin-avatar-bubble avatar-sm">
-                              {(t.student || 'C').charAt(0)}
-                            </div>
-                            <span className="admin-user-fullname">{t.student}</span>
-                          </div>
-                        </td>
-                        <td><span className="admin-roll-capsule">{t.rollNo}</span></td>
-                        <td>
-                          <span className={`admin-pass-chip ${getPassBadgeClass(t.plan)}`}>
-                            <Crown size={11} />
-                            <span>{t.plan}</span>
-                          </span>
-                        </td>
-                        <td><span className="admin-revenue-amount font-mono">₹{t.amount}</span></td>
-                        <td><span className="admin-exam-capsule">{t.mode}</span></td>
-                        <td><span className="admin-date-text font-mono">{t.date}</span></td>
-                        <td>
-                          <span className="admin-status-indicator is-active">
-                            <CheckCircle2 size={13} />
-                            <span>{t.status}</span>
-                          </span>
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
-
-            {/* Transactions Pagination Controls */}
-            {transactions.length > 0 && (
-              <div 
-                className="admin-table-pagination" 
+              <div
                 style={{
-                  display: 'flex',
+                  display: 'inline-flex',
                   alignItems: 'center',
-                  justifyContent: 'space-between',
-                  flexWrap: 'wrap',
-                  gap: '1rem',
-                  padding: '14px 24px',
-                  marginTop: 0,
-                  background: '#FFFFFF',
-                  borderRadius: '0 0 16px 16px',
-                  border: 'none',
-                  borderTop: '1px solid #EFEAE2'
+                  gap: '8px',
+                  padding: '8px 16px',
+                  borderRadius: '9999px',
+                  background: '#EBF5EF',
+                  border: '1px solid #CBE3D4',
+                  color: '#1F6B48',
+                  fontSize: '13px',
+                  fontWeight: 600,
+                  fontVariantNumeric: 'tabular-nums',
+                  whiteSpace: 'nowrap'
                 }}
               >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', fontSize: '12.5px', color: '#7A675E' }}>
-                  <span>
-                    Showing <strong style={{ color: '#231418' }}>{txnStartIndex + 1}–{txnEndIndex}</strong> of <strong style={{ color: '#231418' }}>{transactions.length}</strong> transactions
-                  </span>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <span style={{ fontSize: '12px', color: '#7A675E' }}>Rows per page:</span>
-                    <EditorialSelect
-                      value={txnPageSize}
-                      onChange={(val) => {
-                        setTxnPageSize(Number(val));
-                        setTxnPage(1);
-                      }}
-                      menuMinWidth="84px"
-                      placement="up"
-                      options={[
-                        { value: 10, label: '10' },
-                        { value: 20, label: '20' },
-                        { value: 50, label: '50' }
-                      ]}
-                    />
-                  </div>
-                </div>
-
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                  <button
-                    type="button"
-                    onClick={() => setTxnPage(prev => Math.max(prev - 1, 1))}
-                    disabled={txnPage <= 1}
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '4px',
-                      padding: '0.4rem 0.85rem',
-                      borderRadius: '9999px',
-                      border: '1px solid #E0D5C7',
-                      background: txnPage <= 1 ? '#F4EFE7' : '#FFFFFF',
-                      color: txnPage <= 1 ? '#8A7B7E' : '#231418',
-                      fontSize: '0.82rem',
-                      fontWeight: 600,
-                      cursor: txnPage <= 1 ? 'not-allowed' : 'pointer',
-                      transition: 'all 0.15s ease'
-                    }}
-                  >
-                    <ChevronLeft size={14} />
-                    <span>Previous</span>
-                  </button>
-
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                    {Array.from({ length: txnTotalPages }, (_, i) => i + 1)
-                      .filter(p => p === 1 || p === txnTotalPages || Math.abs(p - txnPage) <= 1)
-                      .reduce((acc, p, idx, arr) => {
-                        if (idx > 0 && p - arr[idx - 1] > 1) {
-                          acc.push(-1);
-                        }
-                        acc.push(p);
-                        return acc;
-                      }, [])
-                      .map((p, idx) => {
-                        if (p === -1) {
-                          return <span key={`ellipsis-txn-${idx}`} style={{ padding: '0 4px', color: '#8A7B7E', fontSize: '0.82rem' }}>...</span>;
-                        }
-                        const isActive = p === txnPage;
-                        return (
-                          <button
-                            key={`txn-page-${p}`}
-                            type="button"
-                            onClick={() => setTxnPage(p)}
-                            style={{
-                              minWidth: '32px',
-                              height: '32px',
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              borderRadius: '9999px',
-                              border: isActive ? '1px solid #231418' : '1px solid #E0D5C7',
-                              background: isActive ? '#231418' : '#FFFFFF',
-                              color: isActive ? '#FAF6F0' : '#231418',
-                              fontSize: '0.82rem',
-                              fontWeight: isActive ? 700 : 500,
-                              cursor: 'pointer',
-                              transition: 'all 0.15s ease'
-                            }}
-                          >
-                            {p}
-                          </button>
-                        );
-                      })
-                    }
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => setTxnPage(prev => Math.min(prev + 1, txnTotalPages))}
-                    disabled={txnPage >= txnTotalPages}
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '4px',
-                      padding: '0.4rem 0.85rem',
-                      borderRadius: '9999px',
-                      border: '1px solid #E0D5C7',
-                      background: txnPage >= txnTotalPages ? '#F4EFE7' : '#FFFFFF',
-                      color: txnPage >= txnTotalPages ? '#8A7B7E' : '#231418',
-                      fontSize: '0.82rem',
-                      fontWeight: 600,
-                      cursor: txnPage >= txnTotalPages ? 'not-allowed' : 'pointer',
-                      transition: 'all 0.15s ease'
-                    }}
-                  >
-                    <span>Next</span>
-                    <ChevronRight size={14} />
-                  </button>
-                </div>
+                <span style={{ color: '#1F6B48', fontWeight: 500 }}>Total Revenue:</span>
+                <strong style={{ fontSize: '14.5px', color: '#1F6B48' }}>₹{totalRevenue.toLocaleString('en-IN')}</strong>
               </div>
-            )}
+            </div>
+
+            <div className="mc-card">
+              <div className="mc-table-wrap">
+                <table className="mc-table" style={{ minWidth: '860px' }}>
+                  <thead>
+                    <tr style={{ backgroundColor: '#FAF7F2' }}>
+                      <th style={{ padding: '12px 20px' }}>Txn ID</th>
+                      <th>Candidate</th>
+                      <th>Roll No</th>
+                      <th>Plan Activated</th>
+                      <th style={{ textAlign: 'right' }}>Amount</th>
+                      <th>Channel</th>
+                      <th>Date &amp; Time</th>
+                      <th style={{ padding: '12px 20px', textAlign: 'right' }}>Verification</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {paginatedTransactions.length === 0 ? (
+                      <tr>
+                        <td colSpan={8} style={{ padding: '48px 20px', textAlign: 'center' }}>
+                          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
+                            <CreditCard size={28} style={{ color: '#8A7B7E' }} />
+                            <div style={{ fontSize: '14px', fontWeight: 600, color: '#231418' }}>No payment transactions yet</div>
+                            <p style={{ fontSize: '12.5px', color: '#594A4D', margin: 0 }}>
+                              Completed UPI and Razorpay pass purchases will appear here automatically.
+                            </p>
+                          </div>
+                        </td>
+                      </tr>
+                    ) : (
+                      paginatedTransactions.map((t) => (
+                        <tr key={`txn-${t.id}`}>
+                          <td style={{ padding: '14px 20px' }}>
+                            <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: '12px', color: '#594A4D', whiteSpace: 'nowrap' }}>
+                              {t.id}
+                            </span>
+                          </td>
+                          <td>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                              <div
+                                style={{
+                                  width: '30px',
+                                  height: '30px',
+                                  borderRadius: '50%',
+                                  background: '#EFE7DC',
+                                  border: '1px solid #DFD4C6',
+                                  color: '#231418',
+                                  fontSize: '12px',
+                                  fontWeight: 700,
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                  flexShrink: 0
+                                }}
+                              >
+                                {(t.student || 'C').charAt(0).toUpperCase()}
+                              </div>
+                              <span style={{ fontWeight: 600, color: '#231418', whiteSpace: 'nowrap' }}>{t.student}</span>
+                            </div>
+                          </td>
+                          <td>
+                            <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: '12px', color: '#594A4D', whiteSpace: 'nowrap' }}>
+                              {t.rollNo}
+                            </span>
+                          </td>
+                          <td>
+                            <span style={{ fontSize: '12px', fontWeight: 500, color: '#231418', background: '#FAF7F2', border: '1px solid #E8DFD3', padding: '3px 10px', borderRadius: '9999px', whiteSpace: 'nowrap', display: 'inline-block' }}>
+                              {t.plan}
+                            </span>
+                          </td>
+                          <td style={{ textAlign: 'right' }}>
+                            <span style={{ fontSize: '13.5px', fontWeight: 700, color: '#1F6B48', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
+                              +₹{t.amount}
+                            </span>
+                          </td>
+                          <td>
+                            <span style={{ fontSize: '12px', color: '#594A4D', whiteSpace: 'nowrap' }}>{t.mode}</span>
+                          </td>
+                          <td>
+                            <span style={{ fontSize: '12px', color: '#8A7B7E', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>{t.date}</span>
+                          </td>
+                          <td style={{ padding: '14px 20px', textAlign: 'right' }}>
+                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '3px 10px', borderRadius: '9999px', background: '#EBF5EF', color: '#1F6B48', fontSize: '11.5px', fontWeight: 600, whiteSpace: 'nowrap' }}>
+                              <CheckCircle2 size={12} color="#1F6B48" />
+                              <span>{t.status}</span>
+                            </span>
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* Transactions Pagination Controls */}
+              {transactions.length > 0 && (
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    flexWrap: 'wrap',
+                    gap: '12px',
+                    padding: '12px 20px',
+                    background: '#FAF7F2',
+                    borderTop: '1px solid #E8DFD3',
+                    borderBottomLeftRadius: '16px',
+                    borderBottomRightRadius: '16px'
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '14px', fontSize: '12.5px', color: '#594A4D', fontVariantNumeric: 'tabular-nums' }}>
+                    <span>
+                      Showing <strong style={{ color: '#231418' }}>{txnStartIndex + 1}–{txnEndIndex}</strong> of <strong style={{ color: '#231418' }}>{transactions.length}</strong>
+                    </span>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      <span>Rows:</span>
+                      <EditorialSelect
+                        value={txnPageSize}
+                        onChange={(val) => {
+                          setTxnPageSize(Number(val));
+                          setTxnPage(1);
+                        }}
+                        menuMinWidth="76px"
+                        placement="up"
+                        options={[
+                          { value: 10, label: '10' },
+                          { value: 20, label: '20' },
+                          { value: 50, label: '50' }
+                        ]}
+                      />
+                    </div>
+                  </div>
+
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '4px', fontVariantNumeric: 'tabular-nums' }}>
+                    <button
+                      type="button"
+                      onClick={() => setTxnPage(prev => Math.max(prev - 1, 1))}
+                      disabled={txnPage <= 1}
+                      className="mc-btn-ghost"
+                      style={{ padding: '5px 10px', opacity: txnPage <= 1 ? 0.4 : 1, cursor: txnPage <= 1 ? 'not-allowed' : 'pointer' }}
+                    >
+                      <ChevronLeft size={13} />
+                      <span>Previous</span>
+                    </button>
+
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                      {Array.from({ length: txnTotalPages }, (_, i) => i + 1)
+                        .filter(p => p === 1 || p === txnTotalPages || Math.abs(p - txnPage) <= 1)
+                        .reduce((acc, p, idx, arr) => {
+                          if (idx > 0 && p - arr[idx - 1] > 1) acc.push(-1);
+                          acc.push(p);
+                          return acc;
+                        }, [])
+                        .map((p, idx) => {
+                          if (p === -1) {
+                            return <span key={`ellipsis-txn-${idx}`} style={{ padding: '0 4px', color: '#8A7B7E', fontSize: '12px' }}>...</span>;
+                          }
+                          const isActive = p === txnPage;
+                          return (
+                            <button
+                              key={`txn-page-${p}`}
+                              type="button"
+                              onClick={() => setTxnPage(p)}
+                              style={{
+                                minWidth: '30px',
+                                height: '30px',
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                borderRadius: '8px',
+                                border: isActive ? '1px solid #231418' : '1px solid #E8DFD3',
+                                background: isActive ? '#231418' : '#FFFFFF',
+                                color: isActive ? '#FFFFFF' : '#594A4D',
+                                fontSize: '12px',
+                                fontWeight: isActive ? 700 : 500,
+                                cursor: 'pointer'
+                              }}
+                            >
+                              {p}
+                            </button>
+                          );
+                        })
+                      }
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => setTxnPage(prev => Math.min(prev + 1, txnTotalPages))}
+                      disabled={txnPage >= txnTotalPages}
+                      className="mc-btn-ghost"
+                      style={{ padding: '5px 10px', opacity: txnPage >= txnTotalPages ? 0.4 : 1, cursor: txnPage >= txnTotalPages ? 'not-allowed' : 'pointer' }}
+                    >
+                      <span>Next</span>
+                      <ChevronRight size={13} />
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
         )}
 
                 {/* TAB 4: Announcements & Diplomas */}
+        {/* TAB 4: Announcements & Diplomas (Bulletins & Credentials) */}
         {activeTab === 'announcements' && (
-          <div className="saas-card" style={{ padding: '1.75rem 2rem', borderRadius: '16px', border: '1px solid #E8DFD3', boxSizing: 'border-box' }}>
-            
-            {/* Header Control Row */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1rem', marginBottom: '1.5rem', borderBottom: '1px solid #EDE5DA', paddingBottom: '1.25rem' }}>
+          <div>
+            {/* Workspace Header + Inline Slim Credential Summary Bar */}
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '14px', marginBottom: '18px' }}>
               <div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
-                  <Megaphone size={18} color="#991B1B" />
-                  <h3 style={{ fontSize: '1.25rem', fontWeight: 700, color: '#231418', margin: 0, letterSpacing: '-0.015em' }}>
-                    Recruitment Bulletin & Govt Diploma Issuance
-                  </h3>
-                </div>
-                <p style={{ fontSize: '0.86rem', color: '#594A4D', margin: 0 }}>
-                  Publish real-time exam notifications, court vacancy alerts, and manage student DCA, ADCA & speed certificates.
+                <h1 style={{ fontSize: '1.5rem', fontWeight: 700, letterSpacing: '-0.025em', color: '#231418', margin: '0 0 4px', lineHeight: 1.2 }}>
+                  Bulletins &amp; Credentials
+                </h1>
+                <p style={{ fontSize: '13px', color: '#594A4D', margin: 0 }}>
+                  Publish exam notifications, court vacancy alerts, and manage DCA, ADCA &amp; speed certificates.
                 </p>
               </div>
 
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexWrap: 'wrap' }}>
-                <button 
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                {/* Single Slim Inline Credential Summary Bar */}
+                <div
+                  className="mc-well"
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '12px',
+                    padding: '7px 14px',
+                    fontSize: '12px',
+                    fontWeight: 600,
+                    fontVariantNumeric: 'tabular-nums',
+                    whiteSpace: 'nowrap'
+                  }}
+                >
+                  <span style={{ color: '#B45309' }}>
+                    {diplomas.filter(d => d.program?.includes('DCA') && !d.program?.includes('ADCA')).length || 1} DCA
+                  </span>
+                  <span style={{ color: '#DFD4C6' }}>·</span>
+                  <span style={{ color: '#991B1B' }}>
+                    {diplomas.filter(d => d.program?.includes('ADCA')).length || 1} ADCA
+                  </span>
+                  <span style={{ color: '#DFD4C6' }}>·</span>
+                  <span style={{ color: '#1F6B48' }}>
+                    {diplomas.filter(d => d.program?.includes('Speed') || d.program?.includes('Shorthand')).length || diplomas.length} Speed Certs
+                  </span>
+                </div>
+
+                <button
                   type="button"
-                  className="btn btn-primary"
+                  className="mc-btn-ghost"
+                  onClick={() => setNewDiplomaModalOpen(true)}
+                >
+                  <Award size={14} color="#B45309" />
+                  <span>Issue Student Diploma</span>
+                </button>
+
+                <button
+                  type="button"
+                  className="mc-btn-primary"
                   onClick={() => setNewAlertModalOpen(true)}
-                  style={{ background: '#231418', borderColor: '#231418', color: '#FAF6F0', display: 'inline-flex', alignItems: 'center', gap: '6px', borderRadius: '9999px', padding: '8px 18px', fontWeight: 600, fontSize: '12px', cursor: 'pointer' }}
                 >
                   <Plus size={14} />
                   <span>Publish New Exam Alert</span>
                 </button>
-                <button 
-                  type="button"
-                  className="btn btn-secondary"
-                  onClick={() => setNewDiplomaModalOpen(true)}
-                  style={{ background: '#FFFFFF', border: '1px solid #DFD4C6', color: '#231418', display: 'inline-flex', alignItems: 'center', gap: '6px', borderRadius: '9999px', padding: '8px 16px', fontWeight: 600, fontSize: '12px', cursor: 'pointer' }}
-                >
-                  <Award size={14} color="#991B1B" />
-                  <span>Issue Student Diploma</span>
-                </button>
               </div>
             </div>
 
-            {/* Top 3 Metric Cards */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '1.15rem', marginBottom: '1.5rem' }}>
-              
-              <div style={{ background: '#FAF7F2', border: '1px solid #E8DFD3', borderRadius: '14px', padding: '1.15rem 1.35rem', display: 'flex', alignItems: 'flex-start', gap: '1rem' }}>
-                <div style={{ width: '42px', height: '42px', borderRadius: '9999px', background: '#EFE7DC', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                  <GraduationCap size={20} color="#991B1B" />
-                </div>
-                <div style={{ flex: 1 }}>
-                  <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: '2px' }}>
-                    <h4 style={{ fontSize: '1.65rem', fontWeight: 700, color: '#231418', margin: 0, fontVariantNumeric: 'tabular-nums' }}>
-                      {diplomas.filter(d => d.program?.includes('DCA') && !d.program?.includes('ADCA')).length || 1}
-                    </h4>
-                    <span style={{ fontSize: '10.5px', fontWeight: 700, color: '#1F6B48', background: '#EBF5EF', border: '1px solid #CBE3D4', padding: '2px 9px', borderRadius: '9999px' }}>
-                      Govt Recognized
-                    </span>
-                  </div>
-                  <p style={{ fontSize: '0.84rem', fontWeight: 600, color: '#231418', margin: '0 0 2px' }}>DCA Diplomas Issued</p>
-                  <span style={{ fontSize: '0.75rem', color: '#8A7B7E' }}>6-Month Fundamental Computer Syllabus</span>
-                </div>
-              </div>
-
-              <div style={{ background: '#FAF7F2', border: '1px solid #E8DFD3', borderRadius: '14px', padding: '1.15rem 1.35rem', display: 'flex', alignItems: 'flex-start', gap: '1rem' }}>
-                <div style={{ width: '42px', height: '42px', borderRadius: '9999px', background: '#EFE7DC', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                  <Award size={20} color="#991B1B" />
-                </div>
-                <div style={{ flex: 1 }}>
-                  <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: '2px' }}>
-                    <h4 style={{ fontSize: '1.65rem', fontWeight: 700, color: '#231418', margin: 0, fontVariantNumeric: 'tabular-nums' }}>
-                      {diplomas.filter(d => d.program?.includes('ADCA')).length || 1}
-                    </h4>
-                    <span style={{ fontSize: '10.5px', fontWeight: 700, color: '#594A4D', background: '#EFE7DC', border: '1px solid #DFD4C6', padding: '2px 9px', borderRadius: '9999px' }}>
-                      ISO 9001 Valid
-                    </span>
-                  </div>
-                  <p style={{ fontSize: '0.84rem', fontWeight: 600, color: '#231418', margin: '0 0 2px' }}>ADCA Diplomas Issued</p>
-                  <span style={{ fontSize: '0.75rem', color: '#8A7B7E' }}>1-Year Advance Applications & Tally Prime</span>
-                </div>
-              </div>
-
-              <div style={{ background: '#FAF7F2', border: '1px solid #E8DFD3', borderRadius: '14px', padding: '1.15rem 1.35rem', display: 'flex', alignItems: 'flex-start', gap: '1rem' }}>
-                <div style={{ width: '42px', height: '42px', borderRadius: '9999px', background: '#EFE7DC', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                  <ShieldCheck size={20} color="#991B1B" />
-                </div>
-                <div style={{ flex: 1 }}>
-                  <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: '2px' }}>
-                    <h4 style={{ fontSize: '1.65rem', fontWeight: 700, color: '#231418', margin: 0, fontVariantNumeric: 'tabular-nums' }}>
-                      {diplomas.filter(d => d.program?.includes('Speed') || d.program?.includes('Shorthand')).length || diplomas.length}
-                    </h4>
-                    <span style={{ fontSize: '10.5px', fontWeight: 700, color: '#1F6B48', background: '#EBF5EF', border: '1px solid #CBE3D4', padding: '2px 9px', borderRadius: '9999px' }}>
-                      SSC / Court Calibrated
-                    </span>
-                  </div>
-                  <p style={{ fontSize: '0.84rem', fontWeight: 600, color: '#231418', margin: '0 0 2px' }}>Shorthand Speed Certificates</p>
-                  <span style={{ fontSize: '0.75rem', color: '#8A7B7E' }}>50–140 WPM Graded Pitman Benchmarks</span>
-                </div>
-              </div>
-
-            </div>
-
-            {/* Sub-Navigation & Filter Bar */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem', marginBottom: '1.25rem', background: '#FAF7F2', padding: '0.75rem 1rem', borderRadius: '14px', border: '1px solid #EDE5DA' }}>
-              
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+            {/* Segmented Toggle + Search Bar */}
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '12px', marginBottom: '18px' }}>
+              <div className="mc-dock">
                 <button
                   type="button"
                   onClick={() => setBulletinSubTab('alerts')}
-                  style={{
-                    padding: '6px 16px',
-                    borderRadius: '9999px',
-                    fontSize: '12px',
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                    border: bulletinSubTab === 'alerts' ? '1px solid #231418' : '1px solid #E0D5C7',
-                    background: bulletinSubTab === 'alerts' ? '#231418' : '#FFFFFF',
-                    color: bulletinSubTab === 'alerts' ? '#FAF6F0' : '#594A4D',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '6px',
-                    transition: 'all 0.15s ease'
-                  }}
+                  className={`mc-dock-btn ${bulletinSubTab === 'alerts' ? 'is-active' : ''}`}
                 >
-                  <Megaphone size={13} />
-                  <span>Active Recruitment Bulletins ({examAlerts.length})</span>
+                  <Megaphone size={13} style={{ color: bulletinSubTab === 'alerts' ? '#B45309' : '#8A7B7E' }} />
+                  <span>Active Bulletins</span>
+                  <span style={{ fontSize: '11px', color: bulletinSubTab === 'alerts' ? '#B45309' : '#8A7B7E', fontVariantNumeric: 'tabular-nums' }}>
+                    {examAlerts.length}
+                  </span>
                 </button>
-
                 <button
                   type="button"
                   onClick={() => setBulletinSubTab('diplomas')}
-                  style={{
-                    padding: '6px 16px',
-                    borderRadius: '9999px',
-                    fontSize: '12px',
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                    border: bulletinSubTab === 'diplomas' ? '1px solid #231418' : '1px solid #E0D5C7',
-                    background: bulletinSubTab === 'diplomas' ? '#231418' : '#FFFFFF',
-                    color: bulletinSubTab === 'diplomas' ? '#FAF6F0' : '#594A4D',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '6px',
-                    transition: 'all 0.15s ease'
-                  }}
+                  className={`mc-dock-btn ${bulletinSubTab === 'diplomas' ? 'is-active' : ''}`}
                 >
-                  <GraduationCap size={13} />
-                  <span>Issued Diplomas & Certificates ({diplomas.length})</span>
+                  <GraduationCap size={13} style={{ color: bulletinSubTab === 'diplomas' ? '#991B1B' : '#8A7B7E' }} />
+                  <span>Issued Diplomas</span>
+                  <span style={{ fontSize: '11px', color: bulletinSubTab === 'diplomas' ? '#991B1B' : '#8A7B7E', fontVariantNumeric: 'tabular-nums' }}>
+                    {diplomas.length}
+                  </span>
                 </button>
               </div>
 
-              <div style={{ position: 'relative', width: '280px' }}>
-                <Search size={13} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#8A7B7E' }} />
+              <div className="mc-well" style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '6px 12px', minWidth: '260px' }}>
+                <Search size={14} style={{ color: '#8A7B7E', flexShrink: 0 }} />
                 <input
                   type="text"
-                  placeholder={bulletinSubTab === 'alerts' ? "Search alerts by exam, dept..." : "Search by student name, roll no..."}
+                  className="mc-input"
+                  placeholder={bulletinSubTab === 'alerts' ? 'Search alerts by exam, dept...' : 'Search by student name, roll no...'}
                   value={bulletinSearch}
                   onChange={(e) => setBulletinSearch(e.target.value)}
-                  style={{
-                    width: '100%',
-                    padding: '7px 14px 7px 34px',
-                    fontSize: '12px',
-                    borderRadius: '9999px',
-                    border: '1px solid #DFD4C6',
-                    background: '#FFFFFF',
-                    color: '#231418',
-                    boxSizing: 'border-box'
-                  }}
+                  style={{ border: 'none', padding: 0, background: 'transparent', fontSize: '12.5px', width: '100%' }}
                 />
+                {bulletinSearch && (
+                  <button
+                    type="button"
+                    onClick={() => setBulletinSearch('')}
+                    style={{ background: 'none', border: 'none', color: '#8A7B7E', cursor: 'pointer', padding: 0, display: 'inline-flex' }}
+                  >
+                    <X size={13} />
+                  </button>
+                )}
               </div>
-
             </div>
 
-            {/* TAB CONTENT A: Recruitment Alerts */}
+            {/* TAB CONTENT A: Recruitment Alerts (2-Column Dark Grid) */}
             {bulletinSubTab === 'alerts' && (
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(420px, 1fr))', gap: '1.15rem' }}>
-                {filteredAlerts.map((alert) => (
-                  <div 
-                    key={alert.id}
-                    style={{
-                      background: '#FFFFFF',
-                      border: '1px solid #E8DFD3',
-                      borderRadius: '16px',
-                      padding: '1.25rem',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      justifyContent: 'space-between',
-                      boxShadow: '0 4px 14px rgba(35,20,24,0.03)',
-                      transition: 'transform 0.15s ease'
-                    }}
-                  >
-                    <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px', marginBottom: '10px' }}>
-                        <span style={{ fontSize: '10.5px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#991B1B', lineHeight: 1.35 }}>
-                          {alert.dept}
-                        </span>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
-                          {alert.urgent && (
-                            <span style={{ fontSize: '10px', fontWeight: 700, color: '#991B1B', background: '#FCEEEE', border: '1px solid #EED2D2', padding: '2px 8px', borderRadius: '9999px', whiteSpace: 'nowrap' }}>
-                              Urgent
-                            </span>
-                          )}
-                          <span style={{ 
-                            fontSize: '10.5px', 
-                            fontWeight: 700, 
-                            color: alert.status === 'Live & Broadcasted' ? '#1F6B48' : '#594A4D', 
-                            background: alert.status === 'Live & Broadcasted' ? '#EBF5EF' : '#EFE7DC', 
-                            border: alert.status === 'Live & Broadcasted' ? '1px solid #CBE3D4' : '1px solid #E0D5C7',
-                            padding: '2px 9px', 
-                            borderRadius: '9999px',
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: '5px',
-                            whiteSpace: 'nowrap'
-                          }}>
-                            {alert.status === 'Live & Broadcasted' && (
-                              <span style={{ width: '5px', height: '5px', borderRadius: '50%', background: '#1F6B48', display: 'inline-block', flexShrink: 0 }} />
-                            )}
-                            {alert.status}
+              <div className="mc-alerts-grid">
+                {filteredAlerts.map((alert) => {
+                  const isBroadcasted = alert.status === 'Live & Broadcasted';
+                  const accentColor = alert.urgent ? '#B45309' : '#1F6B48';
+                  return (
+                    <div
+                      key={alert.id}
+                      className="mc-card"
+                      style={{
+                        padding: '20px',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        justifyContent: 'space-between',
+                        borderLeft: `3px solid ${accentColor}`
+                      }}
+                    >
+                      <div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px', marginBottom: '10px' }}>
+                          <span style={{ fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.07em', color: '#594A4D', lineHeight: 1.35 }}>
+                            {alert.dept}
                           </span>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
+                            {alert.urgent && (
+                              <span style={{ fontSize: '11px', fontWeight: 600, color: '#9A5B13', background: '#FDF5E7', padding: '2px 8px', borderRadius: '9999px', whiteSpace: 'nowrap' }}>
+                                Urgent
+                              </span>
+                            )}
+                            <span
+                              style={{
+                                fontSize: '11px',
+                                fontWeight: 600,
+                                color: isBroadcasted ? '#1F6B48' : '#594A4D',
+                                background: isBroadcasted ? '#EBF5EF' : '#EFE7DC',
+                                padding: '2px 9px',
+                                borderRadius: '9999px',
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '5px',
+                                whiteSpace: 'nowrap'
+                              }}
+                            >
+                              {isBroadcasted && (
+                                <span style={{ width: '5px', height: '5px', borderRadius: '50%', background: '#1F6B48', display: 'inline-block', flexShrink: 0 }} />
+                              )}
+                              <span>{alert.status}</span>
+                            </span>
+                          </div>
+                        </div>
+
+                        <h4 style={{ fontSize: '1rem', fontWeight: 700, color: '#231418', margin: '0 0 14px', lineHeight: 1.35 }}>
+                          {alert.title}
+                        </h4>
+
+                        <div className="mc-well" style={{ padding: '12px 14px', display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px', marginBottom: '16px' }}>
+                          <div>
+                            <span style={{ display: 'block', fontSize: '10.5px', color: '#8A7B7E', textTransform: 'uppercase', fontWeight: 600 }}>Vacancies</span>
+                            <strong style={{ fontSize: '12.5px', color: '#231418', fontVariantNumeric: 'tabular-nums' }}>{alert.posts}</strong>
+                          </div>
+                          <div>
+                            <span style={{ display: 'block', fontSize: '10.5px', color: '#8A7B7E', textTransform: 'uppercase', fontWeight: 600 }}>Speed Req</span>
+                            <strong style={{ fontSize: '12.5px', color: '#231418', fontVariantNumeric: 'tabular-nums' }}>{alert.speedReq}</strong>
+                          </div>
+                          <div>
+                            <span style={{ display: 'block', fontSize: '10.5px', color: '#8A7B7E', textTransform: 'uppercase', fontWeight: 600 }}>Deadline</span>
+                            <strong style={{ fontSize: '12.5px', color: '#231418', fontVariantNumeric: 'tabular-nums' }}>{alert.deadline}</strong>
+                          </div>
                         </div>
                       </div>
 
-                      <h4 style={{ fontSize: '1rem', fontWeight: 700, color: '#231418', margin: '0 0 12px', lineHeight: 1.35 }}>
-                        {alert.title}
-                      </h4>
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingTop: '12px', borderTop: '1px solid #EFE7DC' }}>
+                        <a
+                          href={alert.link}
+                          target="_blank"
+                          rel="noreferrer"
+                          style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '12.5px', fontWeight: 600, color: '#991B1B', textDecoration: 'none' }}
+                        >
+                          <span>Official Notice</span>
+                          <ExternalLink size={12} />
+                        </a>
 
-                      <div style={{ background: '#FAF7F2', borderRadius: '12px', padding: '10px 12px', display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px', marginTop: 'auto', marginBottom: '1rem', border: '1px solid #EDE5DA', minHeight: '64px', alignItems: 'start' }}>
-                        <div>
-                          <span style={{ display: 'block', fontSize: '10px', color: '#8A7B7E', textTransform: 'uppercase', fontWeight: 600 }}>Vacancies</span>
-                          <strong style={{ fontSize: '0.82rem', color: '#231418' }}>{alert.posts}</strong>
-                        </div>
-                        <div>
-                          <span style={{ display: 'block', fontSize: '10px', color: '#8A7B7E', textTransform: 'uppercase', fontWeight: 600 }}>Speed Req</span>
-                          <strong style={{ fontSize: '0.82rem', color: '#991B1B' }}>{alert.speedReq}</strong>
-                        </div>
-                        <div>
-                          <span style={{ display: 'block', fontSize: '10px', color: '#8A7B7E', textTransform: 'uppercase', fontWeight: 600 }}>Deadline</span>
-                          <strong style={{ fontSize: '0.82rem', color: '#231418' }}>{alert.deadline}</strong>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                          <button
+                            type="button"
+                            onClick={() => handleToggleAlertLive(alert.id)}
+                            className={isBroadcasted ? 'mc-btn-ghost' : 'mc-btn-primary'}
+                            style={{ padding: '5px 12px', fontSize: '12px' }}
+                          >
+                            {isBroadcasted ? 'Pause' : 'Broadcast'}
+                          </button>
+                          <button
+                            type="button"
+                            className="mc-icon-btn is-danger"
+                            onClick={() => handleDeleteAlert(alert.id)}
+                            title="Delete alert"
+                            aria-label="Delete alert"
+                          >
+                            <Trash2 size={13} />
+                          </button>
                         </div>
                       </div>
                     </div>
-
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingTop: '10px', borderTop: '1px solid #EDE5DA' }}>
-                      <a 
-                        href={alert.link} 
-                        target="_blank" 
-                        rel="noreferrer"
-                        style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '12px', fontWeight: 600, color: '#231418', textDecoration: 'none' }}
-                      >
-                        <span>Official Notice</span>
-                        <ExternalLink size={12} />
-                      </a>
-
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <button
-                          type="button"
-                          onClick={() => handleToggleAlertLive(alert.id)}
-                          style={{
-                            padding: '5px 12px',
-                            borderRadius: '9999px',
-                            fontSize: '11.5px',
-                            fontWeight: 600,
-                            cursor: 'pointer',
-                            border: '1px solid #231418',
-                            background: alert.status === 'Live & Broadcasted' ? '#FFFFFF' : '#231418',
-                            color: alert.status === 'Live & Broadcasted' ? '#231418' : '#FAF6F0'
-                          }}
-                        >
-                          {alert.status === 'Live & Broadcasted' ? 'Pause' : 'Broadcast'}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteAlert(alert.id)}
-                          style={{
-                            padding: '5px 9px',
-                            borderRadius: '9999px',
-                            border: '1px solid #EED2D2',
-                            background: '#FCEEEE',
-                            color: '#991B1B',
-                            cursor: 'pointer'
-                          }}
-                          title="Delete alert"
-                        >
-                          <Trash2 size={12} />
-                        </button>
-                      </div>
-                    </div>
-
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
 
             {/* TAB CONTENT B: Issued Diplomas Table */}
             {bulletinSubTab === 'diplomas' && (
-              <div className="table-responsive">
-                <table className="corporate-table">
-                  <thead>
-                    <tr>
-                      <th>
-                        <div className="th-content">
-                          <Key size={13} />
-                          <span>Cert ID / Roll No</span>
-                        </div>
-                      </th>
-                      <th>
-                        <div className="th-content">
-                          <Users size={13} />
-                          <span>Candidate Name</span>
-                        </div>
-                      </th>
-                      <th>
-                        <div className="th-content">
-                          <Award size={13} />
-                          <span>Program & Course</span>
-                        </div>
-                      </th>
-                      <th>
-                        <div className="th-content">
-                          <ShieldCheck size={13} />
-                          <span>Grade & Benchmark</span>
-                        </div>
-                      </th>
-                      <th>
-                        <div className="th-content">
-                          <Calendar size={13} />
-                          <span>Issue Date</span>
-                        </div>
-                      </th>
-                      <th>
-                        <div className="th-content">
-                          <CheckCircle2 size={13} />
-                          <span>Dispatch Status</span>
-                        </div>
-                      </th>
-                      <th style={{ textAlign: 'right' }}>Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {filteredDiplomas.length === 0 ? (
-                      <tr>
-                        <td colSpan="7" style={{ textAlign: 'center', padding: '3.5rem 1.5rem', color: '#8A7B7E' }}>
-                          <GraduationCap size={36} style={{ margin: '0 auto 0.5rem', opacity: 0.4, color: '#991B1B' }} />
-                          <div style={{ fontWeight: 700, color: '#231418', fontSize: '0.94rem' }}>No Issued Diplomas or Certificates</div>
-                          <p style={{ fontSize: '0.8rem', margin: '6px auto 0', color: '#8A7B7E', maxWidth: '440px' }}>
-                            When candidates complete their certified stenography and typing programs, click "Issue New Diploma" above to generate a verified credential.
-                          </p>
-                        </td>
+              <div className="mc-card" style={{ overflow: 'hidden' }}>
+                <div className="mc-table-wrap">
+                  <table className="mc-table" style={{ minWidth: '820px' }}>
+                    <thead>
+                      <tr style={{ backgroundColor: '#FAF7F2' }}>
+                        <th style={{ padding: '12px 20px' }}>Cert ID / Roll No</th>
+                        <th>Candidate Name</th>
+                        <th>Program &amp; Course</th>
+                        <th>Grade &amp; Benchmark</th>
+                        <th>Issue Date</th>
+                        <th>Dispatch Status</th>
+                        <th style={{ padding: '12px 20px', textAlign: 'right' }}>Actions</th>
                       </tr>
-                    ) : (
-                      filteredDiplomas.map((dip) => (
-                      <tr key={dip.id}>
-                        <td>
-                          <span style={{ fontFamily: "'JetBrains Mono', monospace", fontWeight: 700, color: '#231418' }}>{dip.id}</span>
-                          <span style={{ display: 'block', fontSize: '0.74rem', color: '#8A7B7E' }}>{dip.rollNo}</span>
-                        </td>
-                        <td>
-                          <strong style={{ color: '#231418', fontSize: '0.88rem' }}>{dip.studentName}</strong>
-                          <span style={{ display: 'block', fontSize: '0.72rem', color: '#8A7B7E' }}>Signed: {dip.authBy}</span>
-                        </td>
-                        <td>
-                          <span style={{ fontSize: '0.84rem', fontWeight: 600, color: '#594A4D' }}>{dip.program}</span>
-                        </td>
-                        <td>
-                          <span style={{ 
-                            fontSize: '11px', 
-                            fontWeight: 700, 
-                            color: dip.grade.includes('A+') ? '#1F6B48' : '#231418',
-                            background: dip.grade.includes('A+') ? '#EBF5EF' : '#EFE7DC',
-                            border: dip.grade.includes('A+') ? '1px solid #CBE3D4' : '1px solid #DFD4C6',
-                            padding: '3px 9px',
-                            borderRadius: '9999px'
-                          }}>
-                            {dip.grade}
-                          </span>
-                        </td>
-                        <td>
-                          <span style={{ fontSize: '0.82rem', color: '#594A4D' }}>{dip.issueDate}</span>
-                        </td>
-                        <td>
-                          <span style={{ 
-                            fontSize: '11px', 
-                            fontWeight: 700, 
-                            color: dip.dispatchStatus.includes('Verified') ? '#1F6B48' : '#9A5B13',
-                            background: dip.dispatchStatus.includes('Verified') ? '#EBF5EF' : '#FDF5E7',
-                            border: dip.dispatchStatus.includes('Verified') ? '1px solid #CBE3D4' : '1px solid #EFDAB6',
-                            padding: '3px 9px',
-                            borderRadius: '9999px',
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: '5px'
-                          }}>
-                            <span style={{ width: '5px', height: '5px', borderRadius: '50%', background: dip.dispatchStatus.includes('Verified') ? '#1F6B48' : '#9A5B13' }} />
-                            {dip.dispatchStatus}
-                          </span>
-                        </td>
-                        <td style={{ textAlign: 'right' }}>
-                          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                            <button
-                              type="button"
-                              onClick={() => handleDownloadDiploma(dip)}
-                              style={{
-                                padding: '5px 12px',
-                                borderRadius: '9999px',
-                                border: '1px solid #DFD4C6',
-                                background: '#FFFFFF',
-                                color: '#231418',
-                                fontSize: '11.5px',
-                                fontWeight: 600,
-                                cursor: 'pointer',
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                gap: '4px'
-                              }}
-                              title="Download verified diploma certificate"
-                            >
-                              <Download size={12} />
-                              <span>Certificate</span>
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleDeleteDiploma(dip.id)}
-                              style={{
-                                padding: '5px 9px',
-                                borderRadius: '9999px',
-                                border: '1px solid #EED2D2',
-                                background: '#FCEEEE',
-                                color: '#991B1B',
-                                cursor: 'pointer'
-                              }}
-                              title="Delete record"
-                            >
-                              <Trash2 size={12} />
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody>
+                      {filteredDiplomas.length === 0 ? (
+                        <tr>
+                          <td colSpan={7} style={{ textAlign: 'center', padding: '48px 20px', color: '#8A7B7E' }}>
+                            <GraduationCap size={34} style={{ margin: '0 auto 8px', opacity: 0.5, color: '#991B1B' }} />
+                            <div style={{ fontWeight: 600, color: '#231418', fontSize: '14px' }}>No Issued Diplomas or Certificates</div>
+                            <p style={{ fontSize: '12.5px', margin: '6px auto 0', color: '#594A4D', maxWidth: '440px' }}>
+                              When candidates complete their certified stenography and typing programs, click &ldquo;Issue Student Diploma&rdquo; above to generate a verified credential.
+                            </p>
+                          </td>
+                        </tr>
+                      ) : (
+                        filteredDiplomas.map((dip) => (
+                          <tr key={dip.id}>
+                            <td style={{ padding: '14px 20px' }}>
+                              <span style={{ fontFamily: "'JetBrains Mono', monospace", fontWeight: 700, color: '#231418', fontSize: '12.5px' }}>{dip.id}</span>
+                              <span style={{ display: 'block', fontSize: '11.5px', color: '#8A7B7E', fontFamily: "'JetBrains Mono', monospace" }}>{dip.rollNo}</span>
+                            </td>
+                            <td>
+                              <strong style={{ color: '#231418', fontSize: '13.5px' }}>{dip.studentName}</strong>
+                              <span style={{ display: 'block', fontSize: '11.5px', color: '#8A7B7E' }}>Signed: {dip.authBy}</span>
+                            </td>
+                            <td>
+                              <span style={{ fontSize: '13px', fontWeight: 500, color: '#594A4D' }}>{dip.program}</span>
+                            </td>
+                            <td>
+                              <span
+                                style={{
+                                  fontSize: '11.5px',
+                                  fontWeight: 600,
+                                  color: dip.grade.includes('A+') ? '#1F6B48' : '#991B1B',
+                                  background: dip.grade.includes('A+') ? '#EBF5EF' : '#EFE7DC',
+                                  padding: '3px 9px',
+                                  borderRadius: '9999px',
+                                  whiteSpace: 'nowrap'
+                                }}
+                              >
+                                {dip.grade}
+                              </span>
+                            </td>
+                            <td style={{ fontSize: '12.5px', color: '#594A4D', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
+                              {dip.issueDate}
+                            </td>
+                            <td>
+                              <span
+                                style={{
+                                  fontSize: '11.5px',
+                                  fontWeight: 600,
+                                  color: dip.dispatchStatus.includes('Verified') ? '#1F6B48' : '#9A5B13',
+                                  background: dip.dispatchStatus.includes('Verified') ? '#EBF5EF' : '#FDF5E7',
+                                  padding: '3px 9px',
+                                  borderRadius: '9999px',
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: '5px',
+                                  whiteSpace: 'nowrap'
+                                }}
+                              >
+                                <span style={{ width: '5px', height: '5px', borderRadius: '50%', background: dip.dispatchStatus.includes('Verified') ? '#1F6B48' : '#B45309' }} />
+                                <span>{dip.dispatchStatus}</span>
+                              </span>
+                            </td>
+                            <td style={{ padding: '14px 20px', textAlign: 'right' }}>
+                              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', whiteSpace: 'nowrap' }}>
+                                <button
+                                  type="button"
+                                  className="mc-btn-ghost"
+                                  style={{ padding: '5px 11px', fontSize: '12px' }}
+                                  onClick={() => handleDownloadDiploma(dip)}
+                                  title="Download verified diploma certificate"
+                                >
+                                  <Download size={12} />
+                                  <span>Certificate</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  className="mc-icon-btn is-danger"
+                                  onClick={() => handleDeleteDiploma(dip.id)}
+                                  title="Delete record"
+                                  aria-label="Delete diploma record"
+                                >
+                                  <Trash2 size={13} />
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
+                </div>
               </div>
             )}
-
           </div>
         )}
 
 
         {/* TAB 5: Live Online Classes & Google Meet Broadcast Schedule Console */}
         {activeTab === 'classes' && (
-          <div style={{ width: '100%', paddingBottom: '3rem' }}>
-
-            {/* 1. Single-Row Action Header */}
-            <div style={{ marginTop: '24px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '16px', width: '100%' }}>
-              {/* Left */}
+          <div>
+            {/* Workspace Header */}
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '16px', marginBottom: '18px' }}>
               <div>
-                <h3 style={{ fontSize: '18px', fontWeight: 700, color: '#231418', margin: 0 }}>
-                  Live Google Meet Schedule
-                </h3>
-                <div style={{ fontSize: '12px', color: '#8A7B7E', marginTop: '2px' }}>
-                  {onlineClasses.length} daily batches · Host: stenoplus.in@gmail.com
+                <div style={{ display: 'flex', alignItems: 'baseline', gap: '12px', flexWrap: 'wrap' }}>
+                  <h1 style={{ fontSize: '1.5rem', fontWeight: 700, letterSpacing: '-0.025em', color: '#231418', margin: 0, lineHeight: 1.2 }}>
+                    Broadcast Schedule
+                  </h1>
+                  <span className="mc-well" style={{ padding: '3px 10px', fontSize: '12px', color: '#594A4D', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
+                    {onlineClasses.length} batches · stenoplus.in@gmail.com
+                  </span>
                 </div>
+                <p style={{ fontSize: '13px', color: '#594A4D', margin: '4px 0 0' }}>
+                  Schedule Google Meet batches, launch instant live broadcasts, and manage daily shorthand links.
+                </p>
               </div>
 
-              {/* Right */}
-              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px' }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px' }}>
                 <button
                   type="button"
-                  style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', backgroundColor: '#FFFFFF', color: '#231418', border: '1px solid #DFD4C6', borderRadius: '9999px', padding: '8px 16px', fontSize: '12px', fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap' }}
+                  className="mc-btn-ghost"
                   onClick={() => setIsBroadcastingNotice(!isBroadcastingNotice)}
                   title="Compose or edit instant student alert"
                 >
-                  <Megaphone size={13} color="#9A5B13" />
+                  <Megaphone size={13} color="#B45309" />
                   <span>{isBroadcastingNotice ? 'Close Notice Form' : 'Broadcast Notice'}</span>
                 </button>
 
                 <button
                   type="button"
-                  style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', backgroundColor: '#FCEEEE', color: '#991B1B', border: '1px solid #EED2D2', borderRadius: '9999px', padding: '8px 16px', fontSize: '12px', fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap' }}
+                  className="mc-btn-rose"
                   onClick={handleQuickStartLive}
                   title="Instantly launch an impromptu live broadcast on Google Meet"
                 >
@@ -3965,15 +3643,15 @@ export default function AdminPortalView({
 
                 <button
                   type="button"
-                  style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', backgroundColor: '#231418', color: '#FAF6F0', border: '1px solid #231418', borderRadius: '9999px', padding: '8px 18px', fontSize: '12px', fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap' }}
+                  className="mc-btn-primary"
                   onClick={() => {
                     loadClassTemplate('ssc80');
                     setNewClassModalOpen(true);
                   }}
                   title="Schedule a new live class batch"
                 >
-                  <Plus size={14} color="#FAF6F0" />
-                  <span>+ Schedule Class</span>
+                  <Plus size={14} />
+                  <span>Schedule Class</span>
                 </button>
               </div>
             </div>
@@ -3982,70 +3660,91 @@ export default function AdminPortalView({
             {isBroadcastingNotice && (
               <form
                 onSubmit={handlePostNotice}
-                style={{ marginTop: '16px', backgroundColor: '#FDF5E7', border: '1px solid #EFDAB6', borderRadius: '16px', padding: '16px 20px', transition: 'all 0.15s ease', width: '100%', boxSizing: 'border-box' }}
+                className="mc-card"
+                style={{
+                  marginBottom: '16px',
+                  padding: '16px 20px',
+                  borderColor: '#EFDAB6',
+                  background: '#FDF5E7'
+                }}
               >
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <Megaphone size={15} color="#9A5B13" />
-                    <span style={{ fontWeight: 700, fontSize: '13px', color: '#9A5B13' }}>
+                    <Megaphone size={15} color="#B45309" />
+                    <span style={{ fontWeight: 600, fontSize: '13px', color: '#9A5B13' }}>
                       Broadcast Instant Notice to All Student Dashboards
                     </span>
                   </div>
                   <button
                     type="button"
-                    style={{ background: 'transparent', border: 'none', color: '#9A5B13', cursor: 'pointer', padding: '4px' }}
+                    className="mc-icon-btn"
                     onClick={() => setIsBroadcastingNotice(false)}
+                    aria-label="Close notice form"
                   >
-                    <X size={15} />
+                    <X size={14} />
                   </button>
                 </div>
-                <div>
-                  <input
-                    type="text"
-                    style={{ width: '100%', backgroundColor: '#FFFFFF', border: '1px solid #EFDAB6', borderRadius: '9999px', padding: '10px 18px', fontSize: '13px', color: '#231418', outline: 'none', boxSizing: 'border-box' }}
-                    placeholder="e.g. 📢 Attention Aspirants: SSC 80 WPM Parliamentary dictation begins in 5 mins. Keep shorthand pads ready!"
-                    value={broadcastNoticeText}
-                    onChange={(e) => setBroadcastNoticeText(e.target.value)}
-                    required
-                  />
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '12px', flexWrap: 'wrap', gap: '8px' }}>
-                    <span style={{ fontSize: '11px', color: '#8A7B7E' }}>
-                      Push banner directly to active student portals
-                    </span>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <button
-                        type="button"
-                        style={{ padding: '6px 14px', borderRadius: '9999px', fontSize: '12px', fontWeight: 500, color: '#594A4D', background: 'transparent', border: 'none', cursor: 'pointer' }}
-                        onClick={() => setIsBroadcastingNotice(false)}
-                      >
-                        Cancel
-                      </button>
-                      <button
-                        type="submit"
-                        style={{ backgroundColor: '#9A5B13', color: '#FFFFFF', padding: '6px 16px', borderRadius: '9999px', fontSize: '12px', fontWeight: 600, border: 'none', cursor: 'pointer' }}
-                      >
-                        Publish Notice
-                      </button>
-                    </div>
+                <input
+                  type="text"
+                  className="mc-input"
+                  style={{ width: '100%' }}
+                  placeholder="e.g. Attention Aspirants: SSC 80 WPM Parliamentary dictation begins in 5 mins."
+                  value={broadcastNoticeText}
+                  onChange={(e) => setBroadcastNoticeText(e.target.value)}
+                  required
+                />
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '12px', flexWrap: 'wrap', gap: '8px' }}>
+                  <span style={{ fontSize: '11.5px', color: '#594A4D' }}>
+                    Push banner directly to active student portals
+                  </span>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <button
+                      type="button"
+                      className="mc-btn-ghost"
+                      onClick={() => setIsBroadcastingNotice(false)}
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      className="mc-btn-primary"
+                      style={{ background: '#9A5B13', borderColor: '#9A5B13' }}
+                    >
+                      Publish Notice
+                    </button>
                   </div>
                 </div>
               </form>
             )}
 
-            {/* 2. Active Live Notice Bar (When Active) */}
+            {/* Active Live Notice Bar */}
             {activeBroadcastNotice && (
-              <div style={{ marginTop: '16px', backgroundColor: '#FCEEEE', border: '1px solid #EED2D2', borderRadius: '14px', padding: '10px 16px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '12px', width: '100%', boxSizing: 'border-box' }}>
+              <div
+                className="mc-card"
+                style={{
+                  marginBottom: '16px',
+                  padding: '10px 16px',
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: '12px',
+                  borderColor: '#EED2D2',
+                  background: '#FCEEEE'
+                }}
+              >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flex: 1, minWidth: 0 }}>
-                  <span style={{ backgroundColor: '#991B1B', color: '#FFFFFF', borderRadius: '9999px', padding: '3px 10px', fontSize: '10px', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', whiteSpace: 'nowrap' }}>
+                  <span style={{ backgroundColor: '#991B1B', color: '#FFFFFF', borderRadius: '9999px', padding: '3px 10px', fontSize: '10.5px', fontWeight: 700, letterSpacing: '0.07em', textTransform: 'uppercase', whiteSpace: 'nowrap' }}>
                     LIVE NOTICE
                   </span>
-                  <p style={{ fontSize: '12px', fontWeight: 500, color: '#231418', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  <p style={{ fontSize: '12.5px', fontWeight: 500, color: '#231418', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                     {activeBroadcastNotice}
                   </p>
                 </div>
                 <button
                   type="button"
-                  style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', backgroundColor: '#FFFFFF', color: '#594A4D', border: '1px solid #E5DBD0', borderRadius: '9999px', padding: '5px 14px', fontSize: '11px', fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap' }}
+                  className="mc-btn-rose"
+                  style={{ padding: '4px 10px', fontSize: '11.5px' }}
                   onClick={handleClearNotice}
                   title="Clear active notice for students"
                 >
@@ -4055,553 +3754,764 @@ export default function AdminPortalView({
               </div>
             )}
 
-            {/* 3. Single-Layer Schedule Card (Horizontal Broadcast Agenda) */}
-            <div style={{ marginTop: '20px', backgroundColor: '#FFFFFF', border: '1px solid #E8DFD3', borderRadius: '16px', overflow: 'hidden', boxShadow: '0 6px 24px rgba(35, 20, 24, 0.04)', width: '100%', boxSizing: 'border-box' }}>
-
-              {/* Top Filter & Search Toolbar */}
-              <div style={{ padding: '16px 28px', backgroundColor: '#FAF7F2', borderBottom: '1px solid #EDE5DA', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '14px' }}>
-                {/* Left Status Pills */}
-                <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px' }}>
-                  <button
-                    type="button"
-                    style={classFilterStatus === 'all'
-                      ? { backgroundColor: '#231418', color: '#FAF6F0', border: '1px solid #231418', borderRadius: '9999px', padding: '6px 14px', fontSize: '12px', fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap' }
-                      : { backgroundColor: '#FFFFFF', color: '#594A4D', border: '1px solid #E5DBD0', borderRadius: '9999px', padding: '6px 14px', fontSize: '12px', fontWeight: 500, cursor: 'pointer', whiteSpace: 'nowrap' }
-                    }
-                    onClick={() => setClassFilterStatus('all')}
-                  >
-                    <span>All {onlineClasses.length}</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    style={classFilterStatus === 'live'
-                      ? { backgroundColor: '#231418', color: '#FAF6F0', border: '1px solid #231418', borderRadius: '9999px', padding: '6px 14px', fontSize: '12px', fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center', gap: '6px' }
-                      : { backgroundColor: '#FFFFFF', color: '#594A4D', border: '1px solid #E5DBD0', borderRadius: '9999px', padding: '6px 14px', fontSize: '12px', fontWeight: 500, cursor: 'pointer', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center', gap: '6px' }
-                    }
-                    onClick={() => setClassFilterStatus('live')}
-                  >
-                    <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: classFilterStatus === 'live' ? '#FAF6F0' : '#991B1B' }} />
-                    <span>Live Now</span>
-                    <span style={{ fontSize: '10px', opacity: 0.8, fontFamily: "'JetBrains Mono', monospace" }}>
-                      ({onlineClasses.filter(c => c.status === 'live' || c.isLive).length})
-                    </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    style={classFilterStatus === 'upcoming'
-                      ? { backgroundColor: '#231418', color: '#FAF6F0', border: '1px solid #231418', borderRadius: '9999px', padding: '6px 14px', fontSize: '12px', fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center', gap: '6px' }
-                      : { backgroundColor: '#FFFFFF', color: '#594A4D', border: '1px solid #E5DBD0', borderRadius: '9999px', padding: '6px 14px', fontSize: '12px', fontWeight: 500, cursor: 'pointer', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center', gap: '6px' }
-                    }
-                    onClick={() => setClassFilterStatus('upcoming')}
-                  >
-                    <span>Upcoming</span>
-                    <span style={{ fontSize: '10px', opacity: 0.8, fontFamily: "'JetBrains Mono', monospace" }}>
-                      ({onlineClasses.filter(c => c.status === 'upcoming' || (!c.isLive && c.status !== 'completed' && c.status !== 'cancelled')).length})
-                    </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    style={classFilterStatus === 'completed'
-                      ? { backgroundColor: '#231418', color: '#FAF6F0', border: '1px solid #231418', borderRadius: '9999px', padding: '6px 14px', fontSize: '12px', fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center', gap: '6px' }
-                      : { backgroundColor: '#FFFFFF', color: '#594A4D', border: '1px solid #E5DBD0', borderRadius: '9999px', padding: '6px 14px', fontSize: '12px', fontWeight: 500, cursor: 'pointer', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center', gap: '6px' }
-                    }
-                    onClick={() => setClassFilterStatus('completed')}
-                  >
-                    <span>Completed</span>
-                    <span style={{ fontSize: '10px', opacity: 0.8, fontFamily: "'JetBrains Mono', monospace" }}>
-                      ({onlineClasses.filter(c => c.status === 'completed').length})
-                    </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    style={classFilterStatus === 'cancelled'
-                      ? { backgroundColor: '#231418', color: '#FAF6F0', border: '1px solid #231418', borderRadius: '9999px', padding: '6px 14px', fontSize: '12px', fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center', gap: '6px' }
-                      : { backgroundColor: '#FFFFFF', color: '#594A4D', border: '1px solid #E5DBD0', borderRadius: '9999px', padding: '6px 14px', fontSize: '12px', fontWeight: 500, cursor: 'pointer', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center', gap: '6px' }
-                    }
-                    onClick={() => setClassFilterStatus('cancelled')}
-                  >
-                    <span>Cancelled</span>
-                    <span style={{ fontSize: '10px', opacity: 0.8, fontFamily: "'JetBrains Mono', monospace" }}>
-                      ({onlineClasses.filter(c => c.status === 'cancelled').length})
-                    </span>
-                  </button>
-                </div>
-
-                {/* Right Search Input */}
-                <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
-                  <Search size={13} color="#8A7B7E" style={{ position: 'absolute', left: '12px', pointerEvents: 'none' }} />
-                  <input
-                    type="text"
-                    placeholder="Search batch, topic, speed..."
-                    value={classSearchQuery}
-                    onChange={(e) => setClassSearchQuery(e.target.value)}
-                    style={{ backgroundColor: '#FFFFFF', color: '#231418', border: '1px solid #DFD4C6', borderRadius: '9999px', padding: '7px 16px 7px 32px', fontSize: '12px', width: '270px', outline: 'none' }}
-                  />
-                  {classSearchQuery && (
+            {/* Filter & Search Toolbar */}
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '12px', marginBottom: '16px' }}>
+              <div className="mc-dock" style={{ flexWrap: 'wrap', borderRadius: '14px' }}>
+                {[
+                  { id: 'all', label: 'All', count: onlineClasses.length },
+                  { id: 'live', label: 'Live Now', count: onlineClasses.filter(c => c.status === 'live' || c.isLive).length, dot: true },
+                  { id: 'upcoming', label: 'Upcoming', count: onlineClasses.filter(c => c.status === 'upcoming' || (!c.isLive && c.status !== 'completed' && c.status !== 'cancelled')).length },
+                  { id: 'completed', label: 'Completed', count: onlineClasses.filter(c => c.status === 'completed').length },
+                  { id: 'cancelled', label: 'Cancelled', count: onlineClasses.filter(c => c.status === 'cancelled').length }
+                ].map((tab) => {
+                  const isActive = classFilterStatus === tab.id;
+                  return (
                     <button
+                      key={tab.id}
                       type="button"
-                      onClick={() => setClassSearchQuery('')}
-                      style={{ position: 'absolute', right: '10px', background: 'transparent', border: 'none', cursor: 'pointer', color: '#8A7B7E', padding: 0 }}
+                      onClick={() => setClassFilterStatus(tab.id)}
+                      className={`mc-dock-btn ${isActive ? 'is-active' : ''}`}
                     >
-                      <X size={12} />
+                      {tab.dot && <span className="mc-pulse-dot" />}
+                      <span>{tab.label}</span>
+                      <span style={{ fontSize: '11px', color: isActive ? '#991B1B' : '#8A7B7E', fontVariantNumeric: 'tabular-nums' }}>
+                        {tab.count}
+                      </span>
                     </button>
-                  )}
-                </div>
+                  );
+                })}
               </div>
 
-              {/* Horizontal Agenda List */}
-              <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
-                {filteredOnlineClasses.length === 0 ? (
-                  <div style={{ padding: '36px 28px', textAlign: 'center', fontSize: '12.5px', color: '#8A7B7E' }}>
-                    No classes found matching the selected filter or search query.
-                  </div>
-                ) : (
-                  filteredOnlineClasses.map((item, index) => {
-                    const isLive = item.isLive || item.status === 'live';
-                    const isCompleted = item.status === 'completed';
-                    const isCancelled = item.status === 'cancelled';
-                    const isLast = index === filteredOnlineClasses.length - 1;
-                    const meetCode = item.meetCode || item.zoomMeetingId || 'stenoplus-live';
+              <div className="mc-well" style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '6px 12px', minWidth: '250px' }}>
+                <Search size={14} style={{ color: '#8A7B7E', flexShrink: 0 }} />
+                <input
+                  type="text"
+                  className="mc-input"
+                  placeholder="Search batch, topic, speed..."
+                  value={classSearchQuery}
+                  onChange={(e) => setClassSearchQuery(e.target.value)}
+                  style={{ border: 'none', padding: 0, background: 'transparent', fontSize: '12.5px', width: '100%' }}
+                />
+                {classSearchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setClassSearchQuery('')}
+                    style={{ background: 'none', border: 'none', color: '#8A7B7E', cursor: 'pointer', padding: 0, display: 'inline-flex' }}
+                  >
+                    <X size={13} />
+                  </button>
+                )}
+              </div>
+            </div>
 
-                    // Format time string cleanly without duplicate (60m)
-                    const baseTime = item.time || item.startTime || '8:30 AM';
-                    const displayTime = (baseTime.includes('(') || !item.durationMins)
-                      ? baseTime
-                      : `${baseTime} (${item.durationMins}m)`;
+            {/* Broadcast Deck Cards */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              {filteredOnlineClasses.length === 0 ? (
+                <div className="mc-card" style={{ padding: '40px 24px', textAlign: 'center', fontSize: '13px', color: '#594A4D' }}>
+                  No classes found matching the selected filter or search query.
+                </div>
+              ) : (
+                filteredOnlineClasses.map((item) => {
+                  const isLive = item.isLive || item.status === 'live';
+                  const isCompleted = item.status === 'completed';
+                  const isCancelled = item.status === 'cancelled';
+                  const meetCode = item.meetCode || item.zoomMeetingId || 'stenoplus-live';
+                  const baseTime = item.time || item.startTime || '8:30 AM';
+                  const displayTime = (baseTime.includes('(') || !item.durationMins)
+                    ? baseTime
+                    : `${baseTime} (${item.durationMins}m)`;
 
-                    return (
-                      <div
-                        key={item.id}
-                        style={{
-                          padding: '22px 28px',
-                          borderBottom: isLast ? 'none' : '1px solid #EDE5DA',
-                          backgroundColor: isLive ? '#FFFDFB' : '#FFFFFF',
-                          display: 'flex',
-                          flexWrap: 'wrap',
-                          alignItems: 'center',
-                          justifyContent: 'space-between',
-                          gap: '24px',
-                          width: '100%',
-                          boxSizing: 'border-box'
-                        }}
-                      >
-                        {/* Zone 1: Left Time & Status Rail */}
-                        <div style={{ width: '155px', flexShrink: 0 }}>
-                          <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: '13.5px', fontWeight: 700, color: '#231418', whiteSpace: 'nowrap' }}>
-                            {displayTime}
-                          </div>
-                          <div style={{ marginTop: '6px' }}>
-                            {isLive ? (
-                              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', borderRadius: '9999px', padding: '4px 11px', fontSize: '10.5px', fontWeight: 700, letterSpacing: '0.06em', whiteSpace: 'nowrap', backgroundColor: '#FCEEEE', color: '#991B1B', border: '1px solid #EED2D2' }}>
-                                <span style={{ width: '5px', height: '5px', borderRadius: '50%', backgroundColor: '#991B1B' }} />
-                                <span>LIVE ON-AIR</span>
-                              </span>
-                            ) : isCompleted ? (
-                              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', borderRadius: '9999px', padding: '4px 11px', fontSize: '10.5px', fontWeight: 700, letterSpacing: '0.06em', whiteSpace: 'nowrap', backgroundColor: '#EFE7DC', color: '#594A4D', border: '1px solid #E0D5C7' }}>
-                                <span>COMPLETED</span>
-                              </span>
-                            ) : isCancelled ? (
-                              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', borderRadius: '9999px', padding: '4px 11px', fontSize: '10.5px', fontWeight: 700, letterSpacing: '0.06em', whiteSpace: 'nowrap', backgroundColor: '#FCEEEE', color: '#991B1B', border: '1px solid #EED2D2' }}>
-                                <span>CANCELLED</span>
-                              </span>
-                            ) : (
-                              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', borderRadius: '9999px', padding: '4px 11px', fontSize: '10.5px', fontWeight: 700, letterSpacing: '0.06em', whiteSpace: 'nowrap', backgroundColor: '#FDF5E7', color: '#9A5B13', border: '1px solid #EFDAB6' }}>
-                                <span>SCHEDULED</span>
-                              </span>
-                            )}
-                          </div>
+                  return (
+                    <div
+                      key={item.id}
+                      className="mc-card"
+                      style={{
+                        padding: isLive ? '22px 24px' : '16px 22px',
+                        borderLeft: isLive
+                          ? '3px solid #991B1B'
+                          : isCompleted
+                            ? '3px solid #DFD4C6'
+                            : isCancelled
+                              ? '3px solid #991B1B'
+                              : '3px solid #991B1B',
+                        background: isLive
+                          ? 'linear-gradient(135deg, #FFFFFF 55%, #FDF2F2 100%)'
+                          : isCompleted
+                            ? '#FAF7F2'
+                            : '#FFFFFF',
+                        display: 'flex',
+                        flexWrap: 'wrap',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: '20px'
+                      }}
+                    >
+                      {/* Zone 1: Time & Status Rail */}
+                      <div style={{ width: '160px', flexShrink: 0 }}>
+                        <div style={{ fontSize: isLive ? '17px' : '14px', fontWeight: 700, color: '#231418', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
+                          {displayTime}
                         </div>
-
-                        {/* Zone 2: Spacious Center Batch & Metadata Block */}
-                        <div style={{ flex: '1 1 360px', minWidth: 0 }}>
-                          <div style={{ fontSize: '15.5px', fontWeight: 700, color: '#231418', lineHeight: 1.35 }}>
-                            {item.title}
-                          </div>
-                          <div style={{ fontSize: '13px', color: '#594A4D', marginTop: '3px', lineHeight: 1.4 }} title={item.todayTopic}>
-                            {item.todayTopic || 'General Speed Dictation & Outline Feedback'}
-                          </div>
-
-                          {/* Inline Metadata Strip */}
-                          <div style={{ marginTop: '10px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px' }}>
-                            <span style={{ backgroundColor: '#EFE7DC', color: '#231418', borderRadius: '9999px', padding: '4px 12px', fontSize: '12px', fontWeight: 600, whiteSpace: 'nowrap' }}>
-                              {item.speed || '80 WPM Standard'}
-                            </span>
-                            <span style={{ fontSize: '12px', color: '#8A7B7E', whiteSpace: 'nowrap' }}>
-                              {item.roomNo || 'Studio Live'} · {item.attendees || 1} learners
-                            </span>
-                            <div
-                              style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', backgroundColor: '#FBF8F3', border: '1px solid #E5DBD0', borderRadius: '9999px', padding: '4px 12px', fontFamily: "'JetBrains Mono', monospace", fontSize: '12px', fontWeight: 600, color: '#231418', cursor: 'pointer', whiteSpace: 'nowrap' }}
-                              onClick={() => {
-                                navigator.clipboard?.writeText(meetCode).catch(() => {});
-                                setCopiedClassId(`code-${item.id}`);
-                                setTimeout(() => setCopiedClassId(null), 2000);
-                              }}
-                              title="Click to copy Meet Code"
-                            >
-                              <span>{meetCode}</span>
-                              {copiedClassId === `code-${item.id}` ? (
-                                <Check size={12} color="#1F6B48" />
-                              ) : (
-                                <Copy size={12} color="#8A7B7E" />
-                              )}
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* Zone 3: Right-Aligned Action Pills */}
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '10px', flexShrink: 0, whiteSpace: 'nowrap' }}>
+                        <div style={{ marginTop: '6px' }}>
                           {isLive ? (
-                            <>
-                              <button
-                                type="button"
-                                style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', backgroundColor: '#991B1B', color: '#FFFFFF', borderRadius: '9999px', padding: '8px 16px', fontSize: '12.5px', fontWeight: 600, border: 'none', cursor: 'pointer', whiteSpace: 'nowrap' }}
-                                onClick={() => {
-                                  const targetUrl = item.meetUrl || item.googleMeetUrl || (item.meetCode ? `https://meet.google.com/${item.meetCode}` : 'https://meet.google.com/new');
-                                  window.open(targetUrl, '_blank');
-                                }}
-                                title="Enter Google Meet as Host"
-                              >
-                                <Video size={14} color="#FFFFFF" />
-                                <span>Conduct Live</span>
-                                <ExternalLink size={12} color="#FFFFFF" />
-                              </button>
-
-                              <button
-                                type="button"
-                                style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', backgroundColor: '#231418', color: '#FAF6F0', borderRadius: '9999px', padding: '8px 16px', fontSize: '12.5px', fontWeight: 600, border: 'none', cursor: 'pointer', whiteSpace: 'nowrap' }}
-                                onClick={() => handleCompleteClassAction(item.id)}
-                                title="Finish and complete this session"
-                              >
-                                <CheckCircle2 size={13} color="#1F6B48" />
-                                <span>Complete</span>
-                              </button>
-
-                              <button
-                                type="button"
-                                style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', backgroundColor: '#FCEEEE', color: '#991B1B', border: '1px solid #EED2D2', borderRadius: '9999px', padding: '8px 14px', fontSize: '12.5px', fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap' }}
-                                onClick={() => {
-                                  setCancelModalClass(item);
-                                  setCancelReasonText('');
-                                }}
-                                title="Cancel class"
-                              >
-                                <span>Cancel</span>
-                              </button>
-                            </>
+                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', borderRadius: '9999px', padding: '3px 10px', fontSize: '10.5px', fontWeight: 700, letterSpacing: '0.06em', whiteSpace: 'nowrap', background: '#FCEEEE', color: '#991B1B' }}>
+                              <span className="mc-pulse-dot" />
+                              <span>LIVE ON-AIR</span>
+                            </span>
                           ) : isCompleted ? (
-                            <button
-                              type="button"
-                              style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', backgroundColor: '#FFFFFF', color: '#594A4D', border: '1px solid #DFD4C6', borderRadius: '9999px', padding: '8px 16px', fontSize: '12.5px', fontWeight: 500, cursor: 'pointer', whiteSpace: 'nowrap' }}
-                              onClick={() => setEditingClass({ ...item })}
-                              title="Edit class record"
-                            >
-                              <Edit3 size={13} />
-                              <span>Edit Record</span>
-                            </button>
+                            <span style={{ display: 'inline-flex', alignItems: 'center', borderRadius: '9999px', padding: '3px 10px', fontSize: '10.5px', fontWeight: 600, letterSpacing: '0.05em', whiteSpace: 'nowrap', background: '#EFE7DC', color: '#594A4D' }}>
+                              COMPLETED
+                            </span>
                           ) : isCancelled ? (
-                            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-                              <span style={{ fontSize: '12.5px', color: '#8A7B7E', fontStyle: 'italic' }}>
-                                Cancelled
-                              </span>
-                              <button
-                                type="button"
-                                style={{ background: 'transparent', border: 'none', color: '#8A7B7E', cursor: 'pointer', padding: '4px', borderRadius: '9999px' }}
-                                onClick={async () => {
-                                  const confirmed = await showEditorialConfirm({
-                                    title: 'Delete Cancelled Class',
-                                    subtitle: 'Schedule history cleanup',
-                                    message: `Delete cancelled class "${item.title}"?`,
-                                    confirmLabel: 'Delete Class',
-                                    cancelLabel: 'Cancel',
-                                    variant: 'danger'
-                                  });
-                                  if (confirmed) {
-                                    if (onDeleteOnlineClass) onDeleteOnlineClass(item.id);
-                                    showEditorialToast({
-                                      title: 'Class Deleted',
-                                      message: `"${item.title}" removed from schedule history.`,
-                                      variant: 'success'
-                                    });
-                                  }
-                                }}
-                                title="Delete Class"
-                              >
-                                <Trash2 size={13} />
-                              </button>
-                            </div>
+                            <span style={{ display: 'inline-flex', alignItems: 'center', borderRadius: '9999px', padding: '3px 10px', fontSize: '10.5px', fontWeight: 600, letterSpacing: '0.05em', whiteSpace: 'nowrap', background: '#FCEEEE', color: '#991B1B' }}>
+                              CANCELLED
+                            </span>
                           ) : (
-                            <>
-                              <button
-                                type="button"
-                                style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', backgroundColor: '#231418', color: '#FAF6F0', borderRadius: '9999px', padding: '8px 16px', fontSize: '12.5px', fontWeight: 600, border: 'none', cursor: 'pointer', whiteSpace: 'nowrap' }}
-                                onClick={() => handleStartClassAction(item)}
-                                title="Start session and open Google Meet"
-                              >
-                                <Play size={12} fill="currentColor" />
-                                <span>Start Class</span>
-                              </button>
-
-                              <button
-                                type="button"
-                                style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', backgroundColor: '#FFFFFF', color: '#231418', border: '1px solid #DFD4C6', borderRadius: '9999px', padding: '8px 15px', fontSize: '12.5px', fontWeight: 500, cursor: 'pointer', whiteSpace: 'nowrap' }}
-                                onClick={() => setEditingClass({ ...item })}
-                                title="Edit schedule or details"
-                              >
-                                <Edit3 size={13} />
-                                <span>Edit</span>
-                              </button>
-
-                              <button
-                                type="button"
-                                style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', backgroundColor: '#FCEEEE', color: '#991B1B', border: '1px solid #EED2D2', borderRadius: '9999px', padding: '8px 14px', fontSize: '12.5px', fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap' }}
-                                onClick={() => {
-                                  setCancelModalClass(item);
-                                  setCancelReasonText('');
-                                }}
-                                title="Cancel class"
-                              >
-                                <span>Cancel</span>
-                              </button>
-                            </>
+                            <span style={{ display: 'inline-flex', alignItems: 'center', borderRadius: '9999px', padding: '3px 10px', fontSize: '10.5px', fontWeight: 600, letterSpacing: '0.05em', whiteSpace: 'nowrap', background: '#FDF5E7', color: '#9A5B13' }}>
+                              SCHEDULED
+                            </span>
                           )}
                         </div>
                       </div>
-                    );
-                  })
-                )}
-              </div>
-            </div>
 
-          </div>
-        )}
+                      {/* Zone 2: Batch & Metadata */}
+                      <div style={{ flex: '1 1 340px', minWidth: 0 }}>
+                        <div style={{ fontSize: '15px', fontWeight: 700, color: '#231418', lineHeight: 1.35 }}>
+                          {item.title}
+                        </div>
+                        <div style={{ fontSize: '12.5px', color: '#594A4D', marginTop: '3px', lineHeight: 1.4 }} title={item.todayTopic}>
+                          {item.todayTopic || 'General Speed Dictation & Outline Feedback'}
+                        </div>
 
-        {/* TAB: Course Catalog & Examination Batches Management */}
-        {activeTab === 'courses' && (
-          <div style={{ width: '100%', paddingBottom: '3rem' }}>
-
-            {/* 1. Single-Row Action Header */}
-            <div style={{ marginTop: '24px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '16px', width: '100%' }}>
-              {/* Left */}
-              <div>
-                <h3 style={{ fontSize: '18px', fontWeight: 700, color: '#231418', margin: 0 }}>
-                  Academy Courses & Examination Batches
-                </h3>
-                <div style={{ fontSize: '12px', color: '#8A7B7E', marginTop: '3px' }}>
-                  {coursesList.length} Active Published Programs · Changes sync live to /courses
-                </div>
-              </div>
-
-              {/* Right */}
-              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px' }}>
-                <button 
-                  type="button"
-                  style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', backgroundColor: '#FFFFFF', color: '#231418', border: '1px solid #DFD4C6', borderRadius: '9999px', padding: '8px 16px', fontSize: '12px', fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap' }}
-                  onClick={() => setCurrentTab('courses')}
-                  title="View how candidates see the course page"
-                >
-                  <Eye size={13} color="#231418" />
-                  <span>View Public Page</span>
-                  <ExternalLink size={11} color="#8A7B7E" />
-                </button>
-
-                <button 
-                  type="button"
-                  style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', backgroundColor: '#231418', color: '#FAF6F0', border: '1px solid #231418', borderRadius: '9999px', padding: '8px 18px', fontSize: '12px', fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap' }}
-                  onClick={handleOpenAddCourse}
-                  title="Create and configure a new course batch"
-                >
-                  <Plus size={14} color="#FAF6F0" />
-                  <span>+ Add New Course</span>
-                </button>
-              </div>
-            </div>
-
-            {/* 2. Single-Layer Course Directory Card */}
-            <div style={{ marginTop: '20px', backgroundColor: '#FFFFFF', border: '1px solid #E8DFD3', borderRadius: '16px', overflow: 'hidden', boxShadow: '0 6px 24px rgba(35, 20, 24, 0.04)', width: '100%', boxSizing: 'border-box' }}>
-
-              {/* Top Filter & Search Toolbar */}
-              <div style={{ padding: '16px 24px', backgroundColor: '#FAF7F2', borderBottom: '1px solid #EDE5DA', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
-                {/* Left: Search input + Category dropdown */}
-                <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px' }}>
-                  <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
-                    <Search size={13} color="#8A7B7E" style={{ position: 'absolute', left: '12px', pointerEvents: 'none' }} />
-                    <input 
-                      type="text" 
-                      placeholder="Search courses by name, target..."
-                      value={courseSearchQuery}
-                      onChange={(e) => setCourseSearchQuery(e.target.value)}
-                      style={{ backgroundColor: '#FFFFFF', color: '#231418', border: '1px solid #DFD4C6', borderRadius: '9999px', padding: '7px 16px 7px 32px', fontSize: '12px', width: '250px', outline: 'none' }}
-                    />
-                    {courseSearchQuery && (
-                      <button 
-                        type="button" 
-                        onClick={() => setCourseSearchQuery('')} 
-                        style={{ position: 'absolute', right: '10px', background: 'none', border: 'none', cursor: 'pointer', color: '#8A7B7E', padding: 0 }}
-                      >
-                        <X size={12} />
-                      </button>
-                    )}
-                  </div>
-
-                  <EditorialSelect
-                    value={courseFilterCategory}
-                    onChange={setCourseFilterCategory}
-                    menuMinWidth="230px"
-                    options={[
-                      { value: 'All', label: 'All Categories' },
-                      { value: 'Foundation', label: 'Foundation (Pitman)' },
-                      { value: 'Judicial Bench', label: 'Judicial Bench (Court)' },
-                      { value: 'Central Govt', label: 'Central Govt (SSC)' },
-                      { value: 'Typing Lab', label: 'Typing Lab (English & Hindi)' },
-                      { value: 'Govt Diplomas', label: 'Govt Diplomas (DCA/ADCA)' },
-                      { value: 'State Exams', label: 'State & Police Exams' }
-                    ]}
-                  />
-                </div>
-
-                {/* Right: Count */}
-                <div style={{ fontSize: '12px', fontWeight: 500, color: '#8A7B7E', whiteSpace: 'nowrap' }}>
-                  Showing {filteredCoursesList.length} of {coursesList.length} courses
-                </div>
-              </div>
-
-              {/* Course Rows List */}
-              <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
-                {filteredCoursesList.length === 0 ? (
-                  <div style={{ padding: '36px 24px', textAlign: 'center', fontSize: '12.5px', color: '#8A7B7E' }}>
-                    No courses found matching the search or category filter.
-                  </div>
-                ) : (
-                  filteredCoursesList.map((course, index) => {
-                    const isLast = index === filteredCoursesList.length - 1;
-
-                    // Clean fee and billing label split
-                    const rawFee = course.fee || (course.price != null ? `₹${course.price.toLocaleString('en-IN')}` : '₹3,500');
-                    let feeValue = rawFee;
-                    let billingCycle = course.duration ? `${course.duration} Pass` : 'Complete Program';
-                    if (rawFee.includes('(')) {
-                      const parts = rawFee.split('(');
-                      feeValue = parts[0].trim();
-                      billingCycle = parts[1].replace(')', '').trim();
-                    } else if (rawFee.toLowerCase().includes('/ month')) {
-                      feeValue = rawFee.replace(/\/ month/i, '').trim();
-                      billingCycle = 'Per Month';
-                    } else if (course.duration) {
-                      billingCycle = course.duration;
-                    }
-
-                    return (
-                      <div
-                        key={course.id}
-                        style={{
-                          padding: '18px 24px',
-                          borderBottom: isLast ? 'none' : '1px solid #EDE5DA',
-                          backgroundColor: '#FFFFFF',
-                          display: 'flex',
-                          flexWrap: 'wrap',
-                          alignItems: 'center',
-                          justifyContent: 'space-between',
-                          gap: '20px',
-                          width: '100%',
-                          boxSizing: 'border-box'
-                        }}
-                      >
-                        {/* Zone 1 — Program Title, Summary & Editorial Tags */}
-                        <div style={{ flex: '1 1 320px', minWidth: 0 }}>
-                          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
-                            <span style={{ backgroundColor: '#EFE7DC', color: '#594A4D', borderRadius: '9999px', padding: '2px 10px', fontSize: '10.5px', fontWeight: 600, whiteSpace: 'nowrap' }}>
-                              {course.badge || course.category}
-                            </span>
-                            {course.popular && (
-                              <span style={{ backgroundColor: '#FCEEEE', color: '#991B1B', border: '1px solid #EED2D2', borderRadius: '9999px', padding: '2px 10px', fontSize: '10px', fontWeight: 700, letterSpacing: '0.06em', whiteSpace: 'nowrap' }}>
-                                ★ FLAGSHIP BATCH
-                              </span>
+                        <div style={{ marginTop: '10px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px' }}>
+                          <span style={{ backgroundColor: '#EFE7DC', color: '#231418', borderRadius: '9999px', padding: '3px 10px', fontSize: '11.5px', fontWeight: 600, whiteSpace: 'nowrap' }}>
+                            {item.speed || '80 WPM Standard'}
+                          </span>
+                          <span style={{ fontSize: '12px', color: '#8A7B7E', whiteSpace: 'nowrap' }}>
+                            {item.roomNo || 'Studio Live'} · {item.attendees || 1} learners
+                          </span>
+                          <button
+                            type="button"
+                            className="mc-well"
+                            style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '3px 10px', fontFamily: "'JetBrains Mono', monospace", fontSize: '11.5px', fontWeight: 600, color: '#231418', cursor: 'pointer', whiteSpace: 'nowrap' }}
+                            onClick={() => {
+                              navigator.clipboard?.writeText(meetCode).catch(() => {});
+                              setCopiedClassId(`code-${item.id}`);
+                              setTimeout(() => setCopiedClassId(null), 2000);
+                            }}
+                            title="Click to copy Meet Code"
+                          >
+                            <span>{meetCode}</span>
+                            {copiedClassId === `code-${item.id}` ? (
+                              <Check size={12} color="#1F6B48" />
+                            ) : (
+                              <Copy size={12} color="#8A7B7E" />
                             )}
-                          </div>
-
-                          <div style={{ fontSize: '15px', fontWeight: 700, color: '#231418', lineHeight: 1.35 }}>
-                            {course.title}
-                          </div>
-
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '3px' }}>
-                            <p style={{ fontSize: '12.5px', color: '#594A4D', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '520px' }} title={course.description}>
-                              {course.description}
-                            </p>
-                            {Array.isArray(course.syllabus) && course.syllabus.length > 0 && (
-                              <span style={{ fontSize: '11px', color: '#8A7B7E', whiteSpace: 'nowrap', flexShrink: 0 }}>
-                                · {course.syllabus.length} topics
-                              </span>
-                            )}
-                          </div>
-                        </div>
-
-                        {/* Zone 2 — Speed, Duration & Delivery Mode */}
-                        <div style={{ flex: '0 1 250px', minWidth: '210px', maxWidth: '260px', overflow: 'hidden' }}>
-                          <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: '12px', fontWeight: 700, color: '#231418', lineHeight: 1.35, wordBreak: 'break-word' }}>
-                            {course.speedTarget || '80 – 100 WPM'} {course.duration ? `· ${course.duration}` : ''}
-                          </div>
-                          <div style={{ fontSize: '11.5px', color: '#8A7B7E', marginTop: '3px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={course.mode}>
-                            {course.mode || 'Classroom + Online Audio Lab'}
-                          </div>
-                        </div>
-
-                        {/* Zone 3 — Fee */}
-                        <div style={{ flex: '0 0 auto', minWidth: '125px', maxWidth: '165px', textAlign: 'right' }}>
-                          <div style={{ fontSize: '14.5px', fontWeight: 700, color: '#231418', fontVariantNumeric: 'tabular-nums', lineHeight: 1.25 }}>
-                            {feeValue}
-                          </div>
-                          <div style={{ fontSize: '11px', color: '#8A7B7E', marginTop: '2px', lineHeight: 1.25 }}>
-                            {billingCycle}
-                          </div>
-                        </div>
-
-                        {/* Zone 4 — Right-Aligned Action Pills */}
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '8px', flexShrink: 0, whiteSpace: 'nowrap' }}>
-                          <button 
-                            type="button"
-                            style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', backgroundColor: '#231418', color: '#FAF6F0', border: 'none', borderRadius: '9999px', padding: '7px 15px', fontSize: '12px', fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap' }}
-                            onClick={() => handleOpenEditCourse(course)}
-                            title="Edit course details, fee or syllabus"
-                          >
-                            <Edit3 size={13} />
-                            <span>Edit</span>
-                          </button>
-
-                          <button 
-                            type="button"
-                            style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', backgroundColor: '#FFFFFF', color: '#231418', border: '1px solid #DFD4C6', borderRadius: '9999px', padding: '7px 14px', fontSize: '12px', fontWeight: 500, cursor: 'pointer', whiteSpace: 'nowrap' }}
-                            onClick={() => setCurrentTab('courses')}
-                            title="Preview on public course catalog page"
-                          >
-                            <span>Preview</span>
-                            <ArrowRight size={12} />
-                          </button>
-
-                          <button 
-                            type="button"
-                            style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', backgroundColor: '#FCEEEE', color: '#991B1B', border: '1px solid #EED2D2', borderRadius: '9999px', width: '32px', height: '32px', cursor: 'pointer', flexShrink: 0, padding: 0 }}
-                            onClick={() => handleDeleteCourseClick(course.id, course.title)}
-                            title="Delete course from catalog"
-                          >
-                            <Trash2 size={13} />
                           </button>
                         </div>
                       </div>
-                    );
-                  })
-                )}
+
+                      {/* Zone 3: Action Controls */}
+                      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'flex-end', gap: '8px', maxWidth: '100%' }}>
+                        {isLive ? (
+                          <>
+                            <button
+                              type="button"
+                              className="mc-btn-rose-solid"
+                              onClick={() => {
+                                const targetUrl = item.meetUrl || item.googleMeetUrl || (item.meetCode ? `https://meet.google.com/${item.meetCode}` : 'https://meet.google.com/new');
+                                window.open(targetUrl, '_blank');
+                              }}
+                              title="Enter Google Meet as Host"
+                            >
+                              <Video size={14} />
+                              <span>Conduct Live</span>
+                              <ExternalLink size={12} />
+                            </button>
+
+                            <button
+                              type="button"
+                              className="mc-btn-ghost"
+                              onClick={() => handleCompleteClassAction(item.id)}
+                              title="Finish and complete this session"
+                            >
+                              <CheckCircle2 size={13} color="#1F6B48" />
+                              <span>Complete</span>
+                            </button>
+
+                            <button
+                              type="button"
+                              className="mc-btn-rose"
+                              onClick={() => {
+                                setCancelModalClass(item);
+                                setCancelReasonText('');
+                              }}
+                              title="Cancel class"
+                            >
+                              <span>Cancel</span>
+                            </button>
+                          </>
+                        ) : isCompleted ? (
+                          <button
+                            type="button"
+                            className="mc-btn-ghost"
+                            onClick={() => setEditingClass({ ...item })}
+                            title="Edit class record"
+                          >
+                            <Edit3 size={13} />
+                            <span>Edit Record</span>
+                          </button>
+                        ) : isCancelled ? (
+                          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                            <span style={{ fontSize: '12px', color: '#8A7B7E', fontStyle: 'italic' }}>
+                              Cancelled
+                            </span>
+                            <button
+                              type="button"
+                              className="mc-icon-btn is-danger"
+                              onClick={async () => {
+                                const confirmed = await showEditorialConfirm({
+                                  title: 'Delete Cancelled Class',
+                                  subtitle: 'Schedule history cleanup',
+                                  message: `Delete cancelled class "${item.title}"?`,
+                                  confirmLabel: 'Delete Class',
+                                  cancelLabel: 'Cancel',
+                                  variant: 'danger'
+                                });
+                                if (confirmed) {
+                                  if (onDeleteOnlineClass) onDeleteOnlineClass(item.id);
+                                  showEditorialToast({
+                                    title: 'Class Deleted',
+                                    message: `"${item.title}" removed from schedule history.`,
+                                    variant: 'success'
+                                  });
+                                }
+                              }}
+                              title="Delete Class"
+                            >
+                              <Trash2 size={13} />
+                            </button>
+                          </div>
+                        ) : (
+                          <>
+                            <button
+                              type="button"
+                              className="mc-btn-primary"
+                              onClick={() => handleStartClassAction(item)}
+                              title="Start session and open Google Meet"
+                            >
+                              <Play size={12} fill="currentColor" />
+                              <span>Start Class</span>
+                            </button>
+
+                            <button
+                              type="button"
+                              className="mc-btn-ghost"
+                              onClick={() => setEditingClass({ ...item })}
+                              title="Edit schedule or details"
+                            >
+                              <Edit3 size={13} />
+                              <span>Edit</span>
+                            </button>
+
+                            <button
+                              type="button"
+                              className="mc-btn-rose"
+                              onClick={() => {
+                                setCancelModalClass(item);
+                                setCancelReasonText('');
+                              }}
+                              title="Cancel class"
+                            >
+                              <span>Cancel</span>
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* TAB 6: Course Studio — 3-Column Visual Card Grid */}
+        {activeTab === 'courses' && (
+          <div>
+            {/* Workspace Header */}
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '16px', marginBottom: '18px' }}>
+              <div>
+                <div style={{ display: 'flex', alignItems: 'baseline', gap: '12px', flexWrap: 'wrap' }}>
+                  <h1 style={{ fontSize: '1.5rem', fontWeight: 700, letterSpacing: '-0.025em', color: '#231418', margin: 0, lineHeight: 1.2 }}>
+                    Course Studio
+                  </h1>
+                  <span style={{ fontSize: '12.5px', color: '#8A7B7E', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
+                    {coursesList.length} published programs
+                  </span>
+                </div>
+                <p style={{ fontSize: '13px', color: '#594A4D', margin: '4px 0 0' }}>
+                  Configure batches, pricing, and syllabi synced live to the public catalog.
+                </p>
+              </div>
+
+              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px' }}>
+                <button
+                  type="button"
+                  className="mc-btn-ghost"
+                  onClick={() => setCurrentTab('courses')}
+                  title="View how candidates see the course page"
+                >
+                  <Eye size={13} />
+                  <span>View Public Page</span>
+                  <ExternalLink size={11} />
+                </button>
+
+                <button
+                  type="button"
+                  className="mc-btn-primary"
+                  onClick={handleOpenAddCourse}
+                  title="Create and configure a new course batch"
+                >
+                  <Plus size={14} />
+                  <span>Add New Course</span>
+                </button>
               </div>
             </div>
 
+            {/* Filter & Search Bar */}
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '12px', marginBottom: '18px' }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px' }}>
+                <div className="mc-well" style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '6px 12px', minWidth: '250px' }}>
+                  <Search size={14} style={{ color: '#8A7B7E', flexShrink: 0 }} />
+                  <input
+                    type="text"
+                    className="mc-input"
+                    placeholder="Search courses by name, target..."
+                    value={courseSearchQuery}
+                    onChange={(e) => setCourseSearchQuery(e.target.value)}
+                    style={{ border: 'none', padding: 0, background: 'transparent', fontSize: '12.5px', width: '100%' }}
+                  />
+                  {courseSearchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => setCourseSearchQuery('')}
+                      style={{ background: 'none', border: 'none', color: '#8A7B7E', cursor: 'pointer', padding: 0, display: 'inline-flex' }}
+                    >
+                      <X size={13} />
+                    </button>
+                  )}
+                </div>
+
+                <EditorialSelect
+                  value={courseFilterCategory}
+                  onChange={setCourseFilterCategory}
+                  menuMinWidth="230px"
+                  options={[
+                    { value: 'All', label: 'All Categories' },
+                    { value: 'Foundation', label: 'Foundation (Pitman)' },
+                    { value: 'Judicial Bench', label: 'Judicial Bench (Court)' },
+                    { value: 'Central Govt', label: 'Central Govt (SSC)' },
+                    { value: 'Typing Lab', label: 'Typing Lab (English & Hindi)' },
+                    { value: 'Govt Diplomas', label: 'Govt Diplomas (DCA/ADCA)' },
+                    { value: 'State Exams', label: 'State & Police Exams' }
+                  ]}
+                />
+              </div>
+
+              <div style={{ fontSize: '12px', color: '#8A7B7E', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
+                Showing {filteredCoursesList.length} of {coursesList.length} courses
+              </div>
+            </div>
+
+            {/* 3-Column Visual Course Card Grid */}
+            {filteredCoursesList.length === 0 ? (
+              <div className="mc-card" style={{ padding: '48px 24px', textAlign: 'center', fontSize: '13px', color: '#594A4D' }}>
+                No courses found matching the search or category filter.
+              </div>
+            ) : (
+              <div className="mc-courses-grid">
+                {filteredCoursesList.map((course) => {
+                  const rawFee = course.fee || (course.price != null ? `₹${course.price.toLocaleString('en-IN')}` : '₹3,500');
+                  let feeValue = rawFee;
+                  let billingCycle = course.duration ? `${course.duration} Pass` : 'Complete Program';
+                  if (rawFee.includes('(')) {
+                    const parts = rawFee.split('(');
+                    feeValue = parts[0].trim();
+                    billingCycle = parts[1].replace(')', '').trim();
+                  } else if (rawFee.toLowerCase().includes('/ month')) {
+                    feeValue = rawFee.replace(/\/ month/i, '').trim();
+                    billingCycle = 'Per Month';
+                  } else if (course.duration) {
+                    billingCycle = course.duration;
+                  }
+
+                  return (
+                    <div
+                      key={course.id}
+                      className="mc-hover-card"
+                      style={{
+                        padding: '20px',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        justifyContent: 'space-between',
+                        gap: '14px',
+                        minWidth: 0
+                      }}
+                    >
+                      <div>
+                        {/* Top Row: Category + Flagship Star + Topics */}
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', marginBottom: '10px' }}>
+                          <span style={{ fontSize: '11px', fontWeight: 600, color: '#991B1B', background: '#EFE7DC', padding: '3px 9px', borderRadius: '9999px', whiteSpace: 'nowrap' }}>
+                            {course.badge || course.category}
+                          </span>
+                          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', whiteSpace: 'nowrap' }}>
+                            {course.popular && (
+                              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '11px', fontWeight: 600, color: '#B45309' }} title="Flagship Batch">
+                                ★ Flagship
+                              </span>
+                            )}
+                            {Array.isArray(course.syllabus) && course.syllabus.length > 0 && (
+                              <span style={{ fontSize: '11.5px', color: '#8A7B7E', fontVariantNumeric: 'tabular-nums' }}>
+                                {course.syllabus.length} topics
+                              </span>
+                            )}
+                          </div>
+                        </div>
+
+                        {/* Title & 2-Line Description */}
+                        <h3 style={{ fontSize: '15.5px', fontWeight: 700, color: '#231418', margin: '0 0 6px', lineHeight: 1.35 }}>
+                          {course.title}
+                        </h3>
+                        <p
+                          style={{
+                            fontSize: '12.5px',
+                            color: '#594A4D',
+                            margin: 0,
+                            lineHeight: 1.5,
+                            display: '-webkit-box',
+                            WebkitLineClamp: 2,
+                            WebkitBoxOrient: 'vertical',
+                            overflow: 'hidden'
+                          }}
+                          title={course.description}
+                        >
+                          {course.description}
+                        </p>
+                      </div>
+
+                      <div>
+                        {/* Compact Inner Metadata Strip */}
+                        <div className="mc-well" style={{ padding: '9px 12px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', marginBottom: '14px', flexWrap: 'wrap' }}>
+                          <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: '11.5px', fontWeight: 600, color: '#231418', wordBreak: 'break-word' }}>
+                            {course.speedTarget || '80 – 100 WPM'}
+                          </span>
+                          <span style={{ fontSize: '11.5px', color: '#594A4D', whiteSpace: 'nowrap' }}>
+                            {course.duration || '6 Months'}
+                          </span>
+                        </div>
+
+                        {/* Bottom Footer Row */}
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', paddingTop: '12px', borderTop: '1px solid #EFE7DC', flexWrap: 'wrap' }}>
+                          <div>
+                            <div style={{ fontSize: '18px', fontWeight: 800, color: '#231418', fontVariantNumeric: 'tabular-nums', lineHeight: 1.1 }}>
+                              {feeValue}
+                            </div>
+                            <div style={{ fontSize: '11px', color: '#8A7B7E', marginTop: '2px' }}>
+                              {billingCycle}
+                            </div>
+                          </div>
+
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', whiteSpace: 'nowrap' }}>
+                            <button
+                              type="button"
+                              className="mc-btn-primary"
+                              style={{ padding: '6px 12px', fontSize: '12px' }}
+                              onClick={() => handleOpenEditCourse(course)}
+                              title="Edit course details, fee or syllabus"
+                            >
+                              <Edit3 size={12} />
+                              <span>Edit</span>
+                            </button>
+
+                            <button
+                              type="button"
+                              className="mc-btn-ghost"
+                              style={{ padding: '6px 10px', fontSize: '12px' }}
+                              onClick={() => setCurrentTab('courses')}
+                              title="Preview on public course catalog page"
+                            >
+                              <span>Preview →</span>
+                            </button>
+
+                            <button
+                              type="button"
+                              className="mc-icon-btn is-danger"
+                              onClick={() => handleDeleteCourseClick(course.id, course.title)}
+                              title="Delete course from catalog"
+                              aria-label={`Delete ${course.title}`}
+                            >
+                              <Trash2 size={13} />
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
         )}
           </motion.div>
         </AnimatePresence>
-      </div>
+      </main>
+
+      {/* CENTERED CANDIDATE INSPECTOR POPUP MODAL */}
+      <AnimatePresence>
+        {selectedCandidate && (() => {
+          const sc = selectedCandidate;
+          const isActiveSub = sc.status === 'Active' && (Number(sc.daysRemaining) || 0) > 0;
+          const scExpiring = isActiveSub && Number(sc.daysRemaining) <= 30;
+          const scExpired = !isActiveSub;
+          const scWpm = Number(sc.speed) || 0;
+          const scAcc = Math.max(0, Math.min(100, Number(sc.accuracy) || 0));
+          const scAccColor = scAcc >= 90 ? '#1F6B48' : scAcc >= 75 ? '#B45309' : '#991B1B';
+          const scWpmPct = Math.min(100, Math.round((scWpm / 140) * 100));
+          const scHasPlan = Boolean(sc.plan && sc.plan !== 'No Active Plan' && sc.plan !== 'Trial Pass');
+          const scStatusLabel = scExpiring ? 'Expiring' : isActiveSub ? 'Active' : sc.status === 'Suspended' ? 'Suspended' : 'Expired';
+
+          return (
+            <motion.div
+              key="candidate-inspector-backdrop"
+              role="dialog"
+              aria-modal="true"
+              aria-label={`Candidate details: ${sc.name}`}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.15 }}
+              onClick={() => setSelectedCandidate(null)}
+              style={{
+                position: 'fixed',
+                inset: 0,
+                zIndex: 80,
+                background: 'rgba(0, 0, 0, 0.30)',
+                backdropFilter: 'blur(4px)',
+                WebkitBackdropFilter: 'blur(4px)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                padding: '16px',
+              }}
+            >
+              <motion.div
+                key="candidate-inspector-card"
+                initial={{ opacity: 0, scale: 0.97 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.97 }}
+                transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                onClick={(e) => e.stopPropagation()}
+                style={{
+                  width: '100%',
+                  maxWidth: '512px',
+                  maxHeight: '88dvh',
+                  overflowY: 'auto',
+                  background: '#FFFFFF',
+                  border: '1px solid #E8DFD3',
+                  borderRadius: '16px',
+                  boxShadow: '0 20px 48px rgba(35, 20, 24, 0.14)',
+                }}
+              >
+                {/* 1. Single Clean Header */}
+                <div style={{
+                  padding: '18px 24px',
+                  borderBottom: '1px solid #E8DFD3',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: '12px',
+                }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
+                    <div style={{
+                      width: '42px',
+                      height: '42px',
+                      borderRadius: '999px',
+                      background: '#EFE7DC',
+                      border: '1px solid #DFD4C6',
+                      color: '#231418',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      fontSize: '0.95rem',
+                      fontWeight: 700,
+                      flexShrink: 0,
+                    }}>
+                      {(sc.name || 'S').charAt(0).toUpperCase()}
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <div style={{ fontSize: '1rem', fontWeight: 700, color: '#231418', lineHeight: 1.25 }}>{sc.name}</div>
+                      <div style={{ fontSize: '12.5px', color: '#594A4D', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{sc.email}</div>
+                    </div>
+                  </div>
+
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
+                    <span style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                      padding: '4px 10px',
+                      borderRadius: '999px',
+                      fontSize: '12px',
+                      fontWeight: 600,
+                      background: scExpired ? '#FCEEEE' : scExpiring ? '#FDF5E7' : '#EBF5EF',
+                      border: `1px solid ${scExpired ? '#EED2D2' : scExpiring ? '#EFDAB6' : '#CBE3D4'}`,
+                      color: scExpired ? '#991B1B' : scExpiring ? '#9A5B13' : '#1F6B48',
+                      whiteSpace: 'nowrap',
+                    }}>
+                      <span style={{
+                        width: '6px',
+                        height: '6px',
+                        borderRadius: '50%',
+                        background: scExpired ? '#991B1B' : scExpiring ? '#B45309' : '#1F6B48',
+                      }} />
+                      {scStatusLabel}
+                    </span>
+
+                    <button
+                      type="button"
+                      onClick={() => setSelectedCandidate(null)}
+                      aria-label="Close popup"
+                      className="mc-icon-btn"
+                    >
+                      <X size={16} />
+                    </button>
+                  </div>
+                </div>
+
+                {/* 2. Compact Body: 2x2 Details Grid + Performance Scorecard */}
+                <div style={{ padding: '20px 24px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                  <div className="mc-well" style={{
+                    display: 'grid',
+                    gridTemplateColumns: '1fr 1fr',
+                    gap: '14px',
+                    padding: '14px 16px',
+                  }}>
+                    <div>
+                      <div style={{ fontSize: '10.5px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#8A7B7E' }}>Roll Number</div>
+                      <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: '13px', fontWeight: 600, color: '#231418', marginTop: '3px', fontVariantNumeric: 'tabular-nums' }}>
+                        {sc.rollNo || 'N/A'}
+                      </div>
+                    </div>
+                    <div>
+                      <div style={{ fontSize: '10.5px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#8A7B7E' }}>Target Exam</div>
+                      <div style={{ fontSize: '13px', fontWeight: 600, color: '#231418', marginTop: '3px' }}>
+                        {sc.targetExam ? formatExamName(sc.targetExam) : 'General'}
+                      </div>
+                    </div>
+                    <div>
+                      <div style={{ fontSize: '10.5px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#8A7B7E' }}>Active Plan</div>
+                      <div style={{ fontSize: '13px', fontWeight: 600, color: '#231418', marginTop: '3px' }}>
+                        {scHasPlan ? formatPassName(sc.plan) : 'No active plan'}
+                      </div>
+                    </div>
+                    <div>
+                      <div style={{ fontSize: '10.5px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#8A7B7E' }}>Validity</div>
+                      <div style={{ fontSize: '13px', fontWeight: 600, color: scExpired ? '#991B1B' : '#1F6B48', marginTop: '3px', fontVariantNumeric: 'tabular-nums' }}>
+                        {sc.daysRemaining === 0 || scExpired ? 'No active pass' : `${sc.daysRemaining} days remaining`}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Performance Scorecard Meters */}
+                  <div className="mc-well" style={{
+                    padding: '14px 16px',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '12px',
+                  }}>
+                    <div style={{ fontSize: '10.5px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#8A7B7E' }}>
+                      Performance Scorecard
+                    </div>
+
+                    <div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '5px' }}>
+                        <span style={{ fontSize: '12.5px', fontWeight: 500, color: '#594A4D' }}>Dictation &amp; Typing Speed</span>
+                        <span style={{ fontSize: '13.5px', fontWeight: 700, color: '#231418', fontVariantNumeric: 'tabular-nums' }}>{scWpm} WPM</span>
+                      </div>
+                      <div style={{ width: '100%', height: '6px', borderRadius: '999px', background: '#E8DFD3', overflow: 'hidden' }}>
+                        <div style={{ width: `${scWpmPct}%`, height: '100%', borderRadius: '999px', background: '#231418', transition: 'width 0.3s ease' }} />
+                      </div>
+                    </div>
+
+                    <div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '5px' }}>
+                        <span style={{ fontSize: '12.5px', fontWeight: 500, color: '#594A4D' }}>Transcription Accuracy</span>
+                        <span style={{ fontSize: '13.5px', fontWeight: 700, color: scAccColor, fontVariantNumeric: 'tabular-nums' }}>{scAcc}%</span>
+                      </div>
+                      <div style={{ width: '100%', height: '6px', borderRadius: '999px', background: '#E8DFD3', overflow: 'hidden' }}>
+                        <div style={{ width: `${Math.min(100, scAcc)}%`, height: '100%', borderRadius: '999px', background: scAccColor, transition: 'width 0.3s ease' }} />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* 3. Compact 2x2 Footer Actions */}
+                <div className="mc-popup-actions" style={{ padding: '16px 24px 20px', borderTop: '1px solid #E8DFD3' }}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      toggleStudentStatus(sc.id);
+                      setSelectedCandidate((prev) => prev ? { ...prev, status: prev.status === 'Active' ? 'Suspended' : 'Active' } : null);
+                    }}
+                    className={scExpired ? 'mc-btn-primary' : 'mc-btn-ghost'}
+                    style={{
+                      padding: '9px 12px',
+                      background: scExpired ? '#1F6B48' : undefined,
+                      borderColor: scExpired ? '#1F6B48' : undefined,
+                    }}
+                  >
+                    <ShieldCheck size={14} />
+                    <span>{scExpired ? 'Activate / Restore Pass' : 'Suspend Candidate Pass'}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    className="mc-btn-ghost"
+                    onClick={() => extendStudentPlan(sc.id)}
+                    style={{ padding: '9px 12px' }}
+                  >
+                    <Clock size={14} />
+                    <span>Extend Validity (+30 Days)</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    className="mc-btn-ghost"
+                    onClick={() => resetStudentPassword(sc.id, sc.name)}
+                    style={{ padding: '9px 12px' }}
+                  >
+                    <Key size={14} />
+                    <span>Reset Candidate Password</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    className="mc-btn-rose"
+                    onClick={() => {
+                      deleteStudent(sc.id, sc.name);
+                      setSelectedCandidate(null);
+                    }}
+                    style={{ padding: '9px 12px' }}
+                  >
+                    <Trash2 size={14} />
+                    <span>Delete Candidate</span>
+                  </button>
+                </div>
+              </motion.div>
+            </motion.div>
+          );
+        })()}
+      </AnimatePresence>
 
       {/* MODAL 1: Upload New Dictation Test */}
       {newTestModalOpen && (
@@ -4610,7 +4520,7 @@ export default function AdminPortalView({
             {/* Hidden audio element for preview playback */}
             <audio 
               ref={audioPlayerRef} 
-              src={audioUrl} 
+              src={withAuthToken(audioUrl)} 
               onEnded={handleAudioEnded}
               style={{ display: 'none' }}
             />

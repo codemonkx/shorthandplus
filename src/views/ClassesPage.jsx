@@ -461,7 +461,7 @@ export default function ClassesPage({ onOpenCheckout, setCurrentTab, onlineClass
               {/* Split Hero Card: Left Broadcast + Right Whiteboard Frame */}
               <FadeUp>
                 <div 
-                  className="sp-courses-hero-2col"
+                  className="sp-courses-hero-2col sp-classes-live-grid"
                   style={{
                     backgroundColor: '#FFFFFF',
                     border: '1px solid #E8DFD3',
@@ -625,7 +625,9 @@ export default function ClassesPage({ onOpenCheckout, setCurrentTab, onlineClass
                           fontWeight: 600,
                           cursor: 'pointer',
                           boxShadow: '0 8px 20px rgba(153, 27, 27, 0.20)',
-                          whiteSpace: 'nowrap',
+                          whiteSpace: 'normal',
+                          textAlign: 'center',
+                          maxWidth: '100%',
                           transition: 'background-color 0.15s ease'
                         }}
                         onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#7F1D1D'}

@@ -67,8 +67,31 @@ app.use((req, res, next) => {
 
 app.use(express.urlencoded({ extended: true, limit: '100kb' }));
 
-// Static Serving for Uploaded Audio Files with Hardened Download Headers
-app.use('/api/uploads', express.static(path.join(__dirname, 'uploads'), {
+// Static Serving for Uploaded Audio Files (Protected by Auth + Active Enrollment)
+app.use('/api/uploads', async (req, res, next) => {
+  try {
+    const authHeader = req.headers.authorization;
+    const rawToken = (authHeader && authHeader.startsWith('Bearer '))
+      ? authHeader.split(' ')[1]
+      : (typeof req.query.token === 'string' ? req.query.token : '');
+
+    if (!rawToken) {
+      return res.status(401).json({ success: false, message: 'Authentication required to access uploaded audio.' });
+    }
+
+    const { default: jwt } = await import('jsonwebtoken');
+    const { JWT_SECRET } = await import('./config.js');
+    const { hasActiveEnrollment } = await import('./middleware/enrollment.js');
+    const decoded = jwt.verify(rawToken, JWT_SECRET, { algorithms: ['HS256'] });
+    const entitled = await hasActiveEnrollment(decoded);
+    if (!entitled) {
+      return res.status(403).json({ success: false, message: 'Active subscription pass required to access audio.' });
+    }
+    return next();
+  } catch {
+    return res.status(401).json({ success: false, message: 'Invalid or expired audio access token.' });
+  }
+}, express.static(path.join(__dirname, 'uploads'), {
   setHeaders: (res, filePath) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Content-Security-Policy', "default-src 'none'");

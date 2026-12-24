@@ -11,7 +11,7 @@ export async function verifyToken(req, res, next) {
   const token = authHeader.split(' ')[1];
 
   try {
-    const decoded = jwt.verify(token, JWT_SECRET);
+    const decoded = jwt.verify(token, JWT_SECRET, { algorithms: ['HS256'] });
     const user = await db.get(
       'SELECT id, name, email, role, roll_no, mobile, state, language, status, avatar FROM users WHERE id = ?',
       decoded.id
@@ -37,7 +37,7 @@ export async function optionalToken(req, res, next) {
   if (authHeader && authHeader.startsWith('Bearer ')) {
     const token = authHeader.split(' ')[1];
     try {
-      const decoded = jwt.verify(token, JWT_SECRET);
+      const decoded = jwt.verify(token, JWT_SECRET, { algorithms: ['HS256'] });
       const user = await db.get(
         'SELECT id, name, email, role, roll_no, mobile, state, language, status, avatar FROM users WHERE id = ?',
         decoded.id

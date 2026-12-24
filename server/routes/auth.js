@@ -17,6 +17,10 @@ function getDaysRemaining(expiryDate) {
   return Math.max(0, Math.ceil(diff / (1000 * 60 * 60 * 24)));
 }
 
+// Track failed OTP attempts per email to prevent brute-force attacks
+const otpAttempts = new Map();
+const MAX_OTP_ATTEMPTS = 5;
+
 // Student & User Registration
 router.post('/register', async (req, res) => {
   try {
@@ -26,7 +30,14 @@ router.post('/register', async (req, res) => {
       return res.status(400).json({ success: false, message: 'Name, email, and password are required.' });
     }
 
-    const cleanEmail = email.trim().toLowerCase();
+    if (String(password).length < 6) {
+      return res.status(400).json({ success: false, message: 'Password must be at least 6 characters.' });
+    }
+
+    const cleanEmail = String(email).trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      return res.status(400).json({ success: false, message: 'Please enter a valid email address.' });
+    }
 
     // Check if email already registered
     const existing = await db.get('SELECT id FROM users WHERE email = ?', cleanEmail);
@@ -34,10 +45,14 @@ router.post('/register', async (req, res) => {
       return res.status(409).json({ success: false, message: 'This email is already registered. Please log in.' });
     }
 
-    // Generate unique roll number
+    // Generate unique roll number (with collision-safe suffix if needed)
     const countRow = await db.get("SELECT COUNT(*) as count FROM users WHERE role = 'student'");
     const userCount = Number(countRow?.count || 0);
-    const rollNo = `SP-2026-${String(userCount + 101).padStart(3, '0')}`;
+    let rollNo = `SP-2026-${String(userCount + 101).padStart(3, '0')}`;
+    const existingRoll = await db.get('SELECT id FROM users WHERE roll_no = ?', rollNo);
+    if (existingRoll) {
+      rollNo = `SP-2026-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
+    }
 
     // Hash password
     const salt = bcrypt.genSaltSync(10);
@@ -571,6 +586,7 @@ router.post('/forgot-password', passwordResetLimiter, async (req, res) => {
     const expiresAt = new Date(Date.now() + 15 * 60 * 1000).toISOString();
 
     // Store reset_code and reset_code_expires directly on users table
+    otpAttempts.delete(cleanEmail);
     await db.run(
       'UPDATE users SET reset_code = ?, reset_code_expires = ? WHERE id = ?',
       recoveryCode,
@@ -652,8 +668,21 @@ router.post('/reset-password', authRateLimiter, async (req, res) => {
     const isValidUserReset = Boolean(codeMatches && expiresMs > Date.now());
 
     if (!isValidUserReset) {
+      const fails = (otpAttempts.get(cleanEmail) || 0) + 1;
+      if (fails >= MAX_OTP_ATTEMPTS) {
+        otpAttempts.delete(cleanEmail);
+        await db.run('UPDATE users SET reset_code = NULL, reset_code_expires = NULL WHERE id = ?', user.id);
+        await db.run('UPDATE password_resets SET used = 1 WHERE email = ? AND used = 0', cleanEmail);
+        return res.status(429).json({
+          success: false,
+          message: 'Too many invalid attempts. This reset code has been invalidated; please request a new code.'
+        });
+      }
+      otpAttempts.set(cleanEmail, fails);
       return res.status(400).json({ success: false, message: 'Invalid or expired reset code. Please request a new code.' });
     }
+
+    otpAttempts.delete(cleanEmail);
 
     // Hash new password with exact same bcrypt helper used in /register
     const salt = bcrypt.genSaltSync(10);

@@ -435,6 +435,8 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess, initialTab 
                       <Key size={16} className="auth-input-icon" />
                       <input 
                         type="text" 
+                        inputMode="numeric"
+                        autoComplete="one-time-code"
                         className="auth-input-element font-mono"
                         placeholder="e.g. 849201" 
                         value={recoveryCode} 

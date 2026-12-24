@@ -1377,6 +1377,7 @@ export default function CoursesPage({
 
           {/* Right Toolbar: Counter + Compact Fixed Search Pill */}
           <div 
+            className="sp-courses-search-wrap"
             style={{
               display: 'flex',
               alignItems: 'center',
@@ -1395,6 +1396,7 @@ export default function CoursesPage({
             </span>
             
             <div 
+              className="sp-courses-search-box"
               style={{
                 position: 'relative',
                 width: '240px',
@@ -1419,7 +1421,7 @@ export default function CoursesPage({
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search High Court, Pitman..."
                 style={{
-                  width: '240px',
+                  width: '100%',
                   height: '38px',
                   paddingLeft: '34px',
                   paddingRight: '28px',

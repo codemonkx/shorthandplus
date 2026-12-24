@@ -36,6 +36,9 @@ async function getTransporter() {
     port,
     secure,
     family: 4,
+    connectionTimeout: 10000,
+    greetingTimeout: 10000,
+    socketTimeout: 15000,
     ...(port === 587 ? { requireTLS: true } : {}),
     tls: {
       servername: smtpHost
@@ -45,6 +48,19 @@ async function getTransporter() {
       pass: process.env.SMTP_PASS
     }
   });
+}
+
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function stripHeaderNewlines(str) {
+  return String(str || '').replace(/[\r\n]+/g, ' ').trim();
 }
 
 /**
@@ -72,7 +88,12 @@ export async function sendPasswordResetEmail({ toEmail, code, candidateName = 'C
   try {
     const transporter = await getTransporter();
     const rawFrom = (process.env.SMTP_FROM || '').trim();
-    const fromAddress = rawFrom || process.env.SMTP_USER;
+    const fromAddress = stripHeaderNewlines(rawFrom || process.env.SMTP_USER);
+    const safeToEmail = stripHeaderNewlines(toEmail);
+    const safeNameHtml = escapeHtml(candidateName);
+    const safeCodeHtml = escapeHtml(code);
+    const safeNameText = stripHeaderNewlines(candidateName);
+    const safeCodeText = stripHeaderNewlines(code);
 
     const htmlContent = `
       <!DOCTYPE html>
@@ -104,14 +125,14 @@ export async function sendPasswordResetEmail({ toEmail, code, candidateName = 'C
             <p>Gaya Shorthand Classes • Professional Training Center (Offline / Online)</p>
           </div>
           <div class="body-content">
-            <div class="greeting">Hello, ${candidateName}</div>
+            <div class="greeting">Hello, ${safeNameHtml}</div>
             <p class="text">
               We received a request to reset your password for your Shorthand Plus candidate account. 
               Please enter the 6-digit verification code below on the recovery page to set your new password:
             </p>
             <div class="code-box">
               <div class="code-label">Your Verification Code</div>
-              <div class="code-value">${code}</div>
+              <div class="code-value">${safeCodeHtml}</div>
             </div>
             <div class="expiry-notice">
               ⏱️ This code is valid for <strong>15 minutes</strong> and can only be used once.
@@ -131,9 +152,9 @@ export async function sendPasswordResetEmail({ toEmail, code, candidateName = 'C
 
     const info = await transporter.sendMail({
       from: fromAddress,
-      to: toEmail,
-      subject: `SHORTHAND PLUS - Password Reset Verification Code: ${code}`,
-      text: `Hello ${candidateName},\n\nYour 6-digit password reset verification code is: ${code}\n\nThis code will expire in 15 minutes.\n\nIf you did not request this, please ignore this email.\n\nSHORTHAND PLUS (Gaya Shorthand Classes)\nHelplines: +91 7870377214 / +91 9204123453\nAddress: Gaya College More, Opposite Cyber Thana, Gayaji, Bihar\nWebsite: https://stenoplus.in\nEmail: stenoplus.in@gmail.com`,
+      to: safeToEmail,
+      subject: `SHORTHAND PLUS - Password Reset Verification Code: ${safeCodeText}`,
+      text: `Hello ${safeNameText},\n\nYour 6-digit password reset verification code is: ${safeCodeText}\n\nThis code will expire in 15 minutes.\n\nIf you did not request this, please ignore this email.\n\nSHORTHAND PLUS (Gaya Shorthand Classes)\nHelplines: +91 7870377214 / +91 9204123453\nAddress: Gaya College More, Opposite Cyber Thana, Gayaji, Bihar\nWebsite: https://stenoplus.in\nEmail: stenoplus.in@gmail.com`,
       html: htmlContent
     });
 

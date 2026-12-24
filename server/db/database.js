@@ -72,6 +72,7 @@ if (!isPostgres) {
   sqliteDb = new Database(dbPath);
   sqliteDb.pragma('journal_mode = WAL');
   sqliteDb.pragma('foreign_keys = ON');
+  sqliteDb.pragma('busy_timeout = 5000');
   console.log('📦 Embedded database active at:', dbPath);
 }
 

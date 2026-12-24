@@ -1,4 +1,5 @@
 import express from 'express';
+import crypto from 'node:crypto';
 import db from '../db/database.js';
 import { verifyToken, requireAdmin, optionalToken } from '../middleware/auth.js';
 import { hasActiveEnrollment } from '../middleware/enrollment.js';
@@ -432,8 +433,8 @@ router.post('/:id/start-assessment', verifyToken, async (req, res) => {
       }
     }
 
-    // Create a new session
-    const sessionId = `sess_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+    // Create a new session with cryptographically random ID
+    const sessionId = `sess_${Date.now()}_${crypto.randomBytes(8).toString('hex')}`;
 
     await db.run(`
       INSERT INTO assessment_sessions (
@@ -605,7 +606,7 @@ router.get('/assessment-session/:sessionId/status', verifyToken, async (req, res
 });
 
 // 10. Submit Stage 2 Assessment & Perform Server-Side Evaluation
-router.post('/assessment-session/:sessionId/submit', optionalToken, async (req, res) => {
+router.post('/assessment-session/:sessionId/submit', verifyToken, async (req, res) => {
   try {
     const { sessionId } = req.params;
     const { typedText = '', backspaceCount = 0, tabSwitchWarnings = 0 } = req.body;
@@ -613,6 +614,10 @@ router.post('/assessment-session/:sessionId/submit', optionalToken, async (req, 
     const session = await db.get('SELECT * FROM assessment_sessions WHERE id = ?', sessionId);
     if (!session) {
       return res.status(404).json({ success: false, message: 'Assessment session not found.' });
+    }
+
+    if (session.user_id !== req.user.id && req.user.role !== 'admin') {
+      return res.status(403).json({ error: 'Forbidden: you do not own this assessment session.' });
     }
 
     // Prevent duplicate submission
@@ -959,15 +964,6 @@ router.post('/submit-result', verifyToken, async (req, res) => {
     const validatedErrors = Math.max(0, Number(effectiveErrors) || 0);
     const validatedTime = Math.max(1, Math.min(3600, Number(timeTakenSecs) || 300));
     const safeTitle = (testTitle || 'Speed Examination Benchmark').slice(0, 200).trim();
-
-    if (!req.user) {
-      return res.status(200).json({
-        success: true,
-        message: 'Guest exam score verified! Sign in to permanently save your certificate.',
-        isGuest: true,
-        resultId: null
-      });
-    }
 
     const userId = req.user.id;
 

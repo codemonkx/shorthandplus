@@ -24,7 +24,7 @@ import {
   Check,
   Printer
 } from 'lucide-react';
-import api from '../services/api';
+import api, { withAuthToken } from '../services/api';
 import { soundEngine } from '../utils/soundEngine';
 
 export default function AudioDictationAssessment({ 
@@ -52,11 +52,11 @@ export default function AudioDictationAssessment({
   const handleAudioEndedRef = useRef(null);
 
   const customAudioUrl = typeof test?.audioUrl === 'string' ? test.audioUrl.trim() : '';
-  const resolvedAudioSrc = customAudioUrl || (
+  const resolvedAudioSrc = withAuthToken(customAudioUrl || (
     test?.language?.toLowerCase().includes('hindi')
       ? '/assets/sample-dictation-hindi.mp3'
       : '/assets/sample-dictation.mp3'
-  );
+  ));
 
   // Typing stage state
   const [typingDurationSecs, setTypingDurationSecs] = useState((test?.typingDurationMins || 10) * 60);

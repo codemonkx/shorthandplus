@@ -24,6 +24,14 @@ export function setToken(token) {
   } catch {}
 }
 
+export function withAuthToken(url) {
+  if (!url || typeof url !== 'string' || !url.startsWith('/api/uploads/')) return url;
+  const token = getToken();
+  if (!token) return url;
+  const sep = url.includes('?') ? '&' : '?';
+  return `${url}${sep}token=${encodeURIComponent(token)}`;
+}
+
 async function request(endpoint, options = {}) {
   const token = getToken();
   const headers = {

@@ -3,7 +3,7 @@ import crypto from 'crypto';
 import Razorpay from 'razorpay';
 import db from '../db/database.js';
 import { RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET } from '../config.js';
-import { optionalToken } from '../middleware/auth.js';
+import { verifyToken } from '../middleware/auth.js';
 
 const router = express.Router();
 
@@ -51,24 +51,10 @@ const OFFICIAL_PASS_PLANS = {
 };
 
 // Create Razorpay Order
-router.post('/create-order', optionalToken, async (req, res) => {
+router.post('/create-order', verifyToken, async (req, res) => {
   try {
-    const { planId, customerName, customerEmail, customerMobile } = req.body;
-    
-    // Resolve user: use authenticated session or find by email
-    let user = req.user;
-    if (!user && customerEmail) {
-      user = await db.get('SELECT * FROM users WHERE email = ?', customerEmail.trim().toLowerCase());
-    }
-    if (!user) {
-      user = {
-        id: 0,
-        name: customerName || 'Candidate Guest',
-        email: customerEmail || 'guest@shorthandplus.in',
-        roll_no: 'GUEST-2026',
-        mobile: customerMobile || ''
-      };
-    }
+    const { planId } = req.body;
+    const user = req.user;
 
     // Look up course/pass in database or authoritative pass map (never trust client amount)
     const dbCourse = planId ? await db.get('SELECT * FROM courses WHERE id = ?', planId) : null;
@@ -104,8 +90,14 @@ router.post('/create-order', optionalToken, async (req, res) => {
       }
     }
 
-    // Fallback order object if testing or API keys not yet provisioned in environment
+    // Fallback order object ONLY in non-production when API keys are not yet provisioned
     if (!razorpayOrder) {
+      if (process.env.NODE_ENV === 'production') {
+        return res.status(503).json({
+          success: false,
+          message: 'Payment gateway is not configured on this server. Please contact support.'
+        });
+      }
       const mockOrderId = `order_${crypto.randomBytes(8).toString('hex')}`;
       razorpayOrder = {
         id: mockOrderId,
@@ -221,7 +213,7 @@ async function fulfillOrder({ order, paymentId, paymentMethod = 'UPI (Instant)',
     enrollmentId = enrollmentResult.lastInsertRowid || enrollmentResult.id;
   }
 
-  const txnId = existingTxn?.id || `TXN-${Math.floor(10000 + Math.random() * 90000)}`;
+  const txnId = existingTxn?.id || `TXN-${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
   const dateStr = existingTxn?.date_str || `Today, ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
 
   if (!existingTxn) {
@@ -264,7 +256,7 @@ async function fulfillOrder({ order, paymentId, paymentMethod = 'UPI (Instant)',
 }
 
 // Verify Payment Signature & Fulfill Enrollment Automatically
-router.post('/verify', optionalToken, async (req, res) => {
+router.post('/verify', verifyToken, async (req, res) => {
   try {
     const { 
       razorpay_order_id, 
@@ -284,9 +276,14 @@ router.post('/verify', optionalToken, async (req, res) => {
       return res.status(404).json({ success: false, message: 'Order reference not found in database.' });
     }
 
+    // Strict order ownership check
+    if (Number(order.user_id) !== Number(req.user.id) && req.user.role !== 'admin') {
+      return res.status(403).json({ success: false, message: 'Forbidden: this order belongs to another account.' });
+    }
+
     // Cryptographic signature verification with timing-safe HMAC-SHA256
     let isAuthentic = false;
-    if (razorpay_signature && razorpay_signature !== 'sandbox_verified') {
+    if (razorpay_signature && razorpay_signature !== 'sandbox_verified' && RAZORPAY_KEY_SECRET) {
       const body = razorpay_order_id + '|' + razorpay_payment_id;
       const expectedSignature = crypto
         .createHmac('sha256', RAZORPAY_KEY_SECRET)
@@ -300,8 +297,9 @@ router.post('/verify', optionalToken, async (req, res) => {
       }
     }
 
-    // Allow 1-click staging activation ONLY when live Razorpay keys are not configured
-    if (!isAuthentic && !hasRealRazorpayKeys && razorpay_signature === 'sandbox_verified') {
+    // Allow 1-click staging activation ONLY in non-production when live Razorpay keys are not configured
+    const isProduction = process.env.NODE_ENV === 'production';
+    if (!isAuthentic && !isProduction && !hasRealRazorpayKeys && razorpay_signature === 'sandbox_verified') {
       isAuthentic = true;
     }
 
@@ -312,12 +310,8 @@ router.post('/verify', optionalToken, async (req, res) => {
       });
     }
 
-    const orderForUser = (!order.user_id || order.user_id <= 0) && req.user?.id
-      ? { ...order, user_id: req.user.id }
-      : order;
-
     const result = await fulfillOrder({
-      order: orderForUser,
+      order,
       paymentId: razorpay_payment_id,
       paymentMethod,
       planId
@@ -358,7 +352,7 @@ router.post('/verify', optionalToken, async (req, res) => {
 // Razorpay Asynchronous Webhook Endpoint
 router.post('/webhook', express.raw({ type: 'application/json' }), async (req, res) => {
   try {
-    if (process.env.NODE_ENV === 'production' && !process.env.RAZORPAY_WEBHOOK_SECRET) {
+    if (!RAZORPAY_WEBHOOK_SECRET) {
       return res.status(503).send('Webhook secret not configured');
     }
 

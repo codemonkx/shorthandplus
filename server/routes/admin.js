@@ -1,6 +1,7 @@
 import express from 'express';
 import fs from 'fs';
 import path from 'path';
+import crypto from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import { fileURLToPath } from 'url';
 import db from '../db/database.js';
@@ -161,7 +162,11 @@ router.put('/students/:id/status', verifyToken, requireAdmin, async (req, res) =
 router.post('/students/:id/extend-pass', verifyToken, requireAdmin, async (req, res) => {
   try {
     const { id } = req.params;
-    const { days = 30 } = req.body;
+    const rawDays = Number(req.body?.days ?? 30);
+    if (!Number.isInteger(rawDays) || rawDays < 1 || rawDays > 3650) {
+      return res.status(400).json({ success: false, message: 'days must be an integer between 1 and 3650.' });
+    }
+    const days = rawDays;
     const user = await db.get('SELECT id, name, roll_no FROM users WHERE id = ?', id);
 
     if (!user) {
@@ -431,6 +436,20 @@ router.post('/upload-audio', verifyToken, requireAdmin, uploadRateLimiter, expre
       return res.status(400).json({ success: false, message: 'File size exceeds 50 MB limit.' });
     }
 
+    // Reject obvious non-audio payloads (HTML/SVG/PDF/EXE/ELF)
+    const headStr = buffer.subarray(0, 64).toString('utf8').trimStart().toLowerCase();
+    if (
+      headStr.startsWith('<!doctype') ||
+      headStr.startsWith('<html') ||
+      headStr.startsWith('<script') ||
+      headStr.startsWith('<svg') ||
+      headStr.startsWith('%pdf') ||
+      (buffer[0] === 0x4d && buffer[1] === 0x5a) || // MZ
+      (buffer[0] === 0x7f && buffer[1] === 0x45 && buffer[2] === 0x4c && buffer[3] === 0x46) // ELF
+    ) {
+      return res.status(400).json({ success: false, message: 'Uploaded file payload is not valid audio.' });
+    }
+
     // Create uploads/audio directory if not existing
     const uploadsDir = path.join(__dirname, '../uploads/audio');
     if (!fs.existsSync(uploadsDir)) {
@@ -440,7 +459,7 @@ router.post('/upload-audio', verifyToken, requireAdmin, uploadRateLimiter, expre
     // Sanitize base name to eliminate path traversal characters
     const cleanExt = rawExt;
     const baseName = path.basename(fileName, cleanExt).replace(/[^a-zA-Z0-9_-]/g, '_');
-    const safeName = `${baseName}_${Date.now()}${cleanExt}`;
+    const safeName = `${baseName}_${Date.now()}_${crypto.randomBytes(4).toString('hex')}${cleanExt}`;
     const filePath = path.join(uploadsDir, safeName);
 
     fs.writeFileSync(filePath, buffer);

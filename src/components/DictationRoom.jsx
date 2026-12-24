@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { withAuthToken } from '../services/api';
 import { 
   Play, 
   Pause, 
@@ -153,7 +154,7 @@ export default function DictationRoom({ test, onProceedToTyping, onCancel }) {
     <div className="dictation-station-root">
       <audio
         ref={audioRef}
-        src={currentTest.audioUrl || (language?.toLowerCase().includes('hindi') ? '/assets/sample-dictation-hindi.mp3' : '/assets/sample-dictation.mp3')}
+        src={withAuthToken(currentTest.audioUrl || (language?.toLowerCase().includes('hindi') ? '/assets/sample-dictation-hindi.mp3' : '/assets/sample-dictation.mp3'))}
         onTimeUpdate={handleTimeUpdate}
         onEnded={handleAudioEnded}
       />
