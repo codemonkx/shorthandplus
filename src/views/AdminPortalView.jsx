@@ -2976,7 +2976,8 @@ export default function AdminPortalView({
         {activeTab === 'tests' && (
           <div className="saas-card admin-content-card">
             {/* Vault Type Sub-navigation Toggle */}
-            <div className="vault-subnav-toggle">
+            <div style={{ padding: '20px 24px 0 24px' }}>
+              <div className="vault-subnav-toggle" style={{ margin: 0 }}>
               <button 
                 type="button"
                 className={`vault-subnav-btn ${vaultViewMode === 'audio' ? 'active' : ''}`}
@@ -2995,6 +2996,7 @@ export default function AdminPortalView({
                 <span>Typing Exercises (Text Only)</span>
                 <span className="vault-subnav-badge">{typingTests.length}</span>
               </button>
+              </div>
             </div>
 
             {vaultViewMode === 'audio' ? (
